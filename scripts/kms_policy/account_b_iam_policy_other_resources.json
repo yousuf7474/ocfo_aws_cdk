@@ -1,0 +1,47 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": [
+                        "connect.us-east-1.amazonaws.com",
+                        "lex.us-east-1.amazonaws.com",
+                        "lambda.us-east-1.amazonaws.com",
+                        "states.us-east-1.amazonaws.com",
+                        "events.us-east-1.amazonaws.com",
+                        "apigateway.us-east-1.amazonaws.com",
+                        "sqs.us-east-1.amazonaws.com",
+                        "sns.us-east-1.amazonaws.com",
+                        "dynamodb.us-east-1.amazonaws.com",
+                        "quicksight.us-east-1.amazonaws.com",
+                        "iam.us-east-1.amazonaws.com",
+                        "kms.us-east-1.amazonaws.com",
+                        "cognito-idp.us-east-1.amazonaws.com",
+                        "cognito-identity.us-east-1.amazonaws.com",
+                        "secretsmanager.us-east-1.amazonaws.com",
+                        "cloudtrail.us-east-1.amazonaws.com",
+                        "polly.us-east-1.amazonaws.com",
+                        "kinesis.us-east-1.amazonaws.com",
+                        "kinesisanalytics.us-east-1.amazonaws.com",
+                        "firehose.us-east-1.amazonaws.com",
+                        "ses.us-east-1.amazonaws.com",
+                        "logs.us-east-1.amazonaws.com",
+                        "app-integrations.us-east-1.amazonaws.com"
+                    ]
+                }
+            },
+            "Action": [
+                "kms:Encrypt",
+                "kms:Decrypt",
+                "kms:ReEncrypt*",
+                "kms:GenerateDataKey",
+                "kms:DescribeKey",
+                "kms:CreateGrant"
+            ],
+            "Resource": "arn:aws:kms:us-east-1:043037169024:key/5b61218d-7f5b-421c-a05e-b2022d5499df",
+            "Effect": "Allow",
+            "Sid": "UseOtherServicesKmsKeyViaAllowedServices"
+        }
+    ]
+}

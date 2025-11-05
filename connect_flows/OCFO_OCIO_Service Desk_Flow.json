@@ -1,0 +1,1283 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "d915a7ff-6480-44f1-bcad-dbff37a95695",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -1280.8,
+      "y": -214.4
+    },
+    "ActionMetadata": {
+      "d915a7ff-6480-44f1-bcad-dbff37a95695": {
+        "position": {
+          "x": -1130.4,
+          "y": -191.2
+        }
+      },
+      "0192a5fe-a6d4-4716-8159-1cdfa05dd7a0": {
+        "position": {
+          "x": 55.2,
+          "y": 531.2
+        }
+      },
+      "Greetings": {
+        "position": {
+          "x": -816,
+          "y": 88
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Closed": {
+        "position": {
+          "x": -198.4,
+          "y": 459.2
+        },
+        "isFriendlyName": true
+      },
+      "Emergency-Weather-Holiday Module": {
+        "position": {
+          "x": -272,
+          "y": 48.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Broadcast Message": {
+        "position": {
+          "x": -787.2,
+          "y": 352
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Call Center Hours": {
+        "position": {
+          "x": -484.8,
+          "y": 246.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "Service Desk"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/abb170c0-dde8-46bd-8349-1be9205752f8",
+          "text": "Service Desk"
+        }
+      },
+      "4b2935b2-e804-451b-95f9-c89ebe11f3a1": {
+        "position": {
+          "x": -19.2,
+          "y": -36.8
+        },
+        "parameters": {
+          "Attributes": {
+            "PHONE": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "PHONE"
+        ]
+      },
+      "9194c08b-0e92-4315-acbc-d5bda36de61a": {
+        "position": {
+          "x": -1116,
+          "y": 720.8
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": false
+      },
+      "585f0f52-cf73-46ab-a9c0-b330b357bf72": {
+        "position": {
+          "x": -1128.8,
+          "y": 19.2
+        }
+      },
+      "Flow Variables": {
+        "position": {
+          "x": -1126.4,
+          "y": 475.2
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Prompts": {
+        "position": {
+          "x": -1127.2,
+          "y": 220
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "9b8f0d31-06ab-4fd4-bfb8-e61cb85c27d4": {
+        "position": {
+          "x": 1538.4,
+          "y": 416
+        }
+      },
+      "AnythingElse?": {
+        "position": {
+          "x": 1627.2,
+          "y": -394.4
+        },
+        "isFriendlyName": true
+      },
+      "4b58f650-a0c1-4acc-9bd8-ea1c11a26dcf": {
+        "position": {
+          "x": 1940,
+          "y": -403.2
+        }
+      },
+      "1e77859c-8e0f-463e-903e-c571f234e382": {
+        "position": {
+          "x": 2368,
+          "y": 427.2
+        }
+      },
+      "b866a9d5-2a82-44a6-b518-d1a7823c7bee": {
+        "position": {
+          "x": 2660.8,
+          "y": 456
+        }
+      },
+      "Self Service Flow": {
+        "position": {
+          "x": 1339.2,
+          "y": -334.4
+        },
+        "isFriendlyName": true
+      },
+      "8092015e-1fb9-4cb8-bd9f-04ab7f4c8e3d": {
+        "position": {
+          "x": 1548.8,
+          "y": -96.8
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "OCFO_SD_EquipmentRequest"
+          }
+        },
+        "queue": {
+          "text": "OCFO_SD_EquipmentRequest"
+        }
+      },
+      "f26c2535-b40c-4d9c-89af-116bd00f2ba3": {
+        "position": {
+          "x": 1686.4,
+          "y": 144.8
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "OCFO_SD_VPNQuery"
+          }
+        },
+        "queue": {
+          "text": "OCFO_SD_VPNQuery"
+        }
+      },
+      "a61a3833-577c-4662-a13c-119011be762c": {
+        "position": {
+          "x": 1449.6,
+          "y": 570.4
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "OCFO_SD_ApplicationRequest"
+          }
+        },
+        "queue": {
+          "text": "OCFO_SD_ApplicationRequest"
+        }
+      },
+      "e5af7b03-a575-4ed2-a02a-1e1da947773b": {
+        "position": {
+          "x": 2108,
+          "y": 440.8
+        },
+        "parameters": {
+          "EventHooks": {
+            "CustomerQueue": {
+              "displayName": "OCFO-Service Desk_Customer-Queue"
+            }
+          }
+        },
+        "contactFlow": {
+          "text": "OCFO-Service Desk_Customer-Queue",
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/5f9e2722-6f32-4d04-a99f-6120176803d8"
+        },
+        "customerOrAgent": true
+      },
+      "d6691c01-1dc1-4191-a44c-5ef569ff5c89": {
+        "position": {
+          "x": 1462.4,
+          "y": 912.8
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "OCFO_SD_OtherRequests"
+          }
+        },
+        "queue": {
+          "text": "OCFO_SD_OtherRequests"
+        }
+      },
+      "463cd4bc-5e6f-4b01-9675-7c2dbe31e9bc": {
+        "position": {
+          "x": 2054.4,
+          "y": -692
+        }
+      },
+      "f4838f5e-faff-4f57-b05d-154ccfb798f2": {
+        "position": {
+          "x": 1705.6,
+          "y": -724.8
+        }
+      },
+      "68f3ea4e-c32a-41f3-b68f-2be5ec7b8628": {
+        "position": {
+          "x": 1340.8,
+          "y": -701.6
+        },
+        "parameters": {
+          "EventHooks": {
+            "CustomerQueue": {
+              "displayName": "OCFO-Service Desk_Customer-Queue"
+            }
+          }
+        },
+        "contactFlow": {
+          "text": "OCFO-Service Desk_Customer-Queue",
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/5f9e2722-6f32-4d04-a99f-6120176803d8"
+        },
+        "customerOrAgent": true
+      },
+      "VIP Check": {
+        "position": {
+          "x": 236.8,
+          "y": -176.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-dev-vip-check-lambda"
+          }
+        },
+        "dynamicMetadata": {}
+      },
+      "6d018248-7334-4e30-b7b6-fa9ec4dbb1a6": {
+        "position": {
+          "x": 1008.8,
+          "y": -709.6
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "2151e261-183e-47d7-8924-e04ffeeb77f0": {
+        "position": {
+          "x": 1228,
+          "y": 390.4
+        },
+        "parameters": {
+          "ContactFlowId": {
+            "displayName": "OCFO_OCIO_SD_SelfService_StatusCheck"
+          }
+        },
+        "ContactFlow": {
+          "text": "OCFO_OCIO_SD_SelfService_StatusCheck"
+        }
+      },
+      "User Authentication Block": {
+        "position": {
+          "x": 1032.8,
+          "y": -282.4
+        },
+        "isFriendlyName": true
+      },
+      "User Authentication Block-copy-1-copy-2": {
+        "position": {
+          "x": 1161.6,
+          "y": -63.2
+        },
+        "isFriendlyName": true
+      },
+      "User Authentication Block-copy-1": {
+        "position": {
+          "x": 1348,
+          "y": 151.2
+        },
+        "isFriendlyName": true
+      },
+      "User Authentication Block-copy-1-copy-1": {
+        "position": {
+          "x": 1128,
+          "y": 585.6
+        },
+        "isFriendlyName": true
+      },
+      "User Authentication Block-copy-1-copy-1-copy-1": {
+        "position": {
+          "x": 1130.4,
+          "y": 910.4
+        },
+        "isFriendlyName": true
+      },
+      "isCallerVIP?": {
+        "position": {
+          "x": 477.6,
+          "y": -300
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "fbfbaed5-ce78-49f0-b2d8-104ac012b583",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "Self Service": {
+        "position": {
+          "x": 731.2,
+          "y": -604
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "ccadb275-6f3d-48a5-b983-19f4623ef50c",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Press1"
+          }
+        ]
+      },
+      "Main Menu Prompt": {
+        "position": {
+          "x": 772,
+          "y": 49.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "d632dc0e-a315-4811-872d-577525bf9730",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "PasswordReset"
+          },
+          {
+            "id": "70c3a7c2-93e6-42b0-9b5d-e2798a2a46aa",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "EquipmentRequest"
+          },
+          {
+            "id": "54971c39-5d18-44c9-b988-07a3a6649125",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "VPNQuery"
+          },
+          {
+            "id": "916b6a5b-21b3-4f5d-b594-682e192bb12b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "StatusCheck"
+          },
+          {
+            "id": "7003ba57-8f51-4775-9b01-fa9101225f54",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "ApplicationRequest"
+          },
+          {
+            "id": "d04202c9-03d3-4c36-9692-6afc3ecab35b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "OtherRequest"
+          }
+        ]
+      }
+    },
+    "Annotations": [
+      {
+        "type": "default",
+        "id": "f1e9845c-1325-4533-8785-0d11335b7fc8",
+        "content": "Need User Authentication Flow",
+        "actionId": "User Authentication Block",
+        "isFolded": true,
+        "position": {
+          "x": 1303.5,
+          "y": -145
+        },
+        "size": {
+          "height": 295,
+          "width": 300
+        }
+      },
+      {
+        "type": "default",
+        "id": "20c6d0fd-fdbc-4d32-a38d-556abbbf7645",
+        "content": "Need User Authentication Flow",
+        "actionId": "User Authentication Block-copy-1-copy-2",
+        "isFolded": true,
+        "position": {
+          "x": 1464.5,
+          "y": 129
+        },
+        "size": {
+          "height": 295,
+          "width": 300
+        }
+      },
+      {
+        "type": "default",
+        "id": "ff6b25da-d1cc-450b-9b6a-dfadf25db261",
+        "content": "Need User Authentication Flow",
+        "actionId": "User Authentication Block-copy-1",
+        "isFolded": true,
+        "position": {
+          "x": 1697.5,
+          "y": 397
+        },
+        "size": {
+          "height": 295,
+          "width": 300
+        }
+      },
+      {
+        "type": "default",
+        "id": "bc9f0e1c-79a4-4605-aa9a-0e1b7608cb89",
+        "content": "Need User Authentication Flow",
+        "actionId": "User Authentication Block-copy-1-copy-1",
+        "isFolded": true,
+        "position": {
+          "x": 1422.5,
+          "y": 940
+        },
+        "size": {
+          "height": 295,
+          "width": 300
+        }
+      },
+      {
+        "type": "default",
+        "id": "1a6d26ae-3efe-42fc-a23d-56092b538f1a",
+        "content": "Need User Authentication Flow",
+        "actionId": "User Authentication Block-copy-1-copy-1-copy-1",
+        "isFolded": true,
+        "position": {
+          "x": 1425.5,
+          "y": 1346
+        },
+        "size": {
+          "height": 295,
+          "width": 300
+        }
+      }
+    ],
+    "name": "OCFO_OCIO_Service Desk_Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "d915a7ff-6480-44f1-bcad-dbff37a95695",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "585f0f52-cf73-46ab-a9c0-b330b357bf72"
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "0192a5fe-a6d4-4716-8159-1cdfa05dd7a0",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGreetingMessage"
+      },
+      "Identifier": "Greetings",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Broadcast Message",
+        "Errors": [
+          {
+            "NextAction": "Broadcast Message",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "Call Center is closed."
+      },
+      "Identifier": "Closed",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "0192a5fe-a6d4-4716-8159-1cdfa05dd7a0",
+        "Errors": [
+          {
+            "NextAction": "0192a5fe-a6d4-4716-8159-1cdfa05dd7a0",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.EmergencyWeatherModule"
+      },
+      "Identifier": "Emergency-Weather-Holiday Module",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "4b2935b2-e804-451b-95f9-c89ebe11f3a1",
+        "Errors": [
+          {
+            "NextAction": "4b2935b2-e804-451b-95f9-c89ebe11f3a1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.BroadcastModule"
+      },
+      "Identifier": "Broadcast Message",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "Call Center Hours",
+        "Errors": [
+          {
+            "NextAction": "Call Center Hours",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/abb170c0-dde8-46bd-8349-1be9205752f8"
+      },
+      "Identifier": "Call Center Hours",
+      "Type": "CheckHoursOfOperation",
+      "Transitions": {
+        "NextAction": "Closed",
+        "Conditions": [
+          {
+            "NextAction": "Emergency-Weather-Holiday Module",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "Closed",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Closed",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "LOB": "SD",
+          "PHONE": "$.CustomerEndpoint.Address"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "4b2935b2-e804-451b-95f9-c89ebe11f3a1",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "VIP Check",
+        "Errors": [
+          {
+            "NextAction": "VIP Check",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Joanna"
+      },
+      "Identifier": "9194c08b-0e92-4315-acbc-d5bda36de61a",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "Greetings",
+        "Errors": [
+          {
+            "NextAction": "Greetings",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": []
+            },
+            "Voice": {
+              "AnalyticsModes": [
+                "RealTime"
+              ]
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "585f0f52-cf73-46ab-a9c0-b330b357bf72",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "Prompts"
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "OCFO_SD_ApplicationRequest": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/f87f6aba-7775-409e-ac3c-3941d8cd458c",
+          "OCFO_SD_EquipmentRequest": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/2c8bb91b-3345-4586-b3a9-7051eb44d24d",
+          "OCFO_SD_OtherRequests": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/81a3fd0b-a932-4ea9-909e-e5105052e115",
+          "OCFO_SD_VIPQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/fcef8b6a-2b56-440a-af39-e6e24aec0bee",
+          "OCFO_SD_VPNQuery": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/0b04380b-1e3b-4861-b509-6b1b4bc2997f",
+          "OCFOSDCustomerQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/5f9e2722-6f32-4d04-a99f-6120176803d8",
+          "OCFO_ContactFlowName": "OCFO_ServiceDesk_Flow",
+          "OCFO_Breadcrumb": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName",
+          "ALIAS": "SD",
+          "BroadcastModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/41a60df2-de61-4413-a2b8-cac624966270",
+          "EmergencyWeatherModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/7dab7330-21c1-4e20-994f-bb48bbdd3316",
+          "MainMenuBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/FVQ3ZTNMMO/YFQUZQ3VCV"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Flow Variables",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "9194c08b-0e92-4315-acbc-d5bda36de61a",
+        "Errors": [
+          {
+            "NextAction": "9194c08b-0e92-4315-acbc-d5bda36de61a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmGreetingMessage": "Welcome to OCFO IT Service Desk",
+          "prmClosedMessage": "Thank you for calling OCFO I. T. Service Desk, please call us back during our business hours. Our business hours are Monday to Friday, 8 AM to 5 pm",
+          "prmMainMenu": "How may I help you? You may say things like Password Reset, Account Unlock or IT Ticket.",
+          "prmSubMainMenu": "Do you want to talk to an agent or for more information, use our Self-Service tool? Press or Say 1 for Agent.  Press or Say 2 to use our Self-Service tool.",
+          "IsEmergency": "false",
+          "IsWeather": "false",
+          "IsBroadcastMessage": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Flow Variables",
+        "Errors": [
+          {
+            "NextAction": "Flow Variables",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "9b8f0d31-06ab-4fd4-bfb8-e61cb85c27d4",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "Is there anything else we can help you with?"
+      },
+      "Identifier": "AnythingElse?",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "4b58f650-a0c1-4acc-9bd8-ea1c11a26dcf",
+        "Errors": [
+          {
+            "NextAction": "4b58f650-a0c1-4acc-9bd8-ea1c11a26dcf",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "4b58f650-a0c1-4acc-9bd8-ea1c11a26dcf",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {},
+      "Identifier": "1e77859c-8e0f-463e-903e-c571f234e382",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "b866a9d5-2a82-44a6-b518-d1a7823c7bee",
+        "Errors": [
+          {
+            "NextAction": "b866a9d5-2a82-44a6-b518-d1a7823c7bee",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "b866a9d5-2a82-44a6-b518-d1a7823c7bee",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "b866a9d5-2a82-44a6-b518-d1a7823c7bee",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "Self Service"
+      },
+      "Identifier": "Self Service Flow",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "AnythingElse?",
+        "Errors": [
+          {
+            "NextAction": "AnythingElse?",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/2c8bb91b-3345-4586-b3a9-7051eb44d24d"
+      },
+      "Identifier": "8092015e-1fb9-4cb8-bd9f-04ab7f4c8e3d",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+        "Errors": [
+          {
+            "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/0b04380b-1e3b-4861-b509-6b1b4bc2997f"
+      },
+      "Identifier": "f26c2535-b40c-4d9c-89af-116bd00f2ba3",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+        "Errors": [
+          {
+            "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/f87f6aba-7775-409e-ac3c-3941d8cd458c"
+      },
+      "Identifier": "a61a3833-577c-4662-a13c-119011be762c",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+        "Errors": [
+          {
+            "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/5f9e2722-6f32-4d04-a99f-6120176803d8"
+        }
+      },
+      "Identifier": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "1e77859c-8e0f-463e-903e-c571f234e382",
+        "Errors": [
+          {
+            "NextAction": "1e77859c-8e0f-463e-903e-c571f234e382",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/81a3fd0b-a932-4ea9-909e-e5105052e115"
+      },
+      "Identifier": "d6691c01-1dc1-4191-a44c-5ef569ff5c89",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+        "Errors": [
+          {
+            "NextAction": "e5af7b03-a575-4ed2-a02a-1e1da947773b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "463cd4bc-5e6f-4b01-9675-7c2dbe31e9bc",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {},
+      "Identifier": "f4838f5e-faff-4f57-b05d-154ccfb798f2",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "463cd4bc-5e6f-4b01-9675-7c2dbe31e9bc",
+        "Errors": [
+          {
+            "NextAction": "463cd4bc-5e6f-4b01-9675-7c2dbe31e9bc",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "463cd4bc-5e6f-4b01-9675-7c2dbe31e9bc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/5f9e2722-6f32-4d04-a99f-6120176803d8"
+        }
+      },
+      "Identifier": "68f3ea4e-c32a-41f3-b68f-2be5ec7b8628",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "f4838f5e-faff-4f57-b05d-154ccfb798f2",
+        "Errors": [
+          {
+            "NextAction": "f4838f5e-faff-4f57-b05d-154ccfb798f2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-vip-check-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "VIP Check",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "isCallerVIP?",
+        "Errors": [
+          {
+            "NextAction": "isCallerVIP?",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.OCFOSDCustomerQueue"
+      },
+      "Identifier": "6d018248-7334-4e30-b7b6-fa9ec4dbb1a6",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "68f3ea4e-c32a-41f3-b68f-2be5ec7b8628",
+        "Errors": [
+          {
+            "NextAction": "68f3ea4e-c32a-41f3-b68f-2be5ec7b8628",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ContactFlowId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/507ff117-48cb-4617-8d82-f238dcb308c5"
+      },
+      "Identifier": "2151e261-183e-47d7-8924-e04ffeeb77f0",
+      "Type": "TransferToFlow",
+      "Transitions": {
+        "NextAction": "9b8f0d31-06ab-4fd4-bfb8-e61cb85c27d4",
+        "Errors": [
+          {
+            "NextAction": "9b8f0d31-06ab-4fd4-bfb8-e61cb85c27d4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "User Authentication"
+      },
+      "Identifier": "User Authentication Block",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Self Service Flow",
+        "Errors": [
+          {
+            "NextAction": "Self Service Flow",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "User Authentication"
+      },
+      "Identifier": "User Authentication Block-copy-1-copy-2",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "8092015e-1fb9-4cb8-bd9f-04ab7f4c8e3d",
+        "Errors": [
+          {
+            "NextAction": "8092015e-1fb9-4cb8-bd9f-04ab7f4c8e3d",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "User Authentication"
+      },
+      "Identifier": "User Authentication Block-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "f26c2535-b40c-4d9c-89af-116bd00f2ba3",
+        "Errors": [
+          {
+            "NextAction": "f26c2535-b40c-4d9c-89af-116bd00f2ba3",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "User Authentication"
+      },
+      "Identifier": "User Authentication Block-copy-1-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "a61a3833-577c-4662-a13c-119011be762c",
+        "Errors": [
+          {
+            "NextAction": "a61a3833-577c-4662-a13c-119011be762c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "User Authentication"
+      },
+      "Identifier": "User Authentication Block-copy-1-copy-1-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "d6691c01-1dc1-4191-a44c-5ef569ff5c89",
+        "Errors": [
+          {
+            "NextAction": "d6691c01-1dc1-4191-a44c-5ef569ff5c89",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.isVIP"
+      },
+      "Identifier": "isCallerVIP?",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "Main Menu Prompt",
+        "Conditions": [
+          {
+            "NextAction": "Self Service",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Main Menu Prompt",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "We see you are a VIP. If you want to try out our Self Service Menu, Say or Press 1. Else stay on the line and you will be sent to an agent.",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.MainMenuBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Self Service",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "6d018248-7334-4e30-b7b6-fa9ec4dbb1a6",
+        "Conditions": [
+          {
+            "NextAction": "Main Menu Prompt",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Press1"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "6d018248-7334-4e30-b7b6-fa9ec4dbb1a6",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "6d018248-7334-4e30-b7b6-fa9ec4dbb1a6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmMainMenu",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.MainMenuBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Main Menu Prompt",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "User Authentication Block-copy-1-copy-1-copy-1",
+        "Conditions": [
+          {
+            "NextAction": "User Authentication Block",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "PasswordReset"
+              ]
+            }
+          },
+          {
+            "NextAction": "User Authentication Block-copy-1-copy-2",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "EquipmentRequest"
+              ]
+            }
+          },
+          {
+            "NextAction": "User Authentication Block-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "VPNQuery"
+              ]
+            }
+          },
+          {
+            "NextAction": "2151e261-183e-47d7-8924-e04ffeeb77f0",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "StatusCheck"
+              ]
+            }
+          },
+          {
+            "NextAction": "User Authentication Block-copy-1-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ApplicationRequest"
+              ]
+            }
+          },
+          {
+            "NextAction": "User Authentication Block-copy-1-copy-1-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "OtherRequest"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "User Authentication Block-copy-1-copy-1-copy-1",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "User Authentication Block-copy-1-copy-1-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}

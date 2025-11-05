@@ -1,0 +1,2477 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "140e5b0f-db91-4876-9896-a3c3d4198426",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -1886.4,
+      "y": -937.6
+    },
+    "ActionMetadata": {
+      "Closing Message-copy-1": {
+        "position": {
+          "x": 2050.4,
+          "y": 1012
+        },
+        "isFriendlyName": true
+      },
+      "Custom actions-copy-1": {
+        "position": {
+          "x": 1805.6,
+          "y": 992
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "cff60665-7188-4ac3-afa1-f73705ce81fb",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "COMPLETE"
+          }
+        ]
+      },
+      "0c900f14-1099-41b5-8a40-2e80869d753c": {
+        "position": {
+          "x": 1564.8,
+          "y": 1013.6
+        }
+      },
+      "a1098083-bf99-4a34-84c1-6c02cee9a8b1": {
+        "position": {
+          "x": 2268,
+          "y": 1292.8
+        }
+      },
+      "Error-copy-1": {
+        "position": {
+          "x": 1582.4,
+          "y": 1240
+        },
+        "isFriendlyName": true
+      },
+      "58adb7cf-f337-470b-b7fb-32b807a36c08": {
+        "position": {
+          "x": 1520,
+          "y": 425.6
+        },
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "d3f25863-b5fb-4e67-9b3c-53709e0d78bc": {
+        "position": {
+          "x": 3412,
+          "y": 757.6
+        }
+      },
+      "7eca286e-b650-4be1-83f8-4f21d52b0009": {
+        "position": {
+          "x": 1333.6,
+          "y": 1022.4
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "dev",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "FAQBot"
+            }
+          }
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "FAQBot",
+        "lexV2BotAliasName": "dev",
+        "conditionMetadata": []
+      },
+      "140e5b0f-db91-4876-9896-a3c3d4198426": {
+        "position": {
+          "x": -1751.2,
+          "y": -904
+        }
+      },
+      "Greetings": {
+        "position": {
+          "x": -1453.6,
+          "y": -708
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "b22d0140-f97d-476b-be91-89cf6572edf9": {
+        "position": {
+          "x": -848,
+          "y": 99.2
+        }
+      },
+      "Error": {
+        "position": {
+          "x": 1596,
+          "y": -548
+        },
+        "isFriendlyName": true
+      },
+      "f530297a-15c0-41ce-b129-1dc241006d6f": {
+        "position": {
+          "x": 324.8,
+          "y": -1876
+        },
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "021b7084-c57d-4163-a93f-7f3316af38c0": {
+        "position": {
+          "x": 484.8,
+          "y": -1368
+        },
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "fcbbc456-ac8e-485b-958f-36c58df38bec": {
+        "position": {
+          "x": 973.6,
+          "y": -908.8
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-faq-content-retrieval-function"
+          },
+          "LambdaInvocationAttributes": {
+            "tagFilter": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "tagFilter": false
+        }
+      },
+      "7be45338-438b-44ae-ab7d-2dbb85b87e3a": {
+        "position": {
+          "x": 1243.2,
+          "y": -741.6
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "dev",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "FAQBot"
+            }
+          }
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "FAQBot",
+        "lexV2BotAliasName": "dev",
+        "conditionMetadata": []
+      },
+      "d76e7f01-6d30-4ea8-b863-9762266ff789": {
+        "position": {
+          "x": 2300,
+          "y": -671.2
+        }
+      },
+      "24f58459-36ca-41bc-804a-f86fc614c004": {
+        "position": {
+          "x": 1511.2,
+          "y": -884.8
+        }
+      },
+      "Closing Message": {
+        "position": {
+          "x": 2057.6,
+          "y": -864
+        },
+        "isFriendlyName": true
+      },
+      "Custom actions": {
+        "position": {
+          "x": 1780,
+          "y": -891.2
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "e65f5819-c928-4027-b416-23d20b60cb2a",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "COMPLETE"
+          }
+        ]
+      },
+      "Enter Reference Number-copy-1": {
+        "position": {
+          "x": 205.6,
+          "y": -1366.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "Enter Reference Number": {
+        "position": {
+          "x": 47.2,
+          "y": -1868.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "dd6dd17b-881a-407d-98fa-5a34f900b57a": {
+        "position": {
+          "x": 239.2,
+          "y": -475.2
+        }
+      },
+      "a0a05d43-a761-4ff2-9aa9-02ecc08d4a57": {
+        "position": {
+          "x": -19.2,
+          "y": -584
+        }
+      },
+      "BroadcastModule": {
+        "position": {
+          "x": -1425.6,
+          "y": -456
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Closed Message": {
+        "position": {
+          "x": -1118.4,
+          "y": 20
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Call Center Hours": {
+        "position": {
+          "x": -1404,
+          "y": -194.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "CCU-Central Collection Unit"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/4ffbeac6-f33c-4edb-9082-a05db3bc255b",
+          "text": "CCU-Central Collection Unit"
+        }
+      },
+      "d6fd190a-4792-4c0f-8ca8-1c3c52948c5a": {
+        "position": {
+          "x": 147.2,
+          "y": 17.6
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "es-US"
+          }
+        },
+        "overrideConsoleVoice": false
+      },
+      "Emergency-Weather-Holiday Module": {
+        "position": {
+          "x": -1117.6,
+          "y": -442.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Store Reference Number": {
+        "position": {
+          "x": 480.8,
+          "y": -1128
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "14051a73-a71b-4b63-924f-cc26b5ff29a9": {
+        "position": {
+          "x": 1860.8,
+          "y": 425.6
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "fe574893-c397-45d8-a095-1eedc517263c": {
+        "position": {
+          "x": 3031.2,
+          "y": 734.4
+        }
+      },
+      "291a420e-9b46-498d-b928-d4ea047f9cd5": {
+        "position": {
+          "x": 644,
+          "y": -1890.4
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "bb57522d-b51a-49cf-9caa-a85d4b6cd6a8": {
+        "position": {
+          "x": 756.8,
+          "y": -1376.8
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "c81e3233-d036-4061-aa47-28a5b70f759f": {
+        "position": {
+          "x": -1756,
+          "y": -716
+        }
+      },
+      "4c78d795-b950-472d-8618-89edc40b3eca": {
+        "position": {
+          "x": -1743.2,
+          "y": -79.2
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": false
+      },
+      "Prompts": {
+        "position": {
+          "x": -1758.4,
+          "y": -534.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Flow Variables": {
+        "position": {
+          "x": -1747.2,
+          "y": -312.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "FAQ Bot": {
+        "position": {
+          "x": 724,
+          "y": -923.2
+        },
+        "isFriendlyName": true,
+        "children": [
+          "FAQ Bot-fxcRMnFw3U"
+        ],
+        "parameters": {
+          "WisdomAssistantArn": {
+            "displayName": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+          }
+        },
+        "fragments": {
+          "SetContactData": "FAQ Bot-fxcRMnFw3U"
+        }
+      },
+      "FAQ Bot-fxcRMnFw3U": {
+        "position": {
+          "x": 724,
+          "y": -923.2
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "DMVPrompt English": {
+        "position": {
+          "x": -33.6,
+          "y": -1387.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Text": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "CarBootPrompt English": {
+        "position": {
+          "x": -224.8,
+          "y": -1868.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Other Requests English": {
+        "position": {
+          "x": 211.2,
+          "y": -1147.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "a5d8ab76-3619-43c2-9548-1e238b3cea55": {
+        "position": {
+          "x": -299.2,
+          "y": -633.6
+        }
+      },
+      "Harris Queue": {
+        "position": {
+          "x": -152,
+          "y": -1616
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "LanguageCheck": {
+        "position": {
+          "x": -777.6,
+          "y": -479.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "ff4fdc8c-3bbf-49d6-8e60-c09fbcb77705",
+            "value": "1"
+          },
+          {
+            "id": "8dd554ea-84ef-4398-b773-a9bebec063f9",
+            "value": "2"
+          },
+          {
+            "id": "c06fce39-6d38-48a0-a536-7364a0e72524",
+            "value": "3"
+          }
+        ]
+      },
+      "b6c83843-7ca3-45bc-9264-28d31b487028": {
+        "position": {
+          "x": 2452,
+          "y": -131.2
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Main Menu English": {
+        "position": {
+          "x": -495.2,
+          "y": -1087.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "0dc55e4e-2ae2-4d5a-8bd1-9639a4b3715f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "CarBootIntent"
+          },
+          {
+            "id": "6e32f307-aedf-4cb3-99fa-426c7c4c4bb4",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "HarisAndHarisIntent"
+          },
+          {
+            "id": "7d5026d4-8b88-448d-8cb4-f4f92fb6347a",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "DMVIntent"
+          },
+          {
+            "id": "ba0552a8-917c-48fb-ae12-af8e870c5ce7",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "OtherIntent"
+          },
+          {
+            "id": "18c6d285-1460-4db2-a69f-68f25b3ca0e4",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "FAQ"
+          },
+          {
+            "id": "8b2a63d5-3e82-4bab-b621-e59fcb1ebc90",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "RepeatMenu"
+          }
+        ]
+      },
+      "40c2693e-ffbd-4705-911e-0c680ee3ffdc": {
+        "position": {
+          "x": -770.4,
+          "y": -952.8
+        }
+      },
+      "Enter Reference Number Spanish": {
+        "position": {
+          "x": 883.2,
+          "y": -7.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "Store Reference Number Spanish": {
+        "position": {
+          "x": 1129.6,
+          "y": -8.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "CarBoot Queue Spanish": {
+        "position": {
+          "x": 1389.6,
+          "y": -8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "02358fe1-a952-4531-8da2-b965d602a0dc": {
+        "position": {
+          "x": 2731.2,
+          "y": 764.8
+        },
+        "parameters": {
+          "EventHooks": {
+            "CustomerQueue": {
+              "useDynamic": true
+            }
+          }
+        },
+        "useDynamic": true,
+        "customerOrAgent": true
+      },
+      "Enter Reference Number Spanish-copy-1": {
+        "position": {
+          "x": 1216.8,
+          "y": 420.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "071b1574-243f-4144-b8d7-c1b18fbc03a6": {
+        "position": {
+          "x": 1548,
+          "y": 647.2
+        },
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "1de91e6c-7ea7-4d7f-aeb7-6424ab4c7475": {
+        "position": {
+          "x": 136.8,
+          "y": 249.6
+        },
+        "dynamicParams": []
+      },
+      "634e0cc7-3787-4e76-af4b-b05dac011761": {
+        "position": {
+          "x": 2437.6,
+          "y": 803.2
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "85c591fd-14bc-418e-a227-c5aa05da26eb": {
+        "position": {
+          "x": 76,
+          "y": 547.2
+        }
+      },
+      "CarBootPrompt": {
+        "position": {
+          "x": 639.2,
+          "y": 8.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Harris&Harris Queue": {
+        "position": {
+          "x": 689.6,
+          "y": 236
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "DMV Prompt Spanish": {
+        "position": {
+          "x": 910.4,
+          "y": 420
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Text": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Store Reference Number Spanish Other": {
+        "position": {
+          "x": 1220,
+          "y": 640
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "a610c39d-cd70-4888-9b53-1e3c09e41125": {
+        "position": {
+          "x": 1086.4,
+          "y": 1019.2
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-faq-content-retrieval-function"
+          },
+          "LambdaInvocationAttributes": {
+            "tagFilter": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "tagFilter": false
+        }
+      },
+      "Main Menu Spanish": {
+        "position": {
+          "x": 406.4,
+          "y": 394.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "05d2fbc5-1e3c-48da-96d8-594cfe0eeb7d",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "CarBootIntent"
+          },
+          {
+            "id": "6857c530-ef41-417d-b4e3-bfeef0dadb38",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "HarisAndHarisIntent"
+          },
+          {
+            "id": "b6204980-2011-4ce4-90b5-ad8bd654d189",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "DMVIntent"
+          },
+          {
+            "id": "95c3d8cd-01b5-4a72-884e-a7a6f1daa89f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "OtherIntent"
+          },
+          {
+            "id": "af640aae-67b1-46e7-9e55-0aad79a1defa",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "FAQ"
+          },
+          {
+            "id": "ca08acb5-720c-4ca6-97f7-362e97620933",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "RepeatMenu"
+          }
+        ]
+      },
+      "FAQ Bot-Spanish": {
+        "position": {
+          "x": 840,
+          "y": 1018.4
+        },
+        "isFriendlyName": true,
+        "children": [
+          "FAQ Bot-Spanish-jAZJoUVtf1"
+        ],
+        "parameters": {
+          "WisdomAssistantArn": {
+            "displayName": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+          }
+        },
+        "fragments": {
+          "SetContactData": "FAQ Bot-Spanish-jAZJoUVtf1"
+        }
+      },
+      "FAQ Bot-Spanish-jAZJoUVtf1": {
+        "position": {
+          "x": 840,
+          "y": 1018.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "3744e63b-44f3-4ba3-8c46-340cf04165e0": {
+        "position": {
+          "x": 716.8,
+          "y": 1285.6
+        }
+      },
+      "4a02232c-b10b-40c0-8596-0282658e06a8": {
+        "position": {
+          "x": 164,
+          "y": 832
+        }
+      },
+      "8db74cbd-8cc5-4b33-afcf-7fe7f6563e62": {
+        "position": {
+          "x": 460,
+          "y": 1025.6
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "OCFO-CCU-MainFlow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "Text": "Thank you"
+      },
+      "Identifier": "Closing Message-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "a1098083-bf99-4a34-84c1-6c02cee9a8b1",
+        "Errors": [
+          {
+            "NextAction": "a1098083-bf99-4a34-84c1-6c02cee9a8b1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.Tool"
+      },
+      "Identifier": "Custom actions-copy-1",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "Closing Message-copy-1",
+        "Conditions": [
+          {
+            "NextAction": "Closing Message-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "COMPLETE"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Closing Message-copy-1",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": []
+            },
+            "Voice": {
+              "AnalyticsModes": [
+                "PostContact"
+              ]
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "0c900f14-1099-41b5-8a40-2e80869d753c",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "Custom actions-copy-1"
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "a1098083-bf99-4a34-84c1-6c02cee9a8b1",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "Error "
+      },
+      "Identifier": "Error-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "a1098083-bf99-4a34-84c1-6c02cee9a8b1",
+        "Errors": [
+          {
+            "NextAction": "a1098083-bf99-4a34-84c1-6c02cee9a8b1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "58adb7cf-f337-470b-b7fb-32b807a36c08",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "14051a73-a71b-4b63-924f-cc26b5ff29a9",
+        "Errors": [
+          {
+            "NextAction": "14051a73-a71b-4b63-924f-cc26b5ff29a9",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "d3f25863-b5fb-4e67-9b3c-53709e0d78bc",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "What can I help you with today?",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV"
+        }
+      },
+      "Identifier": "7eca286e-b650-4be1-83f8-4f21d52b0009",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "Error-copy-1",
+        "Errors": [
+          {
+            "NextAction": "0c900f14-1099-41b5-8a40-2e80869d753c",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Error-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "140e5b0f-db91-4876-9896-a3c3d4198426",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "c81e3233-d036-4061-aa47-28a5b70f759f"
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGreetingMessage"
+      },
+      "Identifier": "Greetings",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "BroadcastModule",
+        "Errors": [
+          {
+            "NextAction": "BroadcastModule",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "b22d0140-f97d-476b-be91-89cf6572edf9",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "Error "
+      },
+      "Identifier": "Error",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "d76e7f01-6d30-4ea8-b863-9762266ff789",
+        "Errors": [
+          {
+            "NextAction": "d76e7f01-6d30-4ea8-b863-9762266ff789",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "f530297a-15c0-41ce-b129-1dc241006d6f",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "291a420e-9b46-498d-b928-d4ea047f9cd5",
+        "Errors": [
+          {
+            "NextAction": "291a420e-9b46-498d-b928-d4ea047f9cd5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "021b7084-c57d-4163-a93f-7f3316af38c0",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "bb57522d-b51a-49cf-9caa-a85d4b6cd6a8",
+        "Errors": [
+          {
+            "NextAction": "bb57522d-b51a-49cf-9caa-a85d4b6cd6a8",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-faq-content-retrieval-function",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "tagFilter": {
+            "tagCondition": {
+              "key": "LOB",
+              "value": "CCU"
+            }
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "fcbbc456-ac8e-485b-958f-36c58df38bec",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "7be45338-438b-44ae-ab7d-2dbb85b87e3a",
+        "Errors": [
+          {
+            "NextAction": "7be45338-438b-44ae-ab7d-2dbb85b87e3a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "What can I help you with today?",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV"
+        }
+      },
+      "Identifier": "7be45338-438b-44ae-ab7d-2dbb85b87e3a",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "Error",
+        "Errors": [
+          {
+            "NextAction": "24f58459-36ca-41bc-804a-f86fc614c004",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Error",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "d76e7f01-6d30-4ea8-b863-9762266ff789",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": []
+            },
+            "Voice": {
+              "AnalyticsModes": [
+                "PostContact"
+              ]
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "24f58459-36ca-41bc-804a-f86fc614c004",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "Custom actions"
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "Thank you"
+      },
+      "Identifier": "Closing Message",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "d76e7f01-6d30-4ea8-b863-9762266ff789",
+        "Errors": [
+          {
+            "NextAction": "d76e7f01-6d30-4ea8-b863-9762266ff789",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.Tool"
+      },
+      "Identifier": "Custom actions",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "Closing Message",
+        "Conditions": [
+          {
+            "NextAction": "Closing Message",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "COMPLETE"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Closing Message",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumber",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Enter Reference Number-copy-1",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "021b7084-c57d-4163-a93f-7f3316af38c0",
+        "Errors": [
+          {
+            "NextAction": "021b7084-c57d-4163-a93f-7f3316af38c0",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumberEnglish",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Enter Reference Number",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "f530297a-15c0-41ce-b129-1dc241006d6f",
+        "Errors": [
+          {
+            "NextAction": "f530297a-15c0-41ce-b129-1dc241006d6f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "dd6dd17b-881a-407d-98fa-5a34f900b57a",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Text": "Sorry I have trouble capturing your input, please try next time."
+      },
+      "Identifier": "a0a05d43-a761-4ff2-9aa9-02ecc08d4a57",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "dd6dd17b-881a-407d-98fa-5a34f900b57a",
+        "Errors": [
+          {
+            "NextAction": "dd6dd17b-881a-407d-98fa-5a34f900b57a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.BroadcastModule"
+      },
+      "Identifier": "BroadcastModule",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "Call Center Hours",
+        "Errors": [
+          {
+            "NextAction": "Call Center Hours",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmClosedMessage"
+      },
+      "Identifier": "Closed Message",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "b22d0140-f97d-476b-be91-89cf6572edf9",
+        "Errors": [
+          {
+            "NextAction": "b22d0140-f97d-476b-be91-89cf6572edf9",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/4ffbeac6-f33c-4edb-9082-a05db3bc255b"
+      },
+      "Identifier": "Call Center Hours",
+      "Type": "CheckHoursOfOperation",
+      "Transitions": {
+        "NextAction": "Closed Message",
+        "Conditions": [
+          {
+            "NextAction": "Closed Message",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "Emergency-Weather-Holiday Module",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Closed Message",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Lupe"
+      },
+      "Identifier": "d6fd190a-4792-4c0f-8ca8-1c3c52948c5a",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "1de91e6c-7ea7-4d7f-aeb7-6424ab4c7475",
+        "Errors": [
+          {
+            "NextAction": "1de91e6c-7ea7-4d7f-aeb7-6424ab4c7475",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.EmergencyWeatherModule"
+      },
+      "Identifier": "Emergency-Weather-Holiday Module",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "LanguageCheck",
+        "Errors": [
+          {
+            "NextAction": "LanguageCheck",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Store Reference Number",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+        "Errors": [
+          {
+            "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.DMVQueue"
+      },
+      "Identifier": "14051a73-a71b-4b63-924f-cc26b5ff29a9",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "fe574893-c397-45d8-a095-1eedc517263c",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "d3f25863-b5fb-4e67-9b3c-53709e0d78bc",
+        "Errors": [
+          {
+            "NextAction": "d3f25863-b5fb-4e67-9b3c-53709e0d78bc",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "d3f25863-b5fb-4e67-9b3c-53709e0d78bc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.CarBootQueue"
+      },
+      "Identifier": "291a420e-9b46-498d-b928-d4ea047f9cd5",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.DMVQueue"
+      },
+      "Identifier": "bb57522d-b51a-49cf-9caa-a85d4b6cd6a8",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": []
+            },
+            "Voice": {
+              "AnalyticsModes": [
+                "PostContact"
+              ]
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "c81e3233-d036-4061-aa47-28a5b70f759f",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "Prompts"
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Joanna"
+      },
+      "Identifier": "4c78d795-b950-472d-8618-89edc40b3eca",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "Greetings",
+        "Errors": [
+          {
+            "NextAction": "Greetings",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmClosedMessage": "Thank you for calling OCFO Central Collections Unit, please call us back during our business hours. Our business hours are Monday to Friday, 8:15 AM to 4:30 PM",
+          "prmGreetingMessage": "Welcome to Central Collections Unit",
+          "prmMainMenuEnglish": "If your car is booted or Towed, say or Press 1.\nIf you are calling to talk to Haris and Haris, Say or Press 2.\nIf you are calling regarding DMV, Say or Press 3. For another query, Say or press 4.\nFor frequently asked question, Say or Press 5\nTo repeat this menu, say or Press 6.",
+          "prmLanguageCheck": "Press 1 for English\nPress 2 for Spanish \nPress 3 for all other languages",
+          "prmCarBootPromptEnglish": "As part of the DMV Immobilization Act, if your vehicle has been booted or towed, you will be required to resolve all delinquent debt before your vehicle can be released.  This may include citations that are delinquent but have not been referred to CCU by the DMV.",
+          "prmDMVPromptEnglish": "If you are calling about DMV-related citations that are under 90 days delinquent or over 90 days delinquent but not referred to CCU, all payments should to be paid to the DMV.  Please call 311 or stay on the line to be connected to the DMV",
+          "prmCarBootPromptSpanish": "Como parte de la Ley de Inmovilización del DMV, si su vehículo ha sido inmovilizado o remolcado, se le pedirá que resuelva todas las deudas pendientes antes de que su vehículo pueda ser liberado. Esto puede incluir infracciones que estén en mora pero que aún no hayan sido remitidas a la CCU por el DMV.",
+          "prmDMVPromptSpanish": "Si llama por infracciones relacionadas con el DMV que tengan menos de 90 días de mora o más de 90 días de mora pero que no hayan sido remitidas a la CCU, todos los pagos deben realizarse al DMV. Llame al 311 o permanezca en la línea para ser conectado con el DMV.",
+          "prmMainMenuSpanish": "Si su vehículo ha sido inmovilizado o remolcado, diga o presione 1.\nSi está llamando para hablar con Haris and Haris, diga o presione 2.\nSi está llamando con respecto al DMV, diga o presione 3.\nPara otra consulta, diga o presione 4.\nPara preguntas frecuentes, diga o presione 5.\nPara repetir este menú, diga o presione 6.",
+          "prmRequestReferenceNumber": "If you have Reference Number ready, please enter it now. Else, please keep it ready for the next available Agent.",
+          "IsEmergency": "false",
+          "IsWeather": "false",
+          "IsBroadcastMessage": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Flow Variables",
+        "Errors": [
+          {
+            "NextAction": "Flow Variables",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "CarBootQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/85ce88c4-8ef7-4696-acd7-e2cef7fa08a3",
+          "DMVQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/73487929-0309-4903-8948-9d994849d62b",
+          "HarrisQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/8795ba1f-1df2-4379-a2fa-f3edf983aa31",
+          "OtherQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/7b993cac-2ac1-47ed-a200-df268b515d7c",
+          "OCFOCustomerQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/90e43bb1-6616-4230-ab74-9215e4fe8011",
+          "EmergencyWeatherModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/7dab7330-21c1-4e20-994f-bb48bbdd3316",
+          "OCFO_ContactFlowName": "OCFO_CCU_Flow",
+          "OCFO_Breadcrumb": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName",
+          "ALIAS": "CCU",
+          "BroadcastModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/41a60df2-de61-4413-a2b8-cac624966270",
+          "MainMenuBotEnglish": "arn:aws:lex:us-west-2:648867426675:bot-alias/00XJ0SQDIM/NTOMK17ZY1",
+          "MainMenuBotSpanish": "arn:aws:lex:us-west-2:648867426675:bot-alias/00XJ0SQDIM/OMUBGBAB0S"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Flow Variables",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "4c78d795-b950-472d-8618-89edc40b3eca",
+        "Errors": [
+          {
+            "NextAction": "4c78d795-b950-472d-8618-89edc40b3eca",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+      },
+      "Identifier": "FAQ Bot",
+      "Type": "CreateWisdomSession",
+      "Transitions": {
+        "NextAction": "FAQ Bot-fxcRMnFw3U",
+        "Errors": [
+          {
+            "NextAction": "fcbbc456-ac8e-485b-958f-36c58df38bec",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "WisdomSessionArn": "$.Wisdom.SessionArn"
+      },
+      "Identifier": "FAQ Bot-fxcRMnFw3U",
+      "Type": "UpdateContactData",
+      "Transitions": {
+        "NextAction": "fcbbc456-ac8e-485b-958f-36c58df38bec",
+        "Errors": [
+          {
+            "NextAction": "fcbbc456-ac8e-485b-958f-36c58df38bec",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmDMVPromptEnglish"
+      },
+      "Identifier": "DMVPrompt English",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Enter Reference Number-copy-1",
+        "Errors": [
+          {
+            "NextAction": "Enter Reference Number-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCarBootPromptEnglish"
+      },
+      "Identifier": "CarBootPrompt English",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Enter Reference Number",
+        "Errors": [
+          {
+            "NextAction": "Enter Reference Number",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumber",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Other Requests English",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "Store Reference Number",
+        "Errors": [
+          {
+            "NextAction": "Store Reference Number",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "a5d8ab76-3619-43c2-9548-1e238b3cea55",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "a0a05d43-a761-4ff2-9aa9-02ecc08d4a57",
+        "Conditions": [
+          {
+            "NextAction": "Main Menu English",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "a0a05d43-a761-4ff2-9aa9-02ecc08d4a57",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.HarrisQueue"
+      },
+      "Identifier": "Harris Queue",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "False",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmLanguageCheck"
+      },
+      "Identifier": "LanguageCheck",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+        "Conditions": [
+          {
+            "NextAction": "Main Menu English",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "1"
+              ]
+            }
+          },
+          {
+            "NextAction": "d6fd190a-4792-4c0f-8ca8-1c3c52948c5a",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "2"
+              ]
+            }
+          },
+          {
+            "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "3"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+            "ErrorType": "InputTimeLimitExceeded"
+          },
+          {
+            "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.OtherQueue"
+      },
+      "Identifier": "b6c83843-7ca3-45bc-9264-28d31b487028",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmMainMenuEnglish",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.MainMenuBotEnglish"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Main Menu English",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "a5d8ab76-3619-43c2-9548-1e238b3cea55",
+        "Conditions": [
+          {
+            "NextAction": "CarBootPrompt English",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "CarBootIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "Harris Queue",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "HarisAndHarisIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "DMVPrompt English",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DMVIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "Other Requests English",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "OtherIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "FAQ Bot",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "FAQ"
+              ]
+            }
+          },
+          {
+            "NextAction": "40c2693e-ffbd-4705-911e-0c680ee3ffdc",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "RepeatMenu"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "b6c83843-7ca3-45bc-9264-28d31b487028",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "a5d8ab76-3619-43c2-9548-1e238b3cea55",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": " "
+      },
+      "Identifier": "40c2693e-ffbd-4705-911e-0c680ee3ffdc",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Main Menu English",
+        "Errors": [
+          {
+            "NextAction": "Main Menu English",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumberSpanish",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Enter Reference Number Spanish",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "Store Reference Number Spanish",
+        "Errors": [
+          {
+            "NextAction": "Store Reference Number Spanish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Store Reference Number Spanish",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "CarBoot Queue Spanish",
+        "Errors": [
+          {
+            "NextAction": "CarBoot Queue Spanish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.CarBootQueue"
+      },
+      "Identifier": "CarBoot Queue Spanish",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerQueue": "$.Attributes.OCFOCustomerQueue"
+        }
+      },
+      "Identifier": "02358fe1-a952-4531-8da2-b965d602a0dc",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "fe574893-c397-45d8-a095-1eedc517263c",
+        "Errors": [
+          {
+            "NextAction": "fe574893-c397-45d8-a095-1eedc517263c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumberSpanish",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Enter Reference Number Spanish-copy-1",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "58adb7cf-f337-470b-b7fb-32b807a36c08",
+        "Errors": [
+          {
+            "NextAction": "58adb7cf-f337-470b-b7fb-32b807a36c08",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "071b1574-243f-4144-b8d7-c1b18fbc03a6",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "634e0cc7-3787-4e76-af4b-b05dac011761",
+        "Errors": [
+          {
+            "NextAction": "634e0cc7-3787-4e76-af4b-b05dac011761",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "Language": "Spanish"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "1de91e6c-7ea7-4d7f-aeb7-6424ab4c7475",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Main Menu Spanish",
+        "Errors": [
+          {
+            "NextAction": "Main Menu Spanish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.OtherQueue"
+      },
+      "Identifier": "634e0cc7-3787-4e76-af4b-b05dac011761",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": " "
+      },
+      "Identifier": "85c591fd-14bc-418e-a227-c5aa05da26eb",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Main Menu Spanish",
+        "Errors": [
+          {
+            "NextAction": "Main Menu Spanish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCarBootPromptSpanish"
+      },
+      "Identifier": "CarBootPrompt",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Enter Reference Number Spanish",
+        "Errors": [
+          {
+            "NextAction": "Enter Reference Number Spanish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.HarrisQueue"
+      },
+      "Identifier": "Harris&Harris Queue",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+        "Errors": [
+          {
+            "NextAction": "02358fe1-a952-4531-8da2-b965d602a0dc",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmDMVPromptSpanish"
+      },
+      "Identifier": "DMV Prompt Spanish",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Enter Reference Number Spanish-copy-1",
+        "Errors": [
+          {
+            "NextAction": "Enter Reference Number Spanish-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmRequestReferenceNumberSpanish",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "10"
+          }
+        }
+      },
+      "Identifier": "Store Reference Number Spanish Other",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "071b1574-243f-4144-b8d7-c1b18fbc03a6",
+        "Errors": [
+          {
+            "NextAction": "071b1574-243f-4144-b8d7-c1b18fbc03a6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-faq-content-retrieval-function",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "tagFilter": {
+            "tagCondition": {
+              "key": "LOB",
+              "value": "CCU"
+            }
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "a610c39d-cd70-4888-9b53-1e3c09e41125",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "7eca286e-b650-4be1-83f8-4f21d52b0009",
+        "Errors": [
+          {
+            "NextAction": "7eca286e-b650-4be1-83f8-4f21d52b0009",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmMainMenuSpanish",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.MainMenuBotSpanish"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Main Menu Spanish",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "4a02232c-b10b-40c0-8596-0282658e06a8",
+        "Conditions": [
+          {
+            "NextAction": "CarBootPrompt",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "CarBootIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "Harris&Harris Queue",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "HarisAndHarisIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "DMV Prompt Spanish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DMVIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "Store Reference Number Spanish Other",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "OtherIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "FAQ Bot-Spanish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "FAQ"
+              ]
+            }
+          },
+          {
+            "NextAction": "85c591fd-14bc-418e-a227-c5aa05da26eb",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "RepeatMenu"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "634e0cc7-3787-4e76-af4b-b05dac011761",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "4a02232c-b10b-40c0-8596-0282658e06a8",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+      },
+      "Identifier": "FAQ Bot-Spanish",
+      "Type": "CreateWisdomSession",
+      "Transitions": {
+        "NextAction": "FAQ Bot-Spanish-jAZJoUVtf1",
+        "Errors": [
+          {
+            "NextAction": "a610c39d-cd70-4888-9b53-1e3c09e41125",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "WisdomSessionArn": "$.Wisdom.SessionArn"
+      },
+      "Identifier": "FAQ Bot-Spanish-jAZJoUVtf1",
+      "Type": "UpdateContactData",
+      "Transitions": {
+        "NextAction": "a610c39d-cd70-4888-9b53-1e3c09e41125",
+        "Errors": [
+          {
+            "NextAction": "a610c39d-cd70-4888-9b53-1e3c09e41125",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "3744e63b-44f3-4ba3-8c46-340cf04165e0",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "4a02232c-b10b-40c0-8596-0282658e06a8",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "8db74cbd-8cc5-4b33-afcf-7fe7f6563e62",
+        "Conditions": [
+          {
+            "NextAction": "Main Menu Spanish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "8db74cbd-8cc5-4b33-afcf-7fe7f6563e62",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "Lo siento, no he podido entender su respuesta. Por favor, inténtelo de nuevo la próxima vez."
+      },
+      "Identifier": "8db74cbd-8cc5-4b33-afcf-7fe7f6563e62",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "3744e63b-44f3-4ba3-8c46-340cf04165e0",
+        "Errors": [
+          {
+            "NextAction": "3744e63b-44f3-4ba3-8c46-340cf04165e0",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}
