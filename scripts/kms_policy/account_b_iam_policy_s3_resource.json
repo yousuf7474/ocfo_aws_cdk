@@ -1,0 +1,44 @@
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Condition": {
+                "StringEqualsIfExists": {
+                    "s3:x-amz-server-side-encryption-aws-kms-key-id": "arn:aws:kms:us-east-1:043037169024:key/370d8412-51b3-4d35-8d68-8b464c8a72b8",
+                    "s3:x-amz-server-side-encryption": "aws:kms"
+                }
+            },
+            "Action": [
+                "s3:PutObject",
+                "s3:GetObject"
+            ],
+            "Resource": "arn:aws:s3:::connect-project-cdk-dev-artifacts-704400751539-us-east-1/*",
+            "Effect": "Allow",
+            "Sid": "S3PutGetWithKms"
+        },
+        {
+            "Action": "s3:ListBucket",
+            "Resource": "arn:aws:s3:::connect-project-cdk-dev-artifacts-704400751539-us-east-1",
+            "Effect": "Allow",
+            "Sid": "S3ListBucket"
+        },
+        {
+            "Condition": {
+                "StringEquals": {
+                    "kms:ViaService": "s3.us-east-1.amazonaws.com"
+                }
+            },
+            "Action": [
+                "kms:Encrypt",
+                "kms:Decrypt",
+                "kms:ReEncrypt*",
+                "kms:GenerateDataKey",
+                "kms:DescribeKey",
+                "kms:CreateGrant"
+            ],
+            "Resource": "arn:aws:kms:us-east-1:043037169024:key/370d8412-51b3-4d35-8d68-8b464c8a72b8",
+            "Effect": "Allow",
+            "Sid": "UseS3KmsKeyViaS3Only"
+        }
+    ]
+}

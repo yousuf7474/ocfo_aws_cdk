@@ -1,0 +1,1573 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "action-logging",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 0,
+      "y": 0
+    },
+    "ActionMetadata": {
+      "branch-expired": {
+        "position": {
+          "x": 1400,
+          "y": 260
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "a3930f92-c4b3-4881-9c0f-53a381d63e82",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "action-logging": {
+        "position": {
+          "x": 0,
+          "y": 260
+        }
+      },
+      "set-voice": {
+        "position": {
+          "x": 280,
+          "y": 0
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": false
+      },
+      "msg-unlock-success": {
+        "position": {
+          "x": 2240,
+          "y": -260
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "msg-reset-success": {
+        "position": {
+          "x": 2240,
+          "y": 260
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "disconnect": {
+        "position": {
+          "x": 2520,
+          "y": 0
+        }
+      },
+      "msg-account-expired": {
+        "position": {
+          "x": 1680,
+          "y": -260
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "msg-account-disabled": {
+        "position": {
+          "x": 1400,
+          "y": -260
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "transfer": {
+        "position": {
+          "x": 1680,
+          "y": 1300
+        }
+      },
+      "init-attributes": {
+        "position": {
+          "x": 280,
+          "y": 260
+        },
+        "dynamicParams": []
+      },
+      "welcome-msg": {
+        "position": {
+          "x": 560,
+          "y": -0.8
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "confirm-user-id-msg": {
+        "position": {
+          "x": 840,
+          "y": 0
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "branch-enabled": {
+        "position": {
+          "x": 1400,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "7497fe7b-da94-49d1-ac70-927044b4d73d",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "false"
+          }
+        ]
+      },
+      "branch-locked": {
+        "position": {
+          "x": 1680,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "ea014b2e-bce7-4b8c-aae9-362fe52e1ca5",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "goodbye-msg": {
+        "position": {
+          "x": 2240,
+          "y": 520
+        },
+        "parameters": {
+          "Text": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "route-main": {
+        "position": {
+          "x": 2360,
+          "y": 520
+        }
+      },
+      "offer-reset": {
+        "position": {
+          "x": 1400,
+          "y": 520
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "956606a8-875d-4ec8-ac47-0aadba677a0c",
+            "value": "1"
+          },
+          {
+            "id": "4fd169ef-4a52-4e83-9500-7529be33e5d9",
+            "value": "2"
+          }
+        ]
+      },
+      "invoke-lookup": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "branch-phone-found": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "3d395688-d7e1-42e7-903d-572e034e2657",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "msg-phone-not-found": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "verification-msg": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "invoke-send-code": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "branch-sent": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "cf51be01-c6ea-4f53-a93e-6c44a47afc54",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "msg-sms-error": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "enter-code": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "invoke-verify-1": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "branch-verified-1": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "430854ea-655f-4c09-a6bc-cab38acb0294",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "enter-code-retry": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "invoke-verify-2": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "branch-verified-2": {
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "8decfd5c-a0f8-46c0-8035-12f9935c73f0",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "auth-success": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "auth-failed": {
+        "position": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "unlock-msg": {
+        "position": {
+          "x": 1680,
+          "y": 260
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "branch-unlock-result": {
+        "position": {
+          "x": 2240,
+          "y": 0
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "d3d44078-ed76-4bd8-9548-590233e7f356",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "msg-unlock-failed": {
+        "position": {
+          "x": 2240,
+          "y": 780
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "invoke-unlock": {
+        "position": {
+          "x": 1960,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "branch-reset-result": {
+        "position": {
+          "x": 1960,
+          "y": 260
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "f4184afb-644c-4698-9ce3-fd3eb296c1c9",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "msg-reset-issue": {
+        "position": {
+          "x": 2240,
+          "y": 1040
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "msg-reset-in-progress": {
+        "position": {
+          "x": 1680,
+          "y": 520
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "invoke-reset": {
+        "position": {
+          "x": 1680,
+          "y": 780
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      },
+      "set-queue": {
+        "position": {
+          "x": 1680,
+          "y": 1040
+        }
+      },
+      "checking-msg": {
+        "position": {
+          "x": 822.4,
+          "y": 259.2
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "set-output-attrs": {
+        "position": {
+          "x": 1260,
+          "y": 0
+        },
+        "parameters": {
+          "Attributes": {
+            "enabled": {
+              "useDynamic": true
+            },
+            "expired": {
+              "useDynamic": true
+            },
+            "locked": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "enabled",
+          "expired",
+          "locked"
+        ]
+      },
+      "invoke-check": {
+        "position": {
+          "x": 1120,
+          "y": 0
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda"
+          },
+          "LambdaInvocationAttributes": {
+            "value": {
+              "useJson": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "value": false
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "UserAuthentication-Flow",
+    "description": "UserAuthentication flow without set-attribute blocks; Lambda receives params via invocation attributes.",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.expired"
+      },
+      "Identifier": "branch-expired",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "branch-locked",
+        "Conditions": [
+          {
+            "NextAction": "msg-account-expired",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "branch-locked",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "action-logging",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "set-voice"
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Joanna"
+      },
+      "Identifier": "set-voice",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "init-attributes",
+        "Errors": [
+          {
+            "NextAction": "init-attributes",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAccountUnlockedMessage"
+      },
+      "Identifier": "msg-unlock-success",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "goodbye-msg",
+        "Errors": [
+          {
+            "NextAction": "goodbye-msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmPasswordResetSuccess"
+      },
+      "Identifier": "msg-reset-success",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "goodbye-msg",
+        "Errors": [
+          {
+            "NextAction": "goodbye-msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "disconnect",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAccountExpired"
+      },
+      "Identifier": "msg-account-expired",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAccountDisabled"
+      },
+      "Identifier": "msg-account-disabled",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "transfer",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [
+          {
+            "NextAction": "disconnect",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "disconnect",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmWelcome": "Welcome to Self Service. To begin, I will locate your account.",
+          "prmConfirmUserId": "I will use the phone number you are calling from as your user ID.",
+          "prmCheckingStatus": "One moment while I check your account.",
+          "prmAccountDisabled": "Your account appears disabled. I will transfer you to an agent.",
+          "prmAccountExpired": "Your account has expired. I will transfer you to an agent.",
+          "prmAccountLockedChecking": "Your account appears locked. I will try to unlock it now.",
+          "prmAccountUnlockedMessage": "Your account has been unlocked. Please try logging in.",
+          "prmFailedAccountUnlock": "We are having trouble unlocking your account. Let me transfer you to an agent.",
+          "prmResetPasswordMessage": "Would you like to reset your password? Press 1 for Yes or 2 for No.",
+          "prmResetInProgress": "Please hold while I reset your password.",
+          "prmPasswordResetSuccess": "Your password has been reset. You will receive a text message shortly.",
+          "prmPasswordResetIssue": "We are having trouble resetting your password. Let me transfer you to an agent.",
+          "prmGoodbye": "Thank you for calling. Goodbye.",
+          "CustomerQueue": "arn:aws:connect:us-east-1:043037169024:instance/821d1762-2d09-444f-9bc4-2fdf156bf18a/queue/126e6bc6-f274-4a0d-b76e-3d2f3ff02cdc",
+          "prmPhoneNumberNotFound": "We could not locate a phone number on file. Let me transfer you to an agent.",
+          "prmVerificationMessage": "We will send a 4-digit code to your phone. Enter the code when you receive it.",
+          "prmSendSmsError": "We are having difficulty sending the SMS. Let me transfer you to an agent.",
+          "prmEnterSMSCode": "Please enter the 4 digit code now.",
+          "prmIncorrectCode": "The code you entered is wrong, please re-enter.",
+          "prmAuthenticatedMessage": "Thank you. You have been authenticated.",
+          "prmFailedAuthenticationMessage": "Sorry, we are unable to authenticate you. Let me transfer you to an agent."
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "init-attributes",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "welcome-msg",
+        "Errors": [
+          {
+            "NextAction": "welcome-msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmWelcome"
+      },
+      "Identifier": "welcome-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "confirm-user-id-msg",
+        "Errors": [
+          {
+            "NextAction": "confirm-user-id-msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmConfirmUserId"
+      },
+      "Identifier": "confirm-user-id-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "invoke-lookup",
+        "Errors": [
+          {
+            "NextAction": "invoke-lookup",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.enabled"
+      },
+      "Identifier": "branch-enabled",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "branch-expired",
+        "Conditions": [
+          {
+            "NextAction": "msg-account-disabled",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "false"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "branch-expired",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.locked"
+      },
+      "Identifier": "branch-locked",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "offer-reset",
+        "Conditions": [
+          {
+            "NextAction": "unlock-msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "offer-reset",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmGoodbye"
+      },
+      "Identifier": "goodbye-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [
+          {
+            "NextAction": "disconnect",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmResetPasswordMessage",
+        "StoreInput": "False",
+        "InputTimeLimitSeconds": "5"
+      },
+      "Identifier": "offer-reset",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "goodbye-msg",
+        "Conditions": [
+          {
+            "NextAction": "msg-reset-in-progress",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "1"
+              ]
+            }
+          },
+          {
+            "NextAction": "goodbye-msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "goodbye-msg",
+            "ErrorType": "InputTimeLimitExceeded"
+          },
+          {
+            "NextAction": "goodbye-msg",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "goodbye-msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "lookupPhone",
+            "customerUserId": "$.CustomerEndpoint.Address"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-lookup",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-phone-found",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-lookup.success"
+      },
+      "Identifier": "branch-phone-found",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "msg-phone-not-found",
+        "Conditions": [
+          {
+            "NextAction": "verification-msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "msg-phone-not-found",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmPhoneNumberNotFound"
+      },
+      "Identifier": "msg-phone-not-found",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmVerificationMessage"
+      },
+      "Identifier": "verification-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "invoke-send-code",
+        "Errors": [
+          {
+            "NextAction": "invoke-send-code",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "sendVerificationCode",
+            "phoneNumber": "$.External.invoke-lookup.phoneNumber",
+            "length": 4
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-send-code",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-sent",
+        "Errors": [
+          {
+            "NextAction": "msg-sms-error",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-send-code.success"
+      },
+      "Identifier": "branch-sent",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "msg-sms-error",
+        "Conditions": [
+          {
+            "NextAction": "save-code",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "msg-sms-error",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "verificationCode": "$.External.invoke-send-code.code"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "save-code",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "enter-code",
+        "Errors": [
+          {
+            "NextAction": "enter-code",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmSendSmsError"
+      },
+      "Identifier": "msg-sms-error",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "10",
+        "SSML": "$.Attributes.prmEnterSMSCode",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "20"
+          }
+        }
+      },
+      "Identifier": "enter-code",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "invoke-verify-1",
+        "Errors": [
+          {
+            "NextAction": "invoke-verify-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "verifyCode",
+            "code": "$.StoredCustomerInput",
+            "expectedCode": "$.External.invoke-send-code.code"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-verify-1",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-verified-1",
+        "Errors": [
+          {
+            "NextAction": "enter-code-retry",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-verify-1.success"
+      },
+      "Identifier": "branch-verified-1",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "enter-code-retry",
+        "Conditions": [
+          {
+            "NextAction": "auth-success",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "enter-code-retry",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "10",
+        "SSML": "$.Attributes.prmIncorrectCode",
+        "DTMFConfiguration": {
+          "DisableCancelKey": "False",
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "CustomValidation": {
+            "MaximumLength": "20"
+          }
+        }
+      },
+      "Identifier": "enter-code-retry",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "invoke-verify-2",
+        "Errors": [
+          {
+            "NextAction": "invoke-verify-2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "verifyCode",
+            "code": "$.StoredCustomerInput",
+            "expectedCode": "$.External.invoke-send-code.code"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-verify-2",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-verified-2",
+        "Errors": [
+          {
+            "NextAction": "auth-failed",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-verify-2.success"
+      },
+      "Identifier": "branch-verified-2",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "auth-failed",
+        "Conditions": [
+          {
+            "NextAction": "auth-success",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "auth-failed",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAuthenticatedMessage"
+      },
+      "Identifier": "auth-success",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "route-main",
+        "Errors": [
+          {
+            "NextAction": "route-main",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ContactFlowId": "arn:aws:connect:us-east-1:043037169024:instance/821d1762-2d09-444f-9bc4-2fdf156bf18a/contact-flow/03157ebc-65b7-4e17-a148-3f9a4d4ca049"
+      },
+      "Identifier": "route-main",
+      "Type": "TransferToFlow",
+      "Transitions": {
+        "NextAction": "disconnect",
+        "Errors": [
+          {
+            "NextAction": "disconnect",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFailedAuthenticationMessage"
+      },
+      "Identifier": "auth-failed",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAccountLockedChecking"
+      },
+      "Identifier": "unlock-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "invoke-unlock",
+        "Errors": [
+          {
+            "NextAction": "invoke-unlock",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-unlock.success"
+      },
+      "Identifier": "branch-unlock-result",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "msg-unlock-failed",
+        "Conditions": [
+          {
+            "NextAction": "msg-unlock-success",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "msg-unlock-failed",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFailedAccountUnlock"
+      },
+      "Identifier": "msg-unlock-failed",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "unlockAccount",
+            "customerUserId": "$.CustomerEndpoint.Address",
+            "checks": "locked"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-unlock",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-unlock-result",
+        "Errors": [
+          {
+            "NextAction": "msg-unlock-failed",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.External.invoke-reset.success"
+      },
+      "Identifier": "branch-reset-result",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "msg-reset-issue",
+        "Conditions": [
+          {
+            "NextAction": "msg-reset-success",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "msg-reset-issue",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmPasswordResetIssue"
+      },
+      "Identifier": "msg-reset-issue",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "set-queue",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmResetInProgress"
+      },
+      "Identifier": "msg-reset-in-progress",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "invoke-reset",
+        "Errors": [
+          {
+            "NextAction": "invoke-reset",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "resetPassword",
+            "customerUserId": "$.CustomerEndpoint.Address",
+            "delivery": "sms",
+            "phoneNumber": "$.CustomerEndpoint.Address",
+            "checks": "reset"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-reset",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "branch-reset-result",
+        "Errors": [
+          {
+            "NextAction": "msg-reset-issue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-east-1:043037169024:instance/821d1762-2d09-444f-9bc4-2fdf156bf18a/queue/126e6bc6-f274-4a0d-b76e-3d2f3ff02cdc"
+      },
+      "Identifier": "set-queue",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "transfer",
+        "Errors": [
+          {
+            "NextAction": "transfer",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCheckingStatus"
+      },
+      "Identifier": "checking-msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "invoke-check",
+        "Errors": [
+          {
+            "NextAction": "invoke-check",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "enabled": "$.External.invoke-check.enabled",
+          "expired": "$.External.invoke-check.expired",
+          "locked": "$.External.invoke-check.locked"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "set-output-attrs",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "branch-enabled",
+        "Errors": [
+          {
+            "NextAction": "branch-enabled",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:043037169024:function:connect-project-cdk-dev-sd-lambda",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "value": {
+            "operation": "checkStatus",
+            "customerUserId": "$.CustomerEndpoint.Address",
+            "checks": "enabled,expired,locked"
+          }
+        },
+        "ResponseValidation": {
+          "ResponseType": "JSON"
+        }
+      },
+      "Identifier": "invoke-check",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "set-output-attrs",
+        "Errors": [
+          {
+            "NextAction": "set-queue",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}

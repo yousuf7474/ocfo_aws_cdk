@@ -1,0 +1,76 @@
+{
+	"Version": "2012-10-17",
+	"Statement": [
+		{
+			"Sid": "EnableIAMUserPermissions",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "arn:aws:iam::043037169024:root"
+			},
+			"Action": "kms:*",
+			"Resource": "*"
+		},
+		{
+			"Sid": "AllowCrossAccountS3Only",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "arn:aws:iam::704400751539:root"
+			},
+			"Action": [
+				"kms:Encrypt",
+				"kms:Decrypt",
+				"kms:ReEncrypt*",
+				"kms:GenerateDataKey*",
+				"kms:DescribeKey"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"kms:ViaService": "s3.us-east-1.amazonaws.com"
+				}
+			}
+		},
+		{
+			"Sid": "AllowCfnExecRoleCreateGrant",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "arn:aws:iam::704400751539:root"
+			},
+			"Action": [
+				"kms:CreateGrant",
+				"kms:DescribeKey",
+				"kms:ListGrants",
+				"kms:RevokeGrant"
+			],
+			"Resource": "*",
+			"Condition": {
+				"Bool": {
+					"kms:GrantIsForAWSResource": "true"
+				},
+				"ArnLike": {
+					"aws:PrincipalArn": "arn:aws:iam::704400751539:role/cdk-*-cfn-exec-role-704400751539-us-east-1"
+				}
+			}
+		},
+		{
+			"Sid": "AllowAppIntegrationsUseKey",
+			"Effect": "Allow",
+			"Principal": {
+				"Service": "app-integrations.amazonaws.com"
+			},
+			"Action": [
+				"kms:Encrypt",
+				"kms:Decrypt",
+				"kms:ReEncrypt*",
+				"kms:GenerateDataKey*",
+				"kms:DescribeKey"
+			],
+			"Resource": "*",
+			"Condition": {
+				"StringEquals": {
+					"kms:ViaService": "app-integrations.us-east-1.amazonaws.com"
+				}
+			}
+		}
+	]
+}
