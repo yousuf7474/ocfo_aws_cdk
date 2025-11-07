@@ -219,8 +219,9 @@ class ExternalRefsStack(Stack):
                 "FaqsBucket",
                 bucket_name=f"{project}-{environment_name}-faqs",
                 block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-                encryption=s3.BucketEncryption.KMS,
-                encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
+                encryption=s3.BucketEncryption.S3_MANAGED,
+                #encryption=s3.BucketEncryption.KMS,
+                #encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
             )
 
             # Allow AppIntegrations service to read from the bucket
@@ -247,7 +248,7 @@ class ExternalRefsStack(Stack):
                 # IMPORTANT: For S3 sources, AppIntegrations requires the KMS key
                 # specified here to MATCH the bucket's encryption key. Using a
                 # different key causes a CreateDataIntegration failure.
-                kms_key=s3_kms_key_arn,
+                # kms_key=s3_kms_key_arn,
                 name=f"{project}-{environment_name}-faqs-s3",
                 source_uri=f"s3://{faqs_bucket.bucket_name}",
             )
