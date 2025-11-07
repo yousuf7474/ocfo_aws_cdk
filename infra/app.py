@@ -65,7 +65,7 @@ PipelineStack(
         os.getenv("REPOSITORY_FULL_NAME")
         or app.node.try_get_context("repository_full_name")
         or app.node.try_get_context("repository")
-        or "yousuf7474/connect-project-cdk"
+        or "OCFO/Ocio_Aws_Connect"
     ),
     branch_name=(
         os.getenv("REPOSITORY_BRANCH")
