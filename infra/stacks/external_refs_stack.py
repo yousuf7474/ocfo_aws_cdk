@@ -284,10 +284,10 @@ class ExternalRefsStack(Stack):
                 "AmazonQAssistant",
                 name=f"{project}-{environment_name}-assistant",
                 type="AGENT",
-                # Encrypt recommendation excerpts using the Account A KMS key
-                server_side_encryption_configuration=wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
-                    kms_key_id=default_kms_key_arn or None
-                ),
+                # # Encrypt recommendation excerpts using the Account A KMS key
+                # server_side_encryption_configuration=wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
+                #     kms_key_id=default_kms_key_arn or None
+                # ),
             )
             try:
                 assistant.tags.set_tag("AmazonConnectEnabled", "True")
