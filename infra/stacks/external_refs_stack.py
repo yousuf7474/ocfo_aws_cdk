@@ -214,12 +214,14 @@ class ExternalRefsStack(Stack):
         if wisdom is not None:
             # S3 bucket for FAQs content
             # Bucket name uses project-environment prefix (S3 bucket names are globally unique)
+            # TODO: Enable KMS encryption once key permissions are configured
             faqs_bucket = s3.Bucket(
                 self,
                 "FaqsBucket",
                 bucket_name=f"{project}-{environment_name}-faqs",
                 block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
                 encryption=s3.BucketEncryption.S3_MANAGED,
+                # Uncomment below to enable KMS encryption:
                 #encryption=s3.BucketEncryption.KMS,
                 #encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
             )
@@ -242,33 +244,33 @@ class ExternalRefsStack(Stack):
 
             # AppIntegrations DataIntegration pointing at the S3 bucket
             # Explicit dependency: data_integration needs bucket and KMS key to exist
+            # TODO: Enable KMS encryption once key permissions are configured
             # Using S3-managed encryption (SSE-S3) without KMS to avoid permission issues
-            # Providing empty string for kms_key as it's a required parameter
             data_integration = appintegrations.CfnDataIntegration(
                 self,
                 "FaqsS3DataIntegration",
-                # IMPORTANT: For S3 sources, AppIntegrations requires the KMS key
-                # specified here to MATCH the bucket's encryption key. Using a
-                # different key causes a CreateDataIntegration failure.
-                # kms_key=s3_kms_key_arn,
                 name=f"{project}-{environment_name}-faqs-s3",
                 source_uri=f"s3://{faqs_bucket.bucket_name}",
-                kms_key="",  # Empty string since we're not using KMS but parameter is required
+                # Uncomment below when enabling KMS encryption on the FAQs bucket:
+                # IMPORTANT: For S3 sources, AppIntegrations requires the KMS key
+                # specified here to MATCH the bucket's encryption key.
+                # kms_key=s3_kms_key_arn,
             )
             data_integration.node.add_dependency(faqs_bucket)
 
             # Amazon Q in Connect resources (aligned with qconnect create-knowledge-base API):
             # 1) Knowledge Base (EXTERNAL) with AppIntegrations (S3) as the source
             #    Explicit dependency: knowledge base needs the DataIntegration to exist
+            # TODO: Enable KMS encryption once key permissions are configured
             knowledge_base = wisdom.CfnKnowledgeBase(
                 self,
                 "AmazonQDomain",
                 knowledge_base_type="EXTERNAL",
                 name=f"{project}-{environment_name}-kb",
-                # Encrypt KB metadata with the customer managed key per qconnect guidance
-                server_side_encryption_configuration=wisdom.CfnKnowledgeBase.ServerSideEncryptionConfigurationProperty(
-                    kms_key_id=default_kms_key_arn or None
-                ),
+                # Uncomment below to encrypt KB metadata with the customer managed key:
+                # server_side_encryption_configuration=wisdom.CfnKnowledgeBase.ServerSideEncryptionConfigurationProperty(
+                #     kms_key_id=default_kms_key_arn or None
+                # ),
                 source_configuration=wisdom.CfnKnowledgeBase.SourceConfigurationProperty(
                     app_integrations=wisdom.CfnKnowledgeBase.AppIntegrationsConfigurationProperty(
                         app_integration_arn=data_integration.attr_data_integration_arn
@@ -283,12 +285,13 @@ class ExternalRefsStack(Stack):
                 pass
 
             # 2) Wisdom Assistant (this is what Amazon Connect contact flows expect)
+            # TODO: Enable KMS encryption once key permissions are configured
             assistant = wisdom.CfnAssistant(
                 self,
                 "AmazonQAssistant",
                 name=f"{project}-{environment_name}-assistant",
                 type="AGENT",
-                # # Encrypt recommendation excerpts using the Account A KMS key
+                # Uncomment below to encrypt recommendation excerpts using the KMS key:
                 # server_side_encryption_configuration=wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
                 #     kms_key_id=default_kms_key_arn or None
                 # ),
