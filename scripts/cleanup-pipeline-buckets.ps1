@@ -1,5 +1,5 @@
 param(
-  [string]$AwsProfile = "mlrnd",
+  [Alias('Profile')][string]$AwsProfile = $env:AWS_PROFILE,
   [string]$Region = "us-east-1",
   [string]$Project = $env:PROJECT,
   [string]$Environment = $env:ENVIRONMENT,
@@ -9,6 +9,42 @@ param(
 # Use Continue instead of Stop so errors don't halt the script
 # The calling script (destroy.ps1) will handle overall error reporting
 $ErrorActionPreference = "Continue"
+
+if (-not [string]::IsNullOrWhiteSpace($AwsProfile)) { $AwsProfile = $AwsProfile.Trim() } else { $AwsProfile = $null }
+if ($AwsProfile -and $AwsProfile.StartsWith('-')) {
+  Write-Host "Warning: Ignoring invalid AWS profile value '$AwsProfile'." -ForegroundColor Yellow
+  $AwsProfile = $null
+}
+if ($env:AWS_PROFILE) {
+  $env:AWS_PROFILE = $env:AWS_PROFILE.Trim()
+  if ($env:AWS_PROFILE.StartsWith('-')) {
+    Write-Host "Warning: Detected invalid AWS_PROFILE environment value '$($env:AWS_PROFILE)'. Clearing it." -ForegroundColor Yellow
+    Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue
+  }
+}
+if ($AwsProfile) { $env:AWS_PROFILE = $AwsProfile }
+if (-not $env:AWS_REGION -and $Region) { $env:AWS_REGION = $Region }
+if (-not $env:AWS_DEFAULT_REGION -and $Region) { $env:AWS_DEFAULT_REGION = $Region }
+$env:AWS_SDK_LOAD_CONFIG = '1'
+function aws {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Args)
+  $awsExe = (Get-Command aws.exe -ErrorAction SilentlyContinue).Source
+  if (-not $awsExe) { $awsExe = "aws" }
+  $finalArgs = @()
+  $finalArgs += $Args
+  $hasProfile = $false
+  for ($i = 0; $i -lt $finalArgs.Count; $i++) {
+    if ($finalArgs[$i] -eq "--profile") { $hasProfile = $true; break }
+  }
+  $profileValue = $AwsProfile
+  if (-not $hasProfile -and -not [string]::IsNullOrWhiteSpace($profileValue)) {
+    $profileValue = $profileValue.Trim()
+    if ($profileValue -and -not ($profileValue.StartsWith("-"))) {
+      $finalArgs += @("--profile", $profileValue)
+    }
+  }
+  & $awsExe @finalArgs
+}
 
 # Validate required parameters
 if ([string]::IsNullOrEmpty($Project)) {
@@ -21,39 +57,7 @@ if ([string]::IsNullOrEmpty($Environment)) {
   exit 1
 }
 
-# Build the prefix pattern: PROJECT-ENVIRONMENT
-$bucketPrefix = "$Project-$Environment"
-Write-Host "Searching for buckets with prefix: $bucketPrefix" -ForegroundColor Cyan
-
-# Function to discover buckets matching the prefix
-function Get-S3BucketsByPrefix {
-  param([string]$Prefix)
-  
-  Write-Host "Discovering buckets with prefix: $Prefix" -ForegroundColor Yellow
-  
-  try {
-    # List all buckets (Note: S3 buckets are global, not region-specific)
-    $bucketsJson = aws s3api list-buckets --profile $AwsProfile --output json 2>&1
-    if ($LASTEXITCODE -ne 0) {
-      Write-Host "  Error listing buckets: $bucketsJson" -ForegroundColor Red
-      return @()
-    }
-    
-    $bucketsObj = $bucketsJson | ConvertFrom-Json
-    $matchingBuckets = @()
-    
-    foreach ($bucket in $bucketsObj.Buckets) {
-      if ($bucket.Name -like "$Prefix*") {
-        $matchingBuckets += $bucket.Name
-      }
-    }
-    
-    return $matchingBuckets
-  } catch {
-    Write-Host "  Error discovering buckets: $_" -ForegroundColor Red
-    return @()
-  }
-}
+Write-Host "Locating pipeline artifacts bucket(s) only (no app buckets)" -ForegroundColor Cyan
 
 # Helper: write delete request JSON without BOM and call AWS CLI via file:// URI
 function Invoke-DeleteBatch {
@@ -71,7 +75,7 @@ function Invoke-DeleteBatch {
     # Use raw Windows path; AWS CLI accepts file://C:\path\file.json
     $fileUri = "file://$tempFile"
 
-    return (aws s3api delete-objects --bucket $BucketName --delete $fileUri --profile $AwsProfile --region $Region --output json 2>&1)
+    return (aws s3api delete-objects --bucket $BucketName --delete $fileUri --region $Region --output json 2>&1)
   } finally {
     if (Test-Path $tempFile) { Remove-Item $tempFile -Force -ErrorAction SilentlyContinue }
   }
@@ -90,7 +94,8 @@ function Remove-S3BucketContents {
     $versionIdMarker = $null
     
     while ($hasMoreVersions) {
-      $cmd = "aws s3api list-object-versions --bucket $BucketName --profile $AwsProfile --region $Region --output json"
+      $cmd = "aws s3api list-object-versions --bucket $BucketName --region $Region --output json"
+      if ($AwsProfile) { $cmd += " --profile `"$AwsProfile`"" }
       if ($versionKeyMarker) {
         $cmd += " --key-marker `"$versionKeyMarker`""
       }
@@ -195,7 +200,8 @@ function Remove-S3BucketContents {
     $continuationToken = $null
     
     while ($hasMoreObjects) {
-      $cmd = "aws s3api list-objects-v2 --bucket $BucketName --profile $AwsProfile --region $Region --output json"
+      $cmd = "aws s3api list-objects-v2 --bucket $BucketName --region $Region --output json"
+      if ($AwsProfile) { $cmd += " --profile `"$AwsProfile`"" }
       if ($continuationToken) {
         $cmd += " --continuation-token `"$continuationToken`""
       }
@@ -216,7 +222,7 @@ function Remove-S3BucketContents {
               Objects = $batch | ForEach-Object { @{Key = $_.Key} }
             }
             $deleteRequestJson = $deleteRequest | ConvertTo-Json -Compress
-            aws s3api delete-objects --bucket $BucketName --delete $deleteRequestJson --profile $AwsProfile --region $Region 2>&1 | Out-Null
+          aws s3api delete-objects --bucket $BucketName --delete $deleteRequestJson --region $Region 2>&1 | Out-Null
           }
         }
         
@@ -237,7 +243,7 @@ function Remove-S3BucketContents {
   # Note: s3 rm doesn't delete versions, only current objects
   try {
     Write-Host "  Performing final cleanup of current objects..." -ForegroundColor Gray
-    $rmResult = aws s3 rm "s3://$BucketName" --recursive --profile $AwsProfile --region $Region 2>&1
+    $rmResult = aws s3 rm "s3://$BucketName" --recursive --region $Region 2>&1
     if ($LASTEXITCODE -ne 0 -and $rmResult -notmatch "does not exist|NoSuchBucket") {
       Write-Host "  Warning during recursive delete: $rmResult" -ForegroundColor Yellow
     }
@@ -259,7 +265,7 @@ function Get-S3BucketDeletionBlockers {
   
   # Check for replication configuration
   try {
-    $replication = aws s3api get-bucket-replication --bucket $BucketName --profile $AwsProfile --region $Region 2>&1
+    $replication = aws s3api get-bucket-replication --bucket $BucketName --region $Region 2>&1
     if ($LASTEXITCODE -eq 0 -and $replication) {
       $blockers += "Replication configuration exists"
     }
@@ -269,7 +275,7 @@ function Get-S3BucketDeletionBlockers {
   
   # Check for lifecycle configuration
   try {
-    $lifecycle = aws s3api get-bucket-lifecycle-configuration --bucket $BucketName --profile $AwsProfile --region $Region 2>&1
+    $lifecycle = aws s3api get-bucket-lifecycle-configuration --bucket $BucketName --region $Region 2>&1
     if ($LASTEXITCODE -eq 0 -and $lifecycle) {
       $lifecycleObj = $lifecycle | ConvertFrom-Json
       if ($lifecycleObj.Rules) {
@@ -291,7 +297,7 @@ function Test-S3BucketEmpty {
   
   try {
     # Check for object versions (including delete markers)
-    $versions = aws s3api list-object-versions --bucket $BucketName --profile $AwsProfile --region $Region --output json 2>&1
+    $versions = aws s3api list-object-versions --bucket $BucketName --region $Region --output json 2>&1
     if ($LASTEXITCODE -eq 0 -and $versions) {
       try {
         $versionsObj = $versions | ConvertFrom-Json
@@ -308,7 +314,7 @@ function Test-S3BucketEmpty {
           Remove-S3BucketContents -BucketName $BucketName
           # Check again after retry
           Start-Sleep -Seconds 3
-          $versionsRetry = aws s3api list-object-versions --bucket $BucketName --profile $AwsProfile --region $Region --output json 2>&1
+          $versionsRetry = aws s3api list-object-versions --bucket $BucketName --region $Region --output json 2>&1
           if ($LASTEXITCODE -eq 0) {
             $versionsRetryObj = $versionsRetry | ConvertFrom-Json
             $versionCountRetry = 0
@@ -333,7 +339,7 @@ function Test-S3BucketEmpty {
     }
     
     # Check for regular objects
-    $objects = aws s3api list-objects-v2 --bucket $BucketName --profile $AwsProfile --region $Region --output json 2>&1
+    $objects = aws s3api list-objects-v2 --bucket $BucketName --region $Region --output json 2>&1
     if ($LASTEXITCODE -eq 0 -and $objects) {
       try {
         $objectsObj = $objects | ConvertFrom-Json
@@ -380,7 +386,7 @@ function Remove-S3Bucket {
   }
   
   try {
-    $deleteResult = aws s3api delete-bucket --bucket $BucketName --profile $AwsProfile --region $Region 2>&1
+    $deleteResult = aws s3api delete-bucket --bucket $BucketName --region $Region 2>&1
     if ($LASTEXITCODE -eq 0) {
       Write-Host "  Bucket deleted successfully" -ForegroundColor Green
       return $true
@@ -395,18 +401,70 @@ function Remove-S3Bucket {
 }
 
 # Main execution
-Write-Host "Using profile: $AwsProfile, Region: $Region" -ForegroundColor Cyan
+$__profText = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "<none>" } else { $AwsProfile }
+Write-Host "Using profile: $__profText, Region: $Region" -ForegroundColor Cyan
 Write-Host ""
 
-# Discover buckets matching the prefix
-$buckets = Get-S3BucketsByPrefix -Prefix $bucketPrefix
+# Build candidate list strictly from pipeline resources/parameters
+$buckets = @()
+
+# 1) From SSM parameter published by the pipeline stack
+try {
+  $paramName = "/connect/$Project/$Environment/pipeline/artifacts-bucket"
+  $paramJson = aws ssm get-parameter --name $paramName --with-decryption --region $Region --output json 2>&1
+  if ($LASTEXITCODE -eq 0 -and $paramJson) {
+    $paramObj = $paramJson | ConvertFrom-Json
+    $bucketFromParam = $paramObj.Parameter.Value
+    if ($bucketFromParam -and $buckets -notcontains $bucketFromParam) {
+      $buckets += $bucketFromParam
+    }
+  }
+} catch { }
+
+# 2) From CloudFormation: query the pipeline stack resources for S3 buckets
+try {
+  $pipelineStackName = "$Project-$Environment-pipeline"
+  $resJson = aws cloudformation list-stack-resources --stack-name $pipelineStackName --region $Region --output json 2>&1
+  if ($LASTEXITCODE -eq 0 -and $resJson) {
+    $res = $resJson | ConvertFrom-Json
+    foreach ($r in $res.StackResourceSummaries) {
+      if ($r.ResourceType -eq "AWS::S3::Bucket") {
+        $bn = $r.PhysicalResourceId
+        if ($bn -and $buckets -notcontains $bn) { $buckets += $bn }
+      }
+    }
+  }
+} catch { }
+
+# 3) As a last resort, search all buckets but include only ones that clearly look like pipeline buckets
+#    (avoid app buckets such as '<project>-<env>-artifacts-*' or '<project>-<env>-faqs')
+try {
+  $allJson = aws s3api list-buckets --output json 2>&1
+  if ($LASTEXITCODE -eq 0 -and $allJson) {
+    $allObj = $allJson | ConvertFrom-Json
+    foreach ($b in $allObj.Buckets) {
+      $name = $b.Name
+      if (-not $name) { continue }
+      $isProjectScoped = $name -like "$Project-$Environment*"
+      $looksLikePipeline = ($name -match "pipeline" -or $name -match "\b-p-\b" -or $name -match "pipelineartifacts")
+      $isClearlyAppBucket = ($name -match "-artifacts-" -or $name -match "-faqs$" -or $name -match "-faqs-")
+      if ($isProjectScoped -and $looksLikePipeline -and -not $isClearlyAppBucket) {
+        if ($buckets -notcontains $name) { $buckets += $name }
+      }
+    }
+  }
+} catch { }
+
+# Deduplicate any overlaps and explicitly exclude known app buckets
+$buckets = $buckets | Where-Object { $_ } | Select-Object -Unique
+$buckets = $buckets | Where-Object { ($_ -notmatch "-artifacts-") -and ($_ -notmatch "-faqs$") -and ($_ -notmatch "-faqs-") }
 
 if ($buckets.Count -eq 0) {
-  Write-Host "No buckets found with prefix: $bucketPrefix" -ForegroundColor Yellow
+  Write-Host "No pipeline artifacts buckets found for $Project-$Environment" -ForegroundColor Yellow
   exit 0
 }
 
-Write-Host "Found $($buckets.Count) bucket(s) matching prefix '$bucketPrefix':" -ForegroundColor Cyan
+Write-Host "Found $($buckets.Count) pipeline artifacts bucket(s):" -ForegroundColor Cyan
 foreach ($bucket in $buckets) {
   Write-Host "  - $bucket" -ForegroundColor Gray
 }
@@ -435,7 +493,7 @@ foreach ($bucket in $buckets) {
   Write-Host "-------------------" -ForegroundColor White
   
   # Check if bucket exists
-  aws s3api head-bucket --bucket $bucket --profile $AwsProfile --region $Region 2>&1 | Out-Null
+  aws s3api head-bucket --bucket $bucket --region $Region 2>&1 | Out-Null
   if ($LASTEXITCODE -ne 0) {
     Write-Host "  Bucket does not exist or is not accessible, skipping..." -ForegroundColor Yellow
     $failCount++

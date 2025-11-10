@@ -1,0 +1,16 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "a",
+  "Metadata": {
+    "name": "SAMPLE-InQueue",
+    "description": "Minimal in-queue flow for event hooks.",
+    "type": "customerQueue",
+    "status": "PUBLISHED"
+  },
+  "Actions": [
+    { "Identifier": "a", "Type": "MessageParticipant", "Parameters": {"Text": "Thank you for waiting."}, "Transitions": {"NextAction": "b", "Errors": [{"NextAction": "b", "ErrorType": "NoMatchingError"}] } },
+    { "Identifier": "b", "Type": "DisconnectParticipant", "Parameters": {}, "Transitions": {} }
+  ]
+}
+
+

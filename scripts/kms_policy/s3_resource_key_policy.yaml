@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Account A - S3 KMS Key for Cross-Account Access'
+
+Parameters:
+  AccountBId:
+    Type: String
+    Description: Account B ID that needs access
+    AllowedPattern: '[0-9]{12}'
+  Environment:
+    Type: String
+    Description: Environment for the KMS key
+    AllowedValues:
+      - dev
+      - test
+      - prod
+
+Resources:
+  S3KMSKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: !Sub 'S3 KMS Key for ${Environment} environment with cross-account access'
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: Enable IAM User Permissions
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+            Action: 'kms:*'
+            Resource: '*'
+          - Sid: Allow cross-account access for S3
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
+            Action:
+              - 'kms:Encrypt'
+              - 'kms:Decrypt'
+              - 'kms:ReEncrypt*'
+              - 'kms:GenerateDataKey*'
+              - 'kms:DescribeKey'
+            Resource: '*'
+            Condition:
+              StringEquals:
+                'kms:ViaService': !Sub 's3.${AWS::Region}.amazonaws.com'
+          - Sid: Allow Cfn Exec Role Create Grant
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
+            Action:
+              - 'kms:CreateGrant'
+              - 'kms:DescribeKey'
+              - 'kms:ListGrants'
+              - 'kms:RevokeGrant'
+            Resource: '*'
+            Condition:
+              Bool:
+                'kms:GrantIsForAWSResource': 'true'
+              ArnLike:
+                'aws:PrincipalArn': !Sub 'arn:aws:iam::${AccountBId}:role/cdk-*-cfn-exec-role-${AccountBId}-${AWS::Region}'
+          - Sid: Allow App Integrations Use Key
+            Effect: Allow
+            Principal:
+              Service: 'app-integrations.amazonaws.com'
+            Action:
+              - 'kms:Encrypt'
+              - 'kms:Decrypt'
+              - 'kms:ReEncrypt*'
+              - 'kms:GenerateDataKey*'
+              - 'kms:DescribeKey'
+            Resource: '*'
+            Condition:
+              StringEquals:
+                'kms:ViaService': !Sub 'app-integrations.${AWS::Region}.amazonaws.com'
+
+  S3KMSKeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub 'alias/ocfo-connect-${AWS::Region}-${Environment}-s3'
+      TargetKeyId: !Ref S3KMSKey
+
+Outputs:
+  S3KMSKeyId:
+    Description: S3 KMS Key ID
+    Value: !Ref S3KMSKey
+    Export:
+      Name: !Sub '${AWS::StackName}-S3KMSKeyId'
+  S3KMSKeyArn:
+    Description: S3 KMS Key ARN
+    Value: !GetAtt S3KMSKey.Arn
+    Export:
+      Name: !Sub '${AWS::StackName}-S3KMSKeyArn'
+
+

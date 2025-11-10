@@ -29,13 +29,16 @@ class LambdaStack(Stack):
         vpc_id: str = "",
         ddb_endpoint: str = "",
         s3_endpoint: str = "",
+        use_kms: bool,
         default_kms_key_arn: str,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        # Import KMS key for Lambda environment variables and log groups
-        kms_key = kms.Key.from_key_arn(self, "LambdaEnvKmsKey", default_kms_key_arn)
+        # Import KMS key for Lambda environment variables only when enabled
+        kms_key = None
+        if use_kms:
+            kms_key = kms.Key.from_key_arn(self, "LambdaEnvKmsKey", default_kms_key_arn)
 
         # Resolve Connect instance ARN for permission scoping
         connect_instance_arn = ssm.StringParameter.from_string_parameter_attributes(
@@ -52,12 +55,25 @@ class LambdaStack(Stack):
             vpc = ec2.Vpc.from_lookup(self, "Vpc", vpc_id=vpc_id)
             # Allow choosing subnet type via env SUBNET_TYPE=PRIVATE_WITH_EGRESS|PRIVATE_ISOLATED
             subnet_type_env = os.getenv("SUBNET_TYPE", "PRIVATE_WITH_EGRESS").upper()
+            preferred: list[ec2.SubnetType]
             if subnet_type_env in ("ISOLATED", "PRIVATE_ISOLATED"):
-                chosen_subnet_type = ec2.SubnetType.PRIVATE_ISOLATED
+                preferred = [ec2.SubnetType.PRIVATE_ISOLATED, ec2.SubnetType.PRIVATE_WITH_EGRESS, ec2.SubnetType.PUBLIC]
             else:
-                # Default to PRIVATE_WITH_EGRESS; legacy synonyms accepted
-                chosen_subnet_type = ec2.SubnetType.PRIVATE_WITH_EGRESS
-            vpc_subnet_selection = ec2.SubnetSelection(subnet_type=chosen_subnet_type)
+                preferred = [ec2.SubnetType.PRIVATE_WITH_EGRESS, ec2.SubnetType.PRIVATE_ISOLATED, ec2.SubnetType.PUBLIC]
+
+            # Try to select the first available subnet type in preferred order
+            for st in preferred:
+                try:
+                    sel = vpc.select_subnets(subnet_type=st)
+                    if sel and getattr(sel, "subnets", None):
+                        vpc_subnet_selection = ec2.SubnetSelection(subnet_type=st)
+                        break
+                except Exception:
+                    continue
+
+            # If no compatible subnet type is available, deploy lambda without VPC
+            if vpc_subnet_selection is None:
+                vpc = None
 
         # IAM role for Lambda with minimal DynamoDB access
         role = iam.Role(
@@ -68,6 +84,9 @@ class LambdaStack(Stack):
                 iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
             ],
         )
+        # If running inside a VPC, Lambda needs ENI permissions
+        if vpc is not None:
+            role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
         role.add_to_policy(
             iam.PolicyStatement(
                 actions=[
@@ -83,19 +102,7 @@ class LambdaStack(Stack):
                 resources=[dynamodb_table_arn, f"{dynamodb_table_arn}/*"],
             )
         )
-        # Allow read access to calsaws_demo in us-east-1 and S3 object access for diagnostics
-        role.add_to_policy(
-            iam.PolicyStatement(
-                actions=["dynamodb:Scan"],
-                resources=["arn:aws:dynamodb:us-east-1:" + self.account + ":table/calsaws_demo"],
-            )
-        )
-        role.add_to_policy(
-            iam.PolicyStatement(
-                actions=["s3:GetObject"],
-                resources=["arn:aws:s3:::amazon-q-scai-datasource/data.xlsx"],
-            )
-        )
+        # Demo/data diagnostics permissions removed to enforce least-privilege by default
 
         env = {
             "TABLE_NAME_PARAM": dynamodb_table_name_param,
@@ -108,21 +115,70 @@ class LambdaStack(Stack):
         # Resolve lambda entry relative to infra directory
         lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "faq_content_retrieval")
 
-        self.lambda_fn = lambda_python.PythonFunction(
-            self,
-            "FaqContentRetrieval",
-            function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
-            entry=lambda_entry,
-            index="app.py",
-            handler="lambda_handler",
-            runtime=_lambda.Runtime.PYTHON_3_11,
-            role=role,
-            timeout=Duration.seconds(15),
-            vpc=vpc,
-            vpc_subnets=vpc_subnet_selection,
-            environment=env,
-            environment_encryption=kms_key,
-        )
+        skip_docker = os.getenv("SKIP_DOCKER_BUNDLING", "0").lower() in ("1", "true", "yes")
+
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                self.lambda_fn = _lambda.Function(
+                    self,
+                    "FaqContentRetrieval",
+                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
+                    code=_lambda.Code.from_asset(lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment=env,
+                    environment_encryption=kms_key,
+                )
+            else:
+                self.lambda_fn = _lambda.Function(
+                    self,
+                    "FaqContentRetrieval",
+                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
+                    code=_lambda.Code.from_asset(lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment=env,
+                )
+        else:
+            if use_kms and kms_key is not None:
+                self.lambda_fn = lambda_python.PythonFunction(
+                    self,
+                    "FaqContentRetrieval",
+                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
+                    entry=lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment=env,
+                    environment_encryption=kms_key,
+                )
+            else:
+                self.lambda_fn = lambda_python.PythonFunction(
+                    self,
+                    "FaqContentRetrieval",
+                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
+                    entry=lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment=env,
+                )
 
         # CloudWatch Logs group for this Lambda (no KMS key)
         logs.LogGroup(
@@ -159,6 +215,8 @@ class LambdaStack(Stack):
                 iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
             ],
         )
+        if vpc is not None:
+            ad_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
         # Allow publishing SMS via SNS (for password reset and verification codes)
         ad_role.add_to_policy(
             iam.PolicyStatement(
@@ -167,23 +225,72 @@ class LambdaStack(Stack):
             )
         )
 
-        ad_lambda = lambda_python.PythonFunction(
-            self,
-            "AdIntegrationApi",
-            function_name=f"{project}-{environment_name}-ad-integration-api",
-            entry=ad_lambda_entry,
-            index="app.py",
-            handler="lambda_handler",
-            runtime=_lambda.Runtime.PYTHON_3_11,
-            role=ad_role,
-            timeout=Duration.seconds(30),
-            environment={
-                # Provide defaults; override via environment/SSM if desired
-                "HTTP_TIMEOUT_SECONDS": "8",
-                "DEFAULT_COUNTRY_CODE": "+1",
-            },
-            environment_encryption=kms_key,
-        )
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                ad_lambda = _lambda.Function(
+                    self,
+                    "AdIntegrationApi",
+                    function_name=f"{project}-{environment_name}-ad-integration-api",
+                    code=_lambda.Code.from_asset(ad_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=ad_role,
+                    timeout=Duration.seconds(30),
+                    environment={
+                        "HTTP_TIMEOUT_SECONDS": "8",
+                        "DEFAULT_COUNTRY_CODE": "+1",
+                    },
+                    environment_encryption=kms_key,
+                )
+            else:
+                ad_lambda = _lambda.Function(
+                    self,
+                    "AdIntegrationApi",
+                    function_name=f"{project}-{environment_name}-ad-integration-api",
+                    code=_lambda.Code.from_asset(ad_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=ad_role,
+                    timeout=Duration.seconds(30),
+                    environment={
+                        "HTTP_TIMEOUT_SECONDS": "8",
+                        "DEFAULT_COUNTRY_CODE": "+1",
+                    },
+                )
+        else:
+            if use_kms and kms_key is not None:
+                ad_lambda = lambda_python.PythonFunction(
+                    self,
+                    "AdIntegrationApi",
+                    function_name=f"{project}-{environment_name}-ad-integration-api",
+                    entry=ad_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=ad_role,
+                    timeout=Duration.seconds(30),
+                    environment={
+                        "HTTP_TIMEOUT_SECONDS": "8",
+                        "DEFAULT_COUNTRY_CODE": "+1",
+                    },
+                    environment_encryption=kms_key,
+                )
+            else:
+                ad_lambda = lambda_python.PythonFunction(
+                    self,
+                    "AdIntegrationApi",
+                    function_name=f"{project}-{environment_name}-ad-integration-api",
+                    entry=ad_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=ad_role,
+                    timeout=Duration.seconds(30),
+                    environment={
+                        "HTTP_TIMEOUT_SECONDS": "8",
+                        "DEFAULT_COUNTRY_CODE": "+1",
+                    },
+                )
         logs.LogGroup(
             self,
             "AdIntegrationApiLogGroup",
@@ -211,6 +318,8 @@ class LambdaStack(Stack):
                 iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
             ],
         )
+        if vpc is not None:
+            vip_lambda_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
         # Allow access patterns used by the implementation
         vip_lambda_role.add_to_policy(
             iam.PolicyStatement(
@@ -227,37 +336,79 @@ class LambdaStack(Stack):
                 resources=[dynamodb_table_arn, f"{dynamodb_table_arn}/*"],
             )
         )
-        vip_lambda_role.add_to_policy(
-            iam.PolicyStatement(
-                actions=["dynamodb:Scan"],
-                resources=[f"arn:aws:dynamodb:us-east-1:{self.account}:table/calsaws_demo"],
-            )
-        )
-        vip_lambda_role.add_to_policy(
-            iam.PolicyStatement(
-                actions=["s3:GetObject"],
-                resources=["arn:aws:s3:::amazon-q-scai-datasource/data.xlsx"],
-            )
-        )
+        # Demo/data diagnostics permissions removed from VIP Lambda as well
 
         vip_lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "vip-check-lambda")
-        vip_lambda = lambda_python.PythonFunction(
-            self,
-            "VipCheckLambda",
-            function_name=f"{project}-{environment_name}-vip-check-lambda",
-            entry=vip_lambda_entry,
-            index="app.py",
-            handler="lambda_handler",
-            runtime=_lambda.Runtime.PYTHON_3_11,
-            role=vip_lambda_role,
-            timeout=Duration.seconds(15),
-            vpc=vpc,
-            vpc_subnets=vpc_subnet_selection,
-            environment={
-                "TABLE_NAME_PARAM": dynamodb_table_name_param,
-            },
-            environment_encryption=kms_key,
-        )
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                vip_lambda = _lambda.Function(
+                    self,
+                    "VipCheckLambda",
+                    function_name=f"{project}-{environment_name}-vip-check-lambda",
+                    code=_lambda.Code.from_asset(vip_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=vip_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment={
+                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
+                    },
+                    environment_encryption=kms_key,
+                )
+            else:
+                vip_lambda = _lambda.Function(
+                    self,
+                    "VipCheckLambda",
+                    function_name=f"{project}-{environment_name}-vip-check-lambda",
+                    code=_lambda.Code.from_asset(vip_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=vip_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment={
+                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
+                    },
+                )
+        else:
+            if use_kms and kms_key is not None:
+                vip_lambda = lambda_python.PythonFunction(
+                    self,
+                    "VipCheckLambda",
+                    function_name=f"{project}-{environment_name}-vip-check-lambda",
+                    entry=vip_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=vip_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment={
+                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
+                    },
+                    environment_encryption=kms_key,
+                )
+            else:
+                vip_lambda = lambda_python.PythonFunction(
+                    self,
+                    "VipCheckLambda",
+                    function_name=f"{project}-{environment_name}-vip-check-lambda",
+                    entry=vip_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=vip_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment={
+                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
+                    },
+                )
         logs.LogGroup(
             self,
             "VipCheckLambdaLogGroup",
@@ -285,22 +436,68 @@ class LambdaStack(Stack):
                 iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
             ],
         )
+        if vpc is not None:
+            zendesk_lambda_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
 
         zendesk_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "zendesk-ticket-status-check-lambda")
-        zendesk_lambda = lambda_python.PythonFunction(
-            self,
-            "ZendeskStatusLambda",
-            function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
-            entry=zendesk_entry,
-            index="app.py",
-            handler="lambda_handler",
-            runtime=_lambda.Runtime.PYTHON_3_11,
-            role=zendesk_lambda_role,
-            timeout=Duration.seconds(15),
-            vpc=vpc,
-            vpc_subnets=vpc_subnet_selection,
-            environment_encryption=kms_key,
-        )
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                zendesk_lambda = _lambda.Function(
+                    self,
+                    "ZendeskStatusLambda",
+                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
+                    code=_lambda.Code.from_asset(zendesk_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=zendesk_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                zendesk_lambda = _lambda.Function(
+                    self,
+                    "ZendeskStatusLambda",
+                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
+                    code=_lambda.Code.from_asset(zendesk_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=zendesk_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+        else:
+            if use_kms and kms_key is not None:
+                zendesk_lambda = lambda_python.PythonFunction(
+                    self,
+                    "ZendeskStatusLambda",
+                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
+                    entry=zendesk_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=zendesk_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                zendesk_lambda = lambda_python.PythonFunction(
+                    self,
+                    "ZendeskStatusLambda",
+                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
+                    entry=zendesk_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=zendesk_lambda_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
         logs.LogGroup(
             self,
             "ZendeskStatusLambdaLogGroup",

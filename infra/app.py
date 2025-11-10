@@ -15,26 +15,17 @@ def require_env(name: str) -> str:
         raise ValueError(f"Required environment variable '{name}' is not set.")
     return value
 
-# Helper: read from env first, then CDK context
-def require_setting(env_name: str, *context_keys: str) -> str:
-    """Return a required setting from environment or CDK context.
-
-    Looks up the provided environment variable name first; if not found, tries
-    each of the supplied context keys (passed with -c or defined in cdk.json).
-    """
-    value = os.getenv(env_name)
-    if not value:
-        for key in context_keys:
-            ctx_val = app.node.try_get_context(key)
-            if ctx_val:
-                value = ctx_val
-                break
-    if not value:
-        keys_list = ", ".join((env_name,) + context_keys) if context_keys else env_name
-        raise ValueError(
-            f"Required setting not provided. Supply env '{env_name}' or context key(s): {keys_list}."
-        )
-    return value
+def _parse_bool(value: str | bool | None, default: bool) -> bool:
+    if value is None:
+        return default
+    if isinstance(value, bool):
+        return value
+    v = str(value).strip().lower()
+    if v in ("1", "true", "yes", "y", "on"):
+        return True
+    if v in ("0", "false", "no", "n", "off"):
+        return False
+    return default
 
 # Environment configuration (no hardcoded defaults)
 account = os.getenv("CDK_DEFAULT_ACCOUNT") or require_env("AWS_ACCOUNT_ID")
@@ -48,6 +39,19 @@ if not project:
 if not environment_name:
     raise ValueError("Required environment variable 'ENVIRONMENT' is not set.")
 
+# USE_KMS flag: default to True to preserve current behavior if unset
+use_kms = _parse_bool(
+    os.getenv("USE_KMS", None) if os.getenv("USE_KMS", None) is not None else app.node.try_get_context("use_kms"),
+    default=True,
+)
+
+# KMS key ARNs are only required when USE_KMS=true
+s3_kms_key_arn = ""
+default_kms_key_arn = ""
+if use_kms:
+    s3_kms_key_arn = require_env("S3_KMS_KEY_ARN")
+    default_kms_key_arn = require_env("DEFAULT_KMS_KEY_ARN")
+
 # Only deploy the pipeline; the pipeline deploys all service stacks via DeployStage
 PipelineStack(
     app,
@@ -55,27 +59,13 @@ PipelineStack(
     env=env,
     project=project,
     environment_name=environment_name,
-    code_connection_arn=require_setting(
-        "CODESTAR_CONNECTION_ARN",
-        "codestar_connection_arn",
-        "code_connection_arn",
-        "CodeStarConnectionArn",
-    ),
-    repository_full_name=(
-        os.getenv("REPOSITORY_FULL_NAME")
-        or app.node.try_get_context("repository_full_name")
-        or app.node.try_get_context("repository")
-        or "OCFO/Ocio_Aws_Connect"
-    ),
-    branch_name=(
-        os.getenv("REPOSITORY_BRANCH")
-        or app.node.try_get_context("repository_branch")
-        or app.node.try_get_context("branch")
-        or "main"
-    ),
-    # KMS key ARNs (required)
-    s3_kms_key_arn=require_env("S3_KMS_KEY_ARN"),
-    default_kms_key_arn=require_env("DEFAULT_KMS_KEY_ARN"),
+    code_connection_arn=require_env("CODESTAR_CONNECTION_ARN"),
+    repository_full_name=require_env("REPOSITORY_FULL_NAME"),
+    branch_name=require_env("REPOSITORY_BRANCH"),
+    use_kms=use_kms,
+    # KMS key ARNs (only used when use_kms=True)
+    s3_kms_key_arn=s3_kms_key_arn,
+    default_kms_key_arn=default_kms_key_arn,
 )
 
 app.synth()

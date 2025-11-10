@@ -32,6 +32,7 @@ class ContactFlowsStack(Stack):
         ccu_flow_template: Dict[str, Any],
         oft_flow_template: Dict[str, Any],
         ccu_customer_queue_flow_template: Dict[str, Any] | None = None,
+        oft_customer_queue_flow_template: Dict[str, Any] | None = None,
         hours_params: Dict[str, str],
         queue_params: Dict[str, str],
         module_params: Dict[str, str],
@@ -74,8 +75,11 @@ class ContactFlowsStack(Stack):
             # We will also replace in Attributes like $.Attributes.SearchQueue etc. by leaving them as-is
         })
 
-        # In-queue flow ARN mapping for OCFOCustomerQueue (legacy placeholder)
+        # In-queue flow ARN mapping for OCFOCustomerQueue (legacy placeholders)
+        # OFT legacy OCFOCustomerQueue flow id
         arn_mapping["a544fe98-c7a5-4db1-b8bb-7917f9ee50b1"] = inqueue_param
+        # CCU legacy OCFOCustomerQueue flow id
+        arn_mapping["90e43bb1-6616-4230-ab74-9215e4fe8011"] = inqueue_param
 
         # Flow modules (emergency/broadcast) mapping by name cues
         arn_mapping["BroadcastModule"] = module_params["broadcast"]
@@ -95,7 +99,7 @@ class ContactFlowsStack(Stack):
 
         # Optionally create CCU Customer Queue flow from template and publish its ARN to SSM
         ccu_customer_queue_param = None
-        if ccu_customer_queue_flow_template is not None:
+        if ccu_customer_queue_flow_template is not None and prompt_shortmusic_param is not None:
             def _override_prompt_arn_ccu(data: Dict[str, Any]) -> Dict[str, Any]:
                 def _walk(o: Any) -> Any:
                     if isinstance(o, dict):
@@ -129,6 +133,54 @@ class ContactFlowsStack(Stack):
                 string_value=ccu_cq_flow.attr_contact_flow_arn,
             )
 
+        # Optionally create OFT Customer Queue flow from template and publish its ARN to SSM
+        oft_customer_queue_param = None
+        if oft_customer_queue_flow_template is not None and prompt_shortmusic_param is not None and lex_params is not None:
+            def _override_prompt_and_lex_oft(data: Dict[str, Any]) -> Dict[str, Any]:
+                def _walk(o: Any) -> Any:
+                    if isinstance(o, dict):
+                        # Replace prompt ARNs
+                        if "PromptId" in o and isinstance(o["PromptId"], str) and "/prompt/" in o["PromptId"]:
+                            o["PromptId"] = f"{{{{resolve:ssm:{prompt_shortmusic_param}}}}}"
+                        # Replace Lex bot ARNs in LexV2Bot.AliasArn
+                        if "LexV2Bot" in o and isinstance(o["LexV2Bot"], dict):
+                            alias_arn = o["LexV2Bot"].get("AliasArn")
+                            if isinstance(alias_arn, str) and "GMDZOTMTJI" in alias_arn and "lex_oft_menu_alias" in lex_params:
+                                o["LexV2Bot"]["AliasArn"] = f"{{{{resolve:ssm:{lex_params['lex_oft_menu_alias']}}}}}"
+                        # Replace MenuSelectionLexBot in Attributes
+                        if "Attributes" in o and isinstance(o["Attributes"], dict):
+                            if "MenuSelectionLexBot" in o["Attributes"] and "lex_oft_menu_alias" in lex_params:
+                                o["Attributes"]["MenuSelectionLexBot"] = f"{{{{resolve:ssm:{lex_params['lex_oft_menu_alias']}}}}}"
+                        return {k: _walk(v) for k, v in o.items()}
+                    if isinstance(o, list):
+                        return [_walk(v) for v in o]
+                    if isinstance(o, str):
+                        # Replace prompt ARNs in strings
+                        if o.startswith("arn:aws:connect:") and "/prompt/" in o:
+                            return f"{{{{resolve:ssm:{prompt_shortmusic_param}}}}}"
+                    return o
+                return _walk(data)
+
+            oft_cq_content = json.dumps(_override_prompt_and_lex_oft(copy.deepcopy(oft_customer_queue_flow_template)))
+
+            oft_cq_flow = connect.CfnContactFlow(
+                self,
+                "OftCustomerQueueFlow",
+                instance_arn=instance_arn,
+                name=f"{project}-{environment_name}-OCFO-OFT-Unclaimed-Property-Customer-Queue",
+                description="OFT Unclaimed Property customer queue flow",
+                state="ACTIVE",
+                type="CUSTOMER_QUEUE",
+                content=oft_cq_content,
+            )
+
+            oft_customer_queue_param = ssm.StringParameter(
+                self,
+                "OftCustomerQueueParam",
+                parameter_name=f"/connect/{project}/{environment_name}/flow/oft/customer-queue",
+                string_value=oft_cq_flow.attr_contact_flow_arn,
+            )
+
         def _override_hours_ids(obj: Any, hours_key: str) -> Any:
             if isinstance(obj, dict):
                 # If a Parameters block contains HoursOfOperationId, force it to SSM-resolved ID
@@ -154,10 +206,18 @@ class ContactFlowsStack(Stack):
                         if "BroadcastModule" in attrs:
                             attrs["BroadcastModule"] = f"{{{{resolve:ssm:{module_params['broadcast']}}}}}"
                         # Replace in-queue flow
+                        # OFT flows should use OFT customer queue flow if available, otherwise fall back to generic inqueue
                         if "OCFOCustomerQueue" in attrs:
-                            target_param_name = (
-                                ccu_customer_queue_param.parameter_name if ccu_customer_queue_param is not None else inqueue_param
-                            )
+                            # Determine which customer queue flow to use based on context
+                            # For OFT flows, prefer OFT customer queue; for CCU flows, prefer CCU customer queue
+                            target_param_name = inqueue_param
+                            if oft_customer_queue_param is not None:
+                                # If this is an OFT flow (check by looking for OFT-specific attributes)
+                                if "MenuSelectionLexBot" in attrs or "SearchQueue" in attrs:
+                                    target_param_name = oft_customer_queue_param.parameter_name
+                            elif ccu_customer_queue_param is not None:
+                                # For CCU flows, use CCU customer queue
+                                target_param_name = ccu_customer_queue_param.parameter_name
                             attrs["OCFOCustomerQueue"] = f"{{{{resolve:ssm:{target_param_name}}}}}"
                         # Replace Lex Bot/Alias attributes
                         if lex_params:
@@ -246,14 +306,16 @@ class ContactFlowsStack(Stack):
                                 # Replace with SSM parameter reference
                                 params["WisdomAssistantArn"] = f"{{{{resolve:ssm:{wisdom_assistant_param}}}}}"
                             else:
-                                # Remove if no valid parameter is available
-                                del params["WisdomAssistantArn"]
+                                # No Wisdom configured: convert action to a simple message so the flow remains valid
+                                action["Type"] = "MessageParticipant"
+                                action["Parameters"] = {"Text": "Knowledge assistant is not configured in this environment."}
                         elif wisdom_assistant_param and not wisdom_arn.startswith("{{resolve:ssm:"):
                             # If it's not already an SSM reference and we have a param, replace it
                             params["WisdomAssistantArn"] = f"{{{{resolve:ssm:{wisdom_assistant_param}}}}}"
                         elif not wisdom_assistant_param:
-                            # If no wisdom_assistant_param is provided, remove to avoid invalid ARN errors
-                            del params["WisdomAssistantArn"]
+                            # If no Wisdom available, convert to a harmless message action
+                            action["Type"] = "MessageParticipant"
+                            action["Parameters"] = {"Text": "Knowledge assistant is not configured in this environment."}
 
                     # Lex alias override inside LexV2Bot
                     lex_cfg = params.get("LexV2Bot")
@@ -263,8 +325,12 @@ class ContactFlowsStack(Stack):
                             # Detect which alias and replace with SSM
                             if "GMDZOTMTJI" in alias_arn and lex_params and "lex_oft_menu_alias" in lex_params:
                                 lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['lex_oft_menu_alias']}}}}}"
-                            if "47RGPFICWG" in alias_arn and lex_params and "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV" in lex_params:
-                                lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV']}}}}}"
+                            if "47RGPFICWG" in alias_arn and lex_params:
+                                # Prefer friendly key; fall back to legacy full-ARN key for backwards compatibility
+                                if "lex_ccu_faq_alias" in lex_params:
+                                    lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['lex_ccu_faq_alias']}}}}}"
+                                elif "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV" in lex_params:
+                                    lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV']}}}}}"
 
                 # Fix transitions to point to sanitized identifiers
                 trans = action.get("Transitions")
@@ -329,6 +395,30 @@ class ContactFlowsStack(Stack):
 
         # ---------------- Optional: Service Desk (OCIO) flows ----------------
         if sd_main_flow_template and sd_status_check_flow_template and sd_customer_queue_flow_template and ocio_hours_id_param and lex_sd_main_menu_param and prompt_shortmusic_param and vip_lambda_param and zendesk_lambda_param:
+            def _sd_override_attributes(obj: Any, sd_customer_queue_param_name: str | None) -> Any:
+                if isinstance(obj, dict):
+                    if "Parameters" in obj and isinstance(obj["Parameters"], dict):
+                        attrs = obj["Parameters"].get("Attributes")
+                        if isinstance(attrs, dict):
+                            for key, param_name in queue_params.items():
+                                if key in attrs:
+                                    attrs[key] = f"{{{{resolve:ssm:{param_name}}}}}"
+                            if "EmergencyWeatherModule" in attrs:
+                                attrs["EmergencyWeatherModule"] = f"{{{{resolve:ssm:{module_params['emergency']}}}}}"
+                            if "BroadcastModule" in attrs:
+                                attrs["BroadcastModule"] = f"{{{{resolve:ssm:{module_params['broadcast']}}}}}"
+                            if "MainMenuBot" in attrs:
+                                attrs["MainMenuBot"] = f"{{{{resolve:ssm:{lex_sd_main_menu_param}}}}}"
+                            # Only inject Service Desk Customer Queue reference when we have the param name
+                            if sd_customer_queue_param_name and "OCFOSDCustomerQueue" in attrs:
+                                attrs["OCFOSDCustomerQueue"] = f"{{{{resolve:ssm:{sd_customer_queue_param_name}}}}}"
+                            # Inject CallbackLexBot for Service Desk Customer Queue flow and others
+                            if "CallbackLexBot" in attrs and lex_sd_main_menu_param:
+                                attrs["CallbackLexBot"] = f"{{{{resolve:ssm:{lex_sd_main_menu_param}}}}}"
+                    return {k: _sd_override_attributes(v, sd_customer_queue_param_name) for k, v in obj.items()}
+                if isinstance(obj, list):
+                    return [_sd_override_attributes(v, sd_customer_queue_param_name) for v in obj]
+                return obj
             # Helper: override prompt ARNs in Customer Queue flow
             def _override_prompt_arn(data: Dict[str, Any]) -> Dict[str, Any]:
                 def _walk(o: Any) -> Any:
@@ -343,7 +433,10 @@ class ContactFlowsStack(Stack):
                     return o
                 return _walk(data)
 
-            sd_cq_content = json.dumps(_override_prompt_arn(copy.deepcopy(sd_customer_queue_flow_template)))
+            # Apply attribute overrides (including CallbackLexBot) before prompt replacement
+            sd_cq_data = copy.deepcopy(sd_customer_queue_flow_template)
+            sd_cq_data = _sd_override_attributes(sd_cq_data, None)
+            sd_cq_content = json.dumps(_override_prompt_arn(sd_cq_data))
 
             sd_customer_queue = connect.CfnContactFlow(
                 self,
@@ -363,26 +456,7 @@ class ContactFlowsStack(Stack):
                 string_value=sd_customer_queue.attr_contact_flow_arn,
             )
 
-            def _sd_override_attributes(obj: Any) -> Any:
-                if isinstance(obj, dict):
-                    if "Parameters" in obj and isinstance(obj["Parameters"], dict):
-                        attrs = obj["Parameters"].get("Attributes")
-                        if isinstance(attrs, dict):
-                            for key, param_name in queue_params.items():
-                                if key in attrs:
-                                    attrs[key] = f"{{{{resolve:ssm:{param_name}}}}}"
-                            if "EmergencyWeatherModule" in attrs:
-                                attrs["EmergencyWeatherModule"] = f"{{{{resolve:ssm:{module_params['emergency']}}}}}"
-                            if "BroadcastModule" in attrs:
-                                attrs["BroadcastModule"] = f"{{{{resolve:ssm:{module_params['broadcast']}}}}}"
-                            if "MainMenuBot" in attrs:
-                                attrs["MainMenuBot"] = f"{{{{resolve:ssm:{lex_sd_main_menu_param}}}}}"
-                            if "OCFOSDCustomerQueue" in attrs:
-                                attrs["OCFOSDCustomerQueue"] = f"{{{{resolve:ssm:{sd_customer_queue_param.parameter_name}}}}}"
-                    return {k: _sd_override_attributes(v) for k, v in obj.items()}
-                if isinstance(obj, list):
-                    return [_sd_override_attributes(v) for v in obj]
-                return obj
+            # (moved _sd_override_attributes definition above)
 
             def _sd_normalize_actions(data: Dict[str, Any], *, is_main_flow: bool) -> Dict[str, Any]:
                 actions = data.get("Actions")
@@ -429,7 +503,7 @@ class ContactFlowsStack(Stack):
 
             # Build Status Check flow first
             status_data = copy.deepcopy(sd_status_check_flow_template)
-            status_data = _sd_override_attributes(status_data)
+            status_data = _sd_override_attributes(status_data, sd_customer_queue_param.parameter_name)
             status_data = _sd_normalize_actions(status_data, is_main_flow=False)
             status_content = json.dumps(status_data)
 
@@ -462,7 +536,7 @@ class ContactFlowsStack(Stack):
                     return [_sd_override_hours_id(v) for v in obj]
                 return obj
             main_data = _sd_override_hours_id(main_data)
-            main_data = _sd_override_attributes(main_data)
+            main_data = _sd_override_attributes(main_data, sd_customer_queue_param.parameter_name)
             main_data = _sd_normalize_actions(main_data, is_main_flow=True)
             main_content = json.dumps(main_data)
 

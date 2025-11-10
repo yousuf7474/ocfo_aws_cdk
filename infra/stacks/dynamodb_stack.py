@@ -15,12 +15,20 @@ class DynamoDbStack(Stack):
         *,
         project: str,
         environment_name: str,
+        use_kms: bool,
         default_kms_key_arn: str,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        key = kms.Key.from_key_arn(self, "DdbKmsKey", default_kms_key_arn)
+        encryption_kwargs: dict = {}
+        if use_kms:
+            key = kms.Key.from_key_arn(self, "DdbKmsKey", default_kms_key_arn)
+            encryption_kwargs["encryption"] = dynamodb.TableEncryption.CUSTOMER_MANAGED
+            encryption_kwargs["encryption_key"] = key
+        else:
+            # Use AWS-managed encryption when not using customer-managed KMS
+            encryption_kwargs["encryption"] = dynamodb.TableEncryption.AWS_MANAGED
 
         self.table = dynamodb.Table(
             self,
@@ -30,9 +38,8 @@ class DynamoDbStack(Stack):
             sort_key=dynamodb.Attribute(name="sk", type=dynamodb.AttributeType.STRING),
             billing_mode=dynamodb.BillingMode.PAY_PER_REQUEST,
             point_in_time_recovery=True,
-            encryption=dynamodb.TableEncryption.CUSTOMER_MANAGED,
-            encryption_key=key,
             removal_policy=cdk.RemovalPolicy.RETAIN,
+            **encryption_kwargs,
         )
 
         self.table_name_param = ssm.StringParameter(

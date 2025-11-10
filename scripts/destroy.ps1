@@ -4,11 +4,48 @@ param(
   [string]$Region = $env:AWS_REGION,
   [string]$Account = $env:AWS_ACCOUNT_ID,
   # Back-compat param name used internally throughout script
-  [string]$AwsProfile = $env:AWS_PROFILE,
+  [Alias('Profile')][string]$AwsProfile = $env:AWS_PROFILE,
   [switch]$RemoveBootstrap
 )
 
 $ErrorActionPreference = "Stop"
+
+# Load .env values (parent .env then scripts\.env)
+function Load-DotEnv {
+  param([string[]]$Paths)
+  foreach ($p in $Paths) {
+    try {
+      if (-not (Test-Path $p)) { continue }
+      Write-Host "Loading environment from: $p" -ForegroundColor DarkGray
+      foreach ($line in Get-Content -Path $p -Encoding UTF8) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith("#")) { continue }
+        if ($t.StartsWith("export ")) { $t = $t.Substring(7).Trim() }
+        $eq = $t.IndexOf("=")
+        if ($eq -lt 1) { continue }
+        $name = $t.Substring(0, $eq).Trim()
+        $value = $t.Substring($eq + 1).Trim()
+        if (($value.StartsWith("'") -and $value.EndsWith("'")) -or ($value.StartsWith('"') -and $value.EndsWith('"'))) {
+          $value = $value.Substring(1, $value.Length - 2)
+        }
+        $value = [System.Environment]::ExpandEnvironmentVariables($value)
+        if ($name) { Set-Item -Path env:$name -Value $value -Force | Out-Null }
+      }
+    } catch {
+      Write-Host "Warning: failed to load .env file at $p : $_" -ForegroundColor Yellow
+    }
+  }
+}
+$parentEnv = Join-Path $PSScriptRoot "..\.env"
+$scriptsEnv = Join-Path $PSScriptRoot ".env"
+Load-DotEnv -Paths @($parentEnv, $scriptsEnv)
+
+# Backfill missing parameters from environment after .env load
+if ([string]::IsNullOrWhiteSpace($Project)) { $Project = $env:PROJECT }
+if ([string]::IsNullOrWhiteSpace($Environment)) { $Environment = $env:ENVIRONMENT }
+if ([string]::IsNullOrWhiteSpace($Region)) { $Region = $env:AWS_REGION }
+if ([string]::IsNullOrWhiteSpace($Account)) { $Account = $env:AWS_ACCOUNT_ID }
+if ([string]::IsNullOrWhiteSpace($AwsProfile)) { $AwsProfile = $env:AWS_PROFILE }
 
 # Validate required parameters
 if ([string]::IsNullOrEmpty($Project)) {
@@ -31,8 +68,46 @@ if ([string]::IsNullOrEmpty($Account)) {
   exit 1
 }
 
+# Sanitize and validate profile values (ignore invalid like '--destroy')
+if (-not [string]::IsNullOrWhiteSpace($AwsProfile)) { $AwsProfile = $AwsProfile.Trim() } else { $AwsProfile = $null }
+if ($AwsProfile -and $AwsProfile.StartsWith("-")) {
+  Write-Host "Warning: Ignoring invalid AWS profile value '$AwsProfile'." -ForegroundColor Yellow
+  $AwsProfile = $null
+}
+if ($env:AWS_PROFILE) {
+  $env:AWS_PROFILE = $env:AWS_PROFILE.Trim()
+  if ($env:AWS_PROFILE.StartsWith("-")) {
+    Write-Host "Warning: Detected invalid AWS_PROFILE environment value '$($env:AWS_PROFILE)'. Clearing it." -ForegroundColor Yellow
+    Remove-Item Env:AWS_PROFILE -ErrorAction SilentlyContinue
+  }
+}
+
 # Ensure all AWS CLI/CDK commands use the requested profile (already normalized above)
 if ($AwsProfile) { $env:AWS_PROFILE = $AwsProfile }
+$env:AWS_REGION = $Region
+$env:AWS_DEFAULT_REGION = $Region
+$env:AWS_SDK_LOAD_CONFIG = '1'
+
+function aws {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Args)
+  $awsExe = (Get-Command aws.exe -ErrorAction SilentlyContinue).Source
+  if (-not $awsExe) { $awsExe = "aws" }
+  $finalArgs = @()
+  $finalArgs += $Args
+  $hasProfile = $false
+  for ($i = 0; $i -lt $finalArgs.Count; $i++) {
+    if ($finalArgs[$i] -eq "--profile") { $hasProfile = $true; break }
+  }
+  $profileValue = $AwsProfile
+  if ([string]::IsNullOrWhiteSpace($profileValue)) { $profileValue = $env:AWS_PROFILE }
+  if (-not $hasProfile -and -not [string]::IsNullOrWhiteSpace($profileValue)) {
+    $profileValue = $profileValue.Trim()
+    if ($profileValue -and -not ($profileValue.StartsWith("-"))) {
+      $finalArgs += @("--profile", $profileValue)
+    }
+  }
+  & $awsExe @finalArgs
+}
 
 # Initialize script-scoped variable for stack status cache
 $script:stackStatusCache = $null
@@ -395,8 +470,6 @@ function Get-CloudFormationStacksByPrefix {
         $matchingStacks += $stackName
         $matchingStacksWithStatus[$stackName] = $stackStatus
         Write-Host "    Found: $stackName (Status: $stackStatus)" -ForegroundColor Gray
-      } elseif ($stackName -like "$Prefix*" -and $stackStatus -eq "DELETE_COMPLETE") {
-        Write-Host "    Skipping: $stackName (Status: DELETE_COMPLETE)" -ForegroundColor DarkGray
       }
     }
     
@@ -452,8 +525,44 @@ function Remove-CFNStack([string]$Name) {
     if ($LASTEXITCODE -eq 0) {
       Write-Host "  [OK] Stack $Name deleted successfully" -ForegroundColor Green
     } else {
-      Write-Host "  Warning: Stack deletion may still be in progress or failed: $Name" -ForegroundColor Yellow
-      Write-Host "  Check status with: aws cloudformation describe-stacks --stack-name $Name --region $Region" -ForegroundColor Gray
+      Write-Host "  Warning: Stack deletion did not complete for: $Name" -ForegroundColor Yellow
+      # If custom resource BucketDeployment or S3AutoDeleteObjects are present, reissue delete retaining them
+      try {
+        if ($AwsProfile) {
+          $resJson = aws cloudformation list-stack-resources --stack-name $Name --region $Region --output json --profile $AwsProfile 2>&1
+        } else {
+          $resJson = aws cloudformation list-stack-resources --stack-name $Name --region $Region --output json 2>&1
+        }
+        if ($LASTEXITCODE -eq 0 -and $resJson) {
+          $res = $resJson | ConvertFrom-Json
+          $retainIds = @()
+          foreach ($r in $res.StackResourceSummaries) {
+            if ($r.ResourceType -in @("Custom::CDKBucketDeployment","Custom::S3AutoDeleteObjects")) {
+              $retainIds += $r.LogicalResourceId
+            }
+          }
+          $retainIds = $retainIds | Where-Object { $_ } | Select-Object -Unique
+          if ($retainIds.Count -gt 0) {
+            Write-Host "  Retrying deletion retaining custom resources: $([string]::Join(', ',$retainIds))" -ForegroundColor Yellow
+            $retainArgs = @("cloudformation","delete-stack","--stack-name",$Name,"--region",$Region,"--retain-resources")
+            $retainArgs += $retainIds
+            if ($AwsProfile) { $retainArgs += @("--profile",$AwsProfile) }
+            & aws $retainArgs 2>&1 | Out-Null
+            aws cloudformation wait stack-delete-complete --stack-name $Name --region $Region 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+              Write-Host "  [OK] Stack $Name deleted successfully (custom resources retained)" -ForegroundColor Green
+            } else {
+              Write-Host "  Warning: Retained-delete also did not complete for $Name" -ForegroundColor Yellow
+              Write-Host "  Check status with: aws cloudformation describe-stacks --stack-name $Name --region $Region" -ForegroundColor Gray
+            }
+          } else {
+            Write-Host "  No known blocking custom resources found. Check stack events for details." -ForegroundColor Yellow
+          }
+        }
+      } catch {
+        Write-Host "  Warning: Could not retry delete with retained resources: $_" -ForegroundColor Yellow
+        Write-Host "  Check status with: aws cloudformation describe-stacks --stack-name $Name --region $Region" -ForegroundColor Gray
+      }
     }
   } catch {
     Write-Host "  Error deleting stack $Name : $_" -ForegroundColor Red
@@ -507,24 +616,20 @@ if ($allStacks.Count -gt 0) {
   Write-Host ""
   Write-Host "Note: If you expected to find stacks, check:" -ForegroundColor Yellow
   Write-Host "  1. PROJECT and ENVIRONMENT environment variables are set correctly" -ForegroundColor Gray
-  Write-Host "  2. You're using the correct AWS profile (current: $AwsProfile)" -ForegroundColor Gray
+  $__currProf = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "<none>" } else { $AwsProfile }
+  Write-Host "  2. You're using the correct AWS profile (current: $__currProf)" -ForegroundColor Gray
   Write-Host "  3. You're in the correct region (current: $Region)" -ForegroundColor Gray
   Write-Host "  4. Stacks might have been deleted already" -ForegroundColor Gray
   Write-Host ""
   Write-Host "You can manually list all stacks with:" -ForegroundColor Yellow
-  Write-Host "  aws cloudformation list-stacks --region $Region --profile $AwsProfile --output table" -ForegroundColor Gray
+  $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+  Write-Host "  aws cloudformation list-stacks --region $Region$__profilePart --output table" -ForegroundColor Gray
   Write-Host ""
 }
 
-# 3) (Optional) Destroy pipeline via CDK first (then we hard-delete stacks via CFN)
-try {
-  Push-Location (Join-Path $PSScriptRoot "..\infra")
-  $env:CDK_DEFAULT_ACCOUNT = $Account
-  $env:CDK_DEFAULT_REGION  = $Region
-  Write-Host "CDK destroying pipeline stack $pipelineStackName" -ForegroundColor Cyan
-  Invoke-Quiet { cdk destroy $pipelineStackName --force -c project=$Project -c environment=$Environment }
-}
-finally { Pop-Location }
+# 3) Stacks are deleted first in dependency order. We intentionally skip pre-CDK pipeline destroy.
+
+# (Removed) Pre-clean pipeline artifacts buckets — S3 cleanup now runs after stack deletions.
 
 # 3.5) Pre-clean Lex V2 bots to avoid CFN delete failures when bots are Importing
 Write-Host "Pre-cleaning Lex V2 bots matching prefix: $stackPrefix" -ForegroundColor Cyan
@@ -544,41 +649,44 @@ Write-Host "Destroying all discovered stacks (CloudFormation)" -ForegroundColor 
 # Track stacks to delete, prioritizing known stacks first (for dependency order)
 $stacksToDelete = @()
 
-# Add known stack patterns for backward compatibility (in reverse dependency order)
-# CodePipeline creates stacks with pattern: {project}-{environment}-{project}-{environment}-{stack-type}
+# Add known stack patterns in dependency-aware order.
+# Note: CDK Pipelines prefix each stack with the stage name, resulting in names like:
+#   {project}-{environment}-{project}-{environment}-{stack-type}
+# We include both forms (with and without the stage prefix) to match either deployment mode.
 $stagePrefix = "$Project-$Environment-"
 $knownStacks = @(
-  # Flows stack (most dependent - delete first)
+  # 1) Contact flow stacks (importers of prompts/lex/etc.) - delete first
   "$stagePrefix" + "$Project-$Environment-flows",
   "$stagePrefix" + "flows",
-  # Lambda stack
+  "$stagePrefix" + "$Project-$Environment-inqueue",
+  "$stagePrefix" + "inqueue",
+
+  # 2) Application runtime stacks used by flows
   "$stagePrefix" + "$Project-$Environment-lambda",
   "$stagePrefix" + "lambda",
-  # DynamoDB stack
   "$stagePrefix" + "$Project-$Environment-ddb",
   "$stagePrefix" + "$Project-$Environment-dynamodb",
   "$stagePrefix" + "ddb",
   "$stagePrefix" + "dynamodb",
-  # External refs stack (Lex bots, Wisdom, etc.)
+
+  # 3) Other Connect config stacks (do not import from external-refs)
+  "$stagePrefix" + "$Project-$Environment-modules",
+  "$stagePrefix" + "modules",
+  "$stagePrefix" + "$Project-$Environment-queues",
+  "$stagePrefix" + "queues",
+  "$stagePrefix" + "$Project-$Environment-hours",
+  "$stagePrefix" + "hours",
+
+  # 4) External references (exports consumed by flows/inqueue) - delete after importers
   "$stagePrefix" + "$Project-$Environment-external-refs",
   "$stagePrefix" + "external-refs",
   "$stagePrefix" + "external",
-  # In-queue flow stack
-  "$stagePrefix" + "$Project-$Environment-inqueue",
-  "$stagePrefix" + "inqueue",
-  # Modules stack
-  "$stagePrefix" + "$Project-$Environment-modules",
-  "$stagePrefix" + "modules",
-  # Queues stack
-  "$stagePrefix" + "$Project-$Environment-queues",
-  "$stagePrefix" + "queues",
-  # Hours stack
-  "$stagePrefix" + "$Project-$Environment-hours",
-  "$stagePrefix" + "hours",
-  # Core stack
+
+  # 5) Core (foundational) - delete near the end
   "$stagePrefix" + "$Project-$Environment-core",
   "$stagePrefix" + "core",
-  # Pipeline stack (delete last)
+
+  # 6) Pipeline stack (delete last)
   $pipelineStackName
 )
 
@@ -603,118 +711,7 @@ foreach ($stackName in $stacksToDelete) {
 }
 Write-Host ""
 
-# 10) IAM cleanup: remove roles, managed policies, and service-linked roles created by stacks
-Write-Host "Cleaning up IAM roles, managed policies, and service-linked roles" -ForegroundColor Cyan
-try {
-  # Fallback discovery by prefix (in addition to stack-discovered names)
-  $roleNamesToDelete = @()
-  $policyNamesToDelete = @()
-  $slrNamesToDelete = @()
-
-  if ($discoveredRoleNames) { $roleNamesToDelete += $discoveredRoleNames }
-  if ($discoveredPolicyNames) { $policyNamesToDelete += $discoveredPolicyNames }
-  if ($discoveredManagedPolicyNames) { $policyNamesToDelete += $discoveredManagedPolicyNames }
-  if ($discoveredSlrNames) { $slrNamesToDelete += $discoveredSlrNames }
-
-  # Append any roles that match the prefix
-  if ($AwsProfile) { $rolesJson = aws iam list-roles --output json --profile $AwsProfile 2>&1 } else { $rolesJson = aws iam list-roles --output json 2>&1 }
-  if ($LASTEXITCODE -eq 0 -and $rolesJson) {
-    $rolesObj = Safe-FromJson -Json $rolesJson
-    if ($rolesObj -and $rolesObj.Roles) {
-      foreach ($r in $rolesObj.Roles) {
-        if ($r.RoleName -like "$stackPrefix*") { $roleNamesToDelete += $r.RoleName }
-      }
-    }
-  }
-
-  # Append any local customer-managed policies that match the prefix
-  if ($AwsProfile) { $polJson = aws iam list-policies --scope Local --only-attached false --output json --profile $AwsProfile 2>&1 } else { $polJson = aws iam list-policies --scope Local --only-attached false --output json 2>&1 }
-  if ($LASTEXITCODE -eq 0 -and $polJson) {
-    $polObj = Safe-FromJson -Json $polJson
-    if ($polObj -and $polObj.Policies) {
-      foreach ($p in $polObj.Policies) {
-        if ($p.PolicyName -like "$stackPrefix*") { $policyNamesToDelete += $p.PolicyName }
-      }
-    }
-  }
-
-  # Limit SLR deletion strictly to ones discovered from the stacks we are deleting
-
-  # De-duplicate name lists
-  $roleNamesToDelete = $roleNamesToDelete | Where-Object { $_ } | Select-Object -Unique
-  $policyNamesToDelete = $policyNamesToDelete | Where-Object { $_ } | Select-Object -Unique
-  $slrNamesToDelete = $slrNamesToDelete | Where-Object { $_ } | Select-Object -Unique
-
-  Write-Host "  Roles to consider: $($roleNamesToDelete.Count)" -ForegroundColor Gray
-  Write-Host "  Managed/Inline Policies to consider (by name): $($policyNamesToDelete.Count)" -ForegroundColor Gray
-  Write-Host "  Service-Linked Roles to consider: $($slrNamesToDelete.Count)" -ForegroundColor Gray
-  if ($slrNamesToDelete.Count -gt 0) {
-    Write-Host "    SLR candidates: $([string]::Join(', ', $slrNamesToDelete))" -ForegroundColor DarkGray
-  }
-
-  # First delete managed policies (by name -> arn)
-  try {
-    foreach ($pname in $policyNamesToDelete) {
-      $arn = Resolve-PolicyArnByName -PolicyName $pname
-      if ($arn) {
-        Write-Host "  Deleting managed policy: $pname ($arn)" -ForegroundColor Yellow
-        Remove-ManagedPolicy -PolicyArn $arn
-      }
-    }
-  } catch { Write-Host "  Warning deleting managed policies: $_" -ForegroundColor Yellow }
-
-  # Then delete roles (skip service-linked roles which are handled separately)
-  try {
-    foreach ($rname in $roleNamesToDelete) {
-      # Check if this is a service-linked role by inspecting its path
-      $isSlr = $false
-      $norm = Normalize-RoleName -Name $rname
-      if ($AwsProfile) { $roleJson = aws iam get-role --role-name $norm --output json --profile $AwsProfile 2>&1 } else { $roleJson = aws iam get-role --role-name $norm --output json 2>&1 }
-      if ($LASTEXITCODE -eq 0 -and $roleJson) {
-        try { $rObj = $roleJson | ConvertFrom-Json; if ($rObj.Role.Path -like "/aws-service-role/*") { $isSlr = $true } } catch { $isSlr = $false }
-      }
-      if (-not $isSlr) {
-        Write-Host "  Deleting role: $norm" -ForegroundColor Yellow
-        Remove-RoleCompletely -RoleName $norm
-      }
-    }
-  } catch { Write-Host "  Warning deleting roles: $_" -ForegroundColor Yellow }
-
-  # Finally delete service-linked roles
-  try {
-    foreach ($slr in $slrNamesToDelete) {
-      $name = Normalize-RoleName -Name $slr
-      # Only attempt if it exists
-      if ($AwsProfile) { $probe = aws iam get-role --role-name $name --output json --profile $AwsProfile 2>&1 } else { $probe = aws iam get-role --role-name $name --output json 2>&1 }
-      if ($LASTEXITCODE -eq 0 -and $probe) {
-        Write-Host "  Deleting service-linked role: $name" -ForegroundColor Yellow
-        Remove-ServiceLinkedRole -RoleName $name
-      }
-    }
-  } catch { Write-Host "  Warning deleting service-linked roles: $_" -ForegroundColor Yellow }
-} catch {
-  Write-Host "  Error during IAM cleanup: $_" -ForegroundColor Red
-}
-
-  # Ensure Lex V2 service-linked role is removed even if it wasn't discovered from stacks
-  try {
-    $lexSlrName = "AWSServiceRoleForLexV2Bots"
-    # Probe for role existence before attempting deletion
-    if ($AwsProfile) {
-      $probe = aws iam get-role --role-name $lexSlrName --output json --profile $AwsProfile 2>&1
-    } else {
-      $probe = aws iam get-role --role-name $lexSlrName --output json 2>&1
-    }
-    if ($LASTEXITCODE -eq 0 -and $probe) {
-      Write-Host "  Deleting Lex V2 service-linked role: $lexSlrName" -ForegroundColor Yellow
-      # Use helper that handles async deletion wait
-      Remove-ServiceLinkedRole -RoleName $lexSlrName -TimeoutSeconds 600
-    } else {
-      Write-Host "  Lex V2 service-linked role not found (may already be deleted)." -ForegroundColor Gray
-    }
-  } catch {
-    Write-Host "  Warning deleting Lex V2 service-linked role: $_" -ForegroundColor Yellow
-  }
+# (Moved) IAM and SLR cleanup now runs after stack deletions.
 
 foreach ($stackName in $stacksToDelete) {
   Remove-CFNStack -Name $stackName
@@ -730,11 +727,145 @@ if ($remainingStacks.Count -gt 0) {
   }
 }
 
+# 10) IAM cleanup: remove roles, managed policies, and service-linked roles (post-stack)
+Write-Host "Cleaning up IAM roles, managed policies, and service-linked roles" -ForegroundColor Cyan
+try {
+  $oldEA_GlobalIam = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  $roleNamesToDelete = @()
+  $policyNamesToDelete = @()
+  $slrNamesToDelete = @()
+
+  if ($discoveredRoleNames) { $roleNamesToDelete += $discoveredRoleNames }
+  if ($discoveredPolicyNames) { $policyNamesToDelete += $discoveredPolicyNames }
+  if ($discoveredManagedPolicyNames) { $policyNamesToDelete += $discoveredManagedPolicyNames }
+  if ($discoveredSlrNames) { $slrNamesToDelete += $discoveredSlrNames }
+
+  if ($AwsProfile) { $rolesJson = aws iam list-roles --output json --profile $AwsProfile 2>&1 } else { $rolesJson = aws iam list-roles --output json 2>&1 }
+  if ($LASTEXITCODE -eq 0 -and $rolesJson) {
+    $rolesObj = Safe-FromJson -Json $rolesJson
+    if ($rolesObj -and $rolesObj.Roles) {
+      foreach ($r in $rolesObj.Roles) {
+        if ($r.RoleName -like "$stackPrefix*") { $roleNamesToDelete += $r.RoleName }
+      }
+    }
+  }
+
+  if ($AwsProfile) { $polJson = aws iam list-policies --scope Local --only-attached false --output json --profile $AwsProfile 2>&1 } else { $polJson = aws iam list-policies --scope Local --only-attached false --output json 2>&1 }
+  if ($LASTEXITCODE -eq 0 -and $polJson) {
+    $polObj = Safe-FromJson -Json $polJson
+    if ($polObj -and $polObj.Policies) {
+      foreach ($p in $polObj.Policies) {
+        if ($p.PolicyName -like "$stackPrefix*") { $policyNamesToDelete += $p.PolicyName }
+      }
+    }
+  }
+
+  $roleNamesToDelete = $roleNamesToDelete | Where-Object { $_ } | Select-Object -Unique
+  $policyNamesToDelete = $policyNamesToDelete | Where-Object { $_ } | Select-Object -Unique
+  $slrNamesToDelete = $slrNamesToDelete | Where-Object { $_ } | Select-Object -Unique
+
+  Write-Host "  Roles to consider: $($roleNamesToDelete.Count)" -ForegroundColor Gray
+  Write-Host "  Managed/Inline Policies to consider (by name): $($policyNamesToDelete.Count)" -ForegroundColor Gray
+  Write-Host "  Service-Linked Roles to consider: $($slrNamesToDelete.Count)" -ForegroundColor Gray
+  if ($slrNamesToDelete.Count -gt 0) {
+    Write-Host "    SLR candidates: $([string]::Join(', ', $slrNamesToDelete))" -ForegroundColor DarkGray
+  }
+
+  try {
+    foreach ($pname in $policyNamesToDelete) {
+      $arn = Resolve-PolicyArnByName -PolicyName $pname
+      if ($arn) {
+        Write-Host "  Deleting managed policy: $pname ($arn)" -ForegroundColor Yellow
+        Remove-ManagedPolicy -PolicyArn $arn
+      }
+    }
+  } catch { Write-Host "  Warning deleting managed policies: $_" -ForegroundColor Yellow }
+
+  try {
+    foreach ($rname in $roleNamesToDelete) {
+      $isSlr = $false
+      $norm = Normalize-RoleName -Name $rname
+      if ($AwsProfile) { $roleJson = aws iam get-role --role-name $norm --output json --profile $AwsProfile 2>&1 } else { $roleJson = aws iam get-role --role-name $norm --output json 2>&1 }
+      if ($LASTEXITCODE -eq 0 -and $roleJson) {
+        try { $rObj = $roleJson | ConvertFrom-Json; if ($rObj.Role.Path -like "/aws-service-role/*") { $isSlr = $true } } catch { $isSlr = $false }
+      }
+      if (-not $isSlr) {
+        Write-Host "  Deleting role: $norm" -ForegroundColor Yellow
+        Remove-RoleCompletely -RoleName $norm
+      }
+    }
+  } catch { Write-Host "  Warning deleting roles: $_" -ForegroundColor Yellow }
+
+  try {
+    foreach ($slr in $slrNamesToDelete) {
+      $name = Normalize-RoleName -Name $slr
+      if ($AwsProfile) { $probe = aws iam get-role --role-name $name --output json --profile $AwsProfile 2>&1 } else { $probe = aws iam get-role --role-name $name --output json 2>&1 }
+      if ($LASTEXITCODE -eq 0 -and $probe) {
+        Write-Host "  Deleting service-linked role: $name" -ForegroundColor Yellow
+        Remove-ServiceLinkedRole -RoleName $name
+      }
+    }
+  } catch { Write-Host "  Warning deleting service-linked roles: $_" -ForegroundColor Yellow }
+} catch {
+  Write-Host "  Warning during IAM cleanup (continuing): $_" -ForegroundColor Yellow
+} finally {
+  if ($oldEA_GlobalIam) { $ErrorActionPreference = $oldEA_GlobalIam }
+}
+
+# Ensure Lex V2 service-linked role is removed even if it wasn't discovered from stacks
+try {
+  $lexSlrName = "AWSServiceRoleForLexV2Bots"
+  if ($AwsProfile) {
+    $probe = aws iam get-role --role-name $lexSlrName --output json --profile $AwsProfile 2>&1
+  } else {
+    $probe = aws iam get-role --role-name $lexSlrName --output json 2>&1
+  }
+  if ($LASTEXITCODE -eq 0 -and $probe) {
+    Write-Host "  Deleting Lex V2 service-linked role: $lexSlrName" -ForegroundColor Yellow
+    Remove-ServiceLinkedRole -RoleName $lexSlrName -TimeoutSeconds 600
+  } else {
+    Write-Host "  Lex V2 service-linked role not found (may already be deleted)." -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning deleting Lex V2 service-linked role: $_" -ForegroundColor Yellow
+}
 # 5) Optionally remove bootstrap
-if ($RemoveBootstrap) {
-  Write-Host "Removing CDK bootstrap resources" -ForegroundColor Cyan
-  Invoke-Quiet { cdk bootstrap aws://$Account/$Region --trust $Account --qualifier hnb659fds --force --toolkit-stack-name CDKToolkit --destroy }
+$__doRemoveBootstrap = $true
+if ($PSBoundParameters.ContainsKey('RemoveBootstrap')) { $__doRemoveBootstrap = [bool]$RemoveBootstrap }
+if ($__doRemoveBootstrap) {
+  Write-Host "Removing CDK bootstrap resources (CDKToolkit + assets bucket)" -ForegroundColor Cyan
+  # Determine CDK assets bucket name and attempt to empty it to prevent DELETE_FAILED
+  $bucketQualifier = if ([string]::IsNullOrWhiteSpace($env:CDK_QUALIFIER)) { "hnb659fds" } else { $env:CDK_QUALIFIER.Trim() }
+  $assetsBucket = "cdk-$bucketQualifier-assets-$Account-$Region"
+  # Enforce that the active AWS CLI identity matches the configured Account to avoid cross-account access attempts
+  try {
+    $__id = aws sts get-caller-identity --region $Region 2>&1
+    if ($LASTEXITCODE -eq 0 -and $__id) {
+      $__idObj = $__id | ConvertFrom-Json
+      if ($__idObj -and $__idObj.Account -and $__idObj.Account -ne $Account) {
+        Write-Host ("  Skipping bootstrap removal: active AWS CLI account ({0}) != configured Account ({1})." -f $__idObj.Account, $Account) -ForegroundColor Yellow
+        Write-Host "  Tip: set AWS_PROFILE for the target account or pass -Account to match your credentials." -ForegroundColor Yellow
+        # Skip bucket empty/delete and CDKToolkit removal to avoid AccessDenied in another account
+        return
+      }
+    }
+  } catch { }
+  Write-Host "  Emptying CDK assets bucket (if exists): $assetsBucket" -ForegroundColor Gray
+  Invoke-Quiet { aws s3 rm "s3://$assetsBucket" --recursive --region $Region }
+  # Initiate CDKToolkit stack deletion and wait
   Invoke-Quiet { aws cloudformation delete-stack --stack-name CDKToolkit --region $Region }
+  Write-Host "  Waiting for CDKToolkit stack deletion to complete (if present)..." -ForegroundColor Gray
+  Invoke-Quiet { aws cloudformation wait stack-delete-complete --stack-name CDKToolkit --region $Region }
+  # Best-effort direct bucket deletion if stack did not remove it
+  $oldEA_boot = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
+  aws s3api head-bucket --bucket $assetsBucket --region $Region 2>&1 | Out-Null
+  $exists = ($LASTEXITCODE -eq 0)
+  $ErrorActionPreference = $oldEA_boot
+  if ($exists) {
+    Write-Host "  Deleting CDK assets bucket directly: $assetsBucket" -ForegroundColor Yellow
+    Invoke-Quiet { aws s3api delete-bucket --bucket $assetsBucket --region $Region }
+  }
 }
 
 Write-Host ""
@@ -793,7 +924,8 @@ try {
           Write-Host "    [FAIL] Failed to delete instance $($instance.Id)" -ForegroundColor Red
           Write-Host "    Error: $deleteResult" -ForegroundColor Red
           Write-Host "    You may need to delete it manually via AWS Console or CLI:" -ForegroundColor Yellow
-          Write-Host "    Command: aws connect delete-instance --instance-id $($instance.Id) --region $Region --profile $AwsProfile" -ForegroundColor Gray
+          $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+          Write-Host "    Command: aws connect delete-instance --instance-id $($instance.Id) --region $Region$__profilePart" -ForegroundColor Gray
         }
       }
       Write-Host "  Note: Amazon Connect instance deletion is asynchronous and may take several minutes to complete" -ForegroundColor Yellow
@@ -803,7 +935,8 @@ try {
   } else {
     Write-Host "  Could not query Amazon Connect instances (may not have permissions or no instances exist)" -ForegroundColor Gray
     Write-Host "  Error output: $instancesJson" -ForegroundColor Gray
-    Write-Host "  You can manually check with: aws connect list-instances --region $Region --profile $AwsProfile" -ForegroundColor Gray
+    $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+    Write-Host "  You can manually check with: aws connect list-instances --region $Region$__profilePart" -ForegroundColor Gray
   }
 } catch {
   Write-Host "  Error checking/deleting Amazon Connect instances: $_" -ForegroundColor Red
@@ -928,7 +1061,8 @@ try {
             Write-Host "    [FAIL] Failed to delete log group $($logGroup.logGroupName) after $maxRetries attempts" -ForegroundColor Red
             Write-Host "    Error: $deleteLogResult" -ForegroundColor Red
             Write-Host "    You may need to delete it manually with:" -ForegroundColor Yellow
-            Write-Host "    Command: aws logs delete-log-group --log-group-name $($logGroup.logGroupName) --region $Region --profile $AwsProfile" -ForegroundColor Gray
+            $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+            Write-Host "    Command: aws logs delete-log-group --log-group-name $($logGroup.logGroupName) --region $Region$__profilePart" -ForegroundColor Gray
           }
         }
       }
@@ -938,7 +1072,8 @@ try {
   }
 } catch {
   Write-Host "  Error checking/deleting CloudWatch Log Groups: $_" -ForegroundColor Red
-  Write-Host "  You can manually check with: aws logs describe-log-groups --region $Region --profile $AwsProfile" -ForegroundColor Gray
+  $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+  Write-Host "  You can manually check with: aws logs describe-log-groups --region $Region$__profilePart" -ForegroundColor Gray
 }
 
 Write-Host ""
@@ -1033,7 +1168,22 @@ Write-Host ""
     }
   } catch {
     Write-Host "  Error checking/deleting Lex V2 bots: $_" -ForegroundColor Red
+}
+
+Write-Host "Retrying deletion of Lex V2 service-linked role after Lex cleanup..." -ForegroundColor Cyan
+try {
+  $lexSlrName = "AWSServiceRoleForLexV2Bots"
+  if ($AwsProfile) {
+    $probe = aws iam get-role --role-name $lexSlrName --output json --profile $AwsProfile 2>&1
+  } else {
+    $probe = aws iam get-role --role-name $lexSlrName --output json 2>&1
   }
+  if ($LASTEXITCODE -eq 0 -and $probe) {
+    Remove-ServiceLinkedRole -RoleName $lexSlrName -TimeoutSeconds 900
+  }
+} catch {
+  Write-Host "  Warning: Lex V2 SLR retry deletion failed: $_" -ForegroundColor Yellow
+}
 
 
 # 8) Delete DynamoDB Tables
@@ -1095,7 +1245,8 @@ try {
           Write-Host "    [FAIL] Failed to delete table $tableName" -ForegroundColor Red
           Write-Host "    Error: $deleteTableResult" -ForegroundColor Red
           Write-Host "    You may need to delete it manually with:" -ForegroundColor Yellow
-          Write-Host "    Command: aws dynamodb delete-table --table-name $tableName --region $Region --profile $AwsProfile" -ForegroundColor Gray
+          $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+          Write-Host "    Command: aws dynamodb delete-table --table-name $tableName --region $Region$__profilePart" -ForegroundColor Gray
         }
       }
     } else {
@@ -1106,7 +1257,8 @@ try {
     if ($LASTEXITCODE -ne 0) {
       Write-Host "  Error output: $allTablesJson" -ForegroundColor Gray
     }
-    Write-Host "  You can manually check with: aws dynamodb list-tables --region $Region --profile $AwsProfile" -ForegroundColor Gray
+    $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
+    Write-Host "  You can manually check with: aws dynamodb list-tables --region $Region$__profilePart" -ForegroundColor Gray
   }
 } catch {
   Write-Host "  Error checking/deleting DynamoDB tables: $_" -ForegroundColor Red
@@ -1156,7 +1308,7 @@ try {
       $utf8NoBom = New-Object System.Text.UTF8Encoding $false
       [System.IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
       $fileUri = "file://$tmp"
-      & aws s3api delete-objects --bucket $BucketName --delete $fileUri --region $Region --profile $AwsProfile 2>&1 | Out-Null
+      & aws s3api delete-objects --bucket $BucketName --delete $fileUri --region $Region 2>&1 | Out-Null
     } finally { if (Test-Path $tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue } }
   }
 
@@ -1164,14 +1316,15 @@ try {
     param([string]$BucketName)
     Write-Host "Checking bucket: $BucketName" -ForegroundColor Yellow
     $oldEA = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
-    aws s3api head-bucket --bucket $BucketName --region $Region --profile $AwsProfile 2>&1 | Out-Null
+    aws s3api head-bucket --bucket $BucketName --region $Region 2>&1 | Out-Null
     $ErrorActionPreference = $oldEA
     if ($LASTEXITCODE -ne 0) { Write-Host "  Not found." -ForegroundColor Gray; return }
 
     Write-Host "  Emptying bucket versions and delete markers..." -ForegroundColor Yellow
     $hasMore = $true; $keyMarker = $null; $verMarker = $null
     while ($hasMore) {
-      $awsCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$Region,"--profile",$AwsProfile,"--output","json")
+      $awsCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$Region,"--output","json")
+      if ($AwsProfile) { $awsCmd += @("--profile", $AwsProfile) }
       if ($keyMarker) { $awsCmd += @("--key-marker", $keyMarker) }
       if ($verMarker) { $awsCmd += @("--version-id-marker", $verMarker) }
       $resp = & aws $awsCmd 2>&1; if ($LASTEXITCODE -ne 0) { break }
@@ -1185,7 +1338,7 @@ try {
     }
 
     Write-Host "  Deleting bucket $BucketName..." -ForegroundColor Yellow
-    & aws s3api delete-bucket --bucket $BucketName --region $Region --profile $AwsProfile 2>&1 | Out-Null
+    & aws s3api delete-bucket --bucket $BucketName --region $Region 2>&1 | Out-Null
     if ($LASTEXITCODE -eq 0) { Write-Host "  [OK] Deleted $BucketName" -ForegroundColor Green } else { Write-Host "  [FAIL] Could not delete $BucketName" -ForegroundColor Red }
   }
 
@@ -1219,9 +1372,49 @@ try {
 
 Write-Host ""
 
+# Re-check stacks after S3 cleanup (buckets may have blocked earlier deletions)
+Write-Host "Rechecking for any stacks remaining after S3 cleanup..." -ForegroundColor Cyan
+$remainingAfterBuckets = Get-CloudFormationStacksByPrefix -Prefix $stackPrefix
+if ($remainingAfterBuckets.Count -gt 0) {
+  Write-Host "Found $($remainingAfterBuckets.Count) stack(s) remaining; retrying deletion..." -ForegroundColor Yellow
+  foreach ($stackName in $remainingAfterBuckets) {
+    Remove-CFNStack -Name $stackName
+  }
+}
+
+# 9.5) Cleanup SSM Parameter Store entries under /connect/{project}/{environment}
+Write-Host "Cleaning up SSM Parameters under: /connect/$Project/$Environment" -ForegroundColor Cyan
+try {
+  $pathPrefix = "/connect/$Project/$Environment"
+  $nextToken = $null
+  do {
+    $args = @("ssm","get-parameters-by-path","--path",$pathPrefix,"--with-decryption","--recursive","--max-results","10","--region",$Region,"--output","json")
+    if ($AwsProfile) { $args += @("--profile",$AwsProfile) }
+    if ($nextToken) { $args += @("--next-token",$nextToken) }
+    $resp = & aws $args 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not $resp) { break }
+    $obj = $resp | ConvertFrom-Json
+    foreach ($p in $obj.Parameters) {
+      try {
+        if ($AwsProfile) {
+          aws ssm delete-parameter --name $p.Name --region $Region --profile $AwsProfile 2>&1 | Out-Null
+        } else {
+          aws ssm delete-parameter --name $p.Name --region $Region 2>&1 | Out-Null
+        }
+        Write-Host "  Deleted SSM parameter: $($p.Name)" -ForegroundColor Gray
+      } catch {
+        Write-Host "  Warning: Failed to delete SSM parameter $($p.Name): $_" -ForegroundColor Yellow
+      }
+    }
+    $nextToken = $obj.NextToken
+  } while ($nextToken)
+} catch {
+  Write-Host "  Warning: SSM cleanup encountered an error: $_" -ForegroundColor Yellow
+}
+
 # Final cleanup: delete AWSServiceRoleForLexV2Botssrl role if present (tolerate not-found/in-use)
 try {
-  $finalCandidates = @("AWSServiceRoleForLexV2Botssrl")
+  $finalCandidates = @("AWSServiceRoleForLexV2Bots","AWSServiceRoleForLexV2Botssrl")
   foreach ($finalRole in $finalCandidates) {
     $oldEA = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
     if ($AwsProfile) {

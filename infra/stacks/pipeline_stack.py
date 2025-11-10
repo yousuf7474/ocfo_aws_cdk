@@ -5,6 +5,8 @@ from aws_cdk import (
     pipelines as pipelines,
     aws_lambda as _lambda,
     aws_iam as iam,
+    aws_s3 as s3,
+    aws_ssm as ssm,
     aws_events as events,
     aws_events_targets as targets,
     aws_logs as logs,
@@ -25,6 +27,7 @@ class PipelineStack(Stack):
         code_connection_arn: str,
         repository_full_name: str,
         branch_name: str,
+        use_kms: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
         **kwargs,
@@ -43,6 +46,7 @@ class PipelineStack(Stack):
                 physical_resource_id=cr.PhysicalResourceId.of("EnsureCodeBuildSlr"),
                 ignore_error_codes_matching="AccessDenied|AccessDeniedException|EntityAlreadyExists|InvalidInput"
             ),
+            install_latest_aws_sdk=False,
             policy=cr.AwsCustomResourcePolicy.from_statements([
                 iam.PolicyStatement(
                     actions=[
@@ -62,7 +66,31 @@ class PipelineStack(Stack):
             connection_arn=code_connection_arn,
         )
 
-        synth = pipelines.ShellStep(
+        # Compose synth environment variables, conditionally adding KMS ARNs
+        synth_env: dict[str, str] = {
+            # Also propagate the CodeStar/CodeConnections ARN so app.py can synthesize
+            "CODESTAR_CONNECTION_ARN": code_connection_arn,
+            # Ensure repo/branch and identifiers are consistent during self-mutate
+            "REPOSITORY_FULL_NAME": repository_full_name,
+            "REPOSITORY_BRANCH": branch_name,
+            "PROJECT": project,
+            "ENVIRONMENT": environment_name,
+            # Network and local endpoints (used by stacks at synth time)
+            "VPC_ID": os.getenv("VPC_ID", ""),
+            "SUBNET_TYPE": os.getenv("SUBNET_TYPE", ""),
+            "DDB_ENDPOINT": os.getenv("DDB_ENDPOINT", ""),
+            "S3_ENDPOINT": os.getenv("S3_ENDPOINT", ""),
+            # For completeness; app.py falls back to CDK_DEFAULT_ACCOUNT
+            "AWS_ACCOUNT_ID": os.getenv("AWS_ACCOUNT_ID", ""),
+            # Our toggle for conditional KMS usage
+            "USE_KMS": "true" if use_kms else "false",
+        }
+        if use_kms:
+            # Propagate KMS ARNs to the synth environment only when enabled
+            synth_env["S3_KMS_KEY_ARN"] = s3_kms_key_arn
+            synth_env["DEFAULT_KMS_KEY_ARN"] = default_kms_key_arn
+
+        synth = pipelines.CodeBuildStep(
             "Synth",
             input=source,
             commands=[
@@ -73,21 +101,75 @@ class PipelineStack(Stack):
                 "cd infra",
                 "pip install -r requirements.txt",
                 "npm install -g aws-cdk@2",
-                "cdk synth -c project=%s -c environment=%s" % (project, environment_name),
+                # Pass use_kms also via context for robustness (in addition to env)
+                "cdk synth -c project=%s -c environment=%s -c use_kms=%s" % (project, environment_name, "true" if use_kms else "false"),
             ],
             primary_output_directory="infra/cdk.out",
-            env={
-                # Propagate KMS ARNs to the synth environment
-                "S3_KMS_KEY_ARN": s3_kms_key_arn,
-                "DEFAULT_KMS_KEY_ARN": default_kms_key_arn,
-                # Also propagate the CodeStar/CodeConnections ARN so app.py can synthesize
-                "CODESTAR_CONNECTION_ARN": code_connection_arn,
-            },
+            env=synth_env,
+            role_policy_statements=[
+                iam.PolicyStatement(
+                    actions=[
+                        # Allow CDK context lookups for VPC/subnets/SGs/Routes/etc.
+                        "ec2:Describe*",
+                        # Common lookups from SSM (parameters published by stacks)
+                        "ssm:GetParameter",
+                        "ssm:GetParameters",
+                        "ssm:GetParametersByPath",
+                        "ssm:DescribeParameters",
+                    ],
+                    resources=["*"],
+                ),
+            ],
         )
 
         pipeline = pipelines.CodePipeline(self, "Pipeline", synth=synth)
         # Ensure pipeline waits for SLR attempt (or graceful noop)
         pipeline.node.add_dependency(ensure_cb_slr)
+
+        # Best-effort: discover the artifacts bucket created by CDK Pipelines and
+        # make it easier to clean up during stack deletion by:
+        #  - Publishing its name to SSM so destroy scripts can empty/delete it
+        #  - Applying a DESTROY removal policy (bucket will still require emptying)
+        try:
+            # Implementation note:
+            # pipelines.CodePipeline exposes the underlying CodePipeline via the
+            # "pipeline" property in Python. That object (aws_codepipeline.Pipeline)
+            # has an "artifact_bucket" of type s3.IBucket.
+            artifacts_bucket = None  # type: ignore[var-annotated]
+            if hasattr(pipeline, "pipeline") and hasattr(pipeline.pipeline, "artifact_bucket"):
+                artifacts_bucket = pipeline.pipeline.artifact_bucket  # type: ignore[assignment]
+            elif hasattr(pipeline, "code_pipeline") and hasattr(pipeline.code_pipeline, "artifact_bucket"):
+                # Fallback for older typings
+                artifacts_bucket = pipeline.code_pipeline.artifact_bucket  # type: ignore[assignment]
+
+            if artifacts_bucket is not None:
+                # Apply a delete policy so the bucket is not retained by default.
+                # Note: This does not auto-empty; our destroy script handles that.
+                try:
+                    artifacts_bucket.apply_removal_policy(cdk.RemovalPolicy.DESTROY)  # type: ignore[attr-defined]
+                except Exception:
+                    pass
+
+                # If this bucket is a concrete Bucket (not just IBucket), also set the
+                # L1 DeletionPolicy as a hint to CloudFormation.
+                try:
+                    default_child = getattr(artifacts_bucket.node, "default_child", None)  # type: ignore[attr-defined]
+                    if isinstance(default_child, s3.CfnBucket):
+                        default_child.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.DELETE
+                        default_child.add_override("UpdateReplacePolicy", "Delete")
+                except Exception:
+                    pass
+
+                # Publish its name to SSM to make teardown scripts deterministic
+                ssm.StringParameter(
+                    self,
+                    "PipelineArtifactsBucketNameParam",
+                    parameter_name=f"/connect/{project}/{environment_name}/pipeline/artifacts-bucket",
+                    string_value=artifacts_bucket.bucket_name,  # type: ignore[arg-type]
+                )
+        except Exception:
+            # Do not fail synthesis if introspection above changes between CDK versions
+            pass
 
         # Deploy stage (single environment dev per requirements)
         deploy = DeployStage(
@@ -96,6 +178,7 @@ class PipelineStack(Stack):
             project=project,
             environment_name=environment_name,
             env=cdk.Environment(account=self.account, region=self.region),
+            use_kms=use_kms,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )
@@ -105,7 +188,7 @@ class PipelineStack(Stack):
             self,
             "RollbackLambda",
             function_name=f"{project}-{environment_name}-rollback",
-            runtime=_lambda.Runtime.PYTHON_3_11,
+            runtime=_lambda.Runtime.PYTHON_3_12,
             handler="index.handler",
             timeout=Duration.minutes(15),
             code=_lambda.Code.from_inline("""
@@ -116,8 +199,8 @@ import os
 def handler(event, context):
     '''Delete all stacks matching the project/environment pattern on pipeline failure.'''
     cfn = boto3.client('cloudformation')
-    project = os.environ.get('PROJECT', 'connect-project-cdk')
-    env = os.environ.get('ENVIRONMENT', 'dev')
+    project = os.environ['PROJECT']
+    env = os.environ['ENVIRONMENT']
     region = os.environ.get('AWS_REGION', 'us-east-1')
     
     # Check if this failure is for our pipeline
@@ -287,3 +370,5 @@ def handler(event, context):
         # Note: This requires previous successful executions and is complementary to CloudFormation rollback
         
         self.rollback_function = rollback_lambda
+
+        # cdk-nag entirely removed per project preference

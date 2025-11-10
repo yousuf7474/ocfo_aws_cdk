@@ -1,7 +1,8 @@
 {
   "app": "python app.py",
   "context": {
-    "@aws-cdk/core:newStyleStackSynthesis": true
+    "@aws-cdk/core:newStyleStackSynthesis": true,
+    "@aws-cdk/customresources:installLatestAwsSdkDefault": false
   }
 }
 

@@ -1,0 +1,18 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "logging",
+  "Metadata": {
+    "name": "SAMPLE-Emergency-Weather Module",
+    "description": "Emergency / Weather messaging module (no external ARNs).",
+    "status": "published"
+  },
+  "Actions": [
+    { "Identifier": "logging", "Type": "UpdateFlowLoggingBehavior", "Parameters": {"FlowLoggingBehavior": "Enabled"}, "Transitions": {"NextAction": "tts"} },
+    { "Identifier": "tts", "Type": "UpdateContactTextToSpeechVoice", "Parameters": {"TextToSpeechVoice": "Joanna"}, "Transitions": {"NextAction": "weather", "Errors": [{"NextAction": "weather", "ErrorType": "NoMatchingError"}] } },
+    { "Identifier": "weather", "Type": "MessageParticipant", "Parameters": {"SSML": "<speak>Due to severe weather conditions, our response times may be longer than usual.</speak>"}, "Transitions": {"NextAction": "end", "Errors": [{"NextAction": "end", "ErrorType": "NoMatchingError"}] } },
+    { "Identifier": "end", "Type": "EndFlowModuleExecution", "Parameters": {}, "Transitions": {} }
+  ],
+  "Settings": { "InputParameters": [], "OutputParameters": [], "Transitions": [{"DisplayName": "Success", "ReferenceName": "Success", "Description": ""}, {"DisplayName": "Error", "ReferenceName": "Error", "Description": ""}] }
+}
+
+

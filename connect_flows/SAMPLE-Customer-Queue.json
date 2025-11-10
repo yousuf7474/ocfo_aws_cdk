@@ -1,0 +1,104 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "prompts",
+  "Metadata": {
+    "name": "SAMPLE-Customer-Queue",
+    "description": "Sample customer queue flow with hold music and callback, using SSM prompt reference.",
+    "type": "customerQueue",
+    "status": "PUBLISHED"
+  },
+  "Actions": [
+    {
+      "Identifier": "prompts",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "TargetContact": "Current",
+        "Attributes": {
+          "prmCallback": "<speak>Press 1 for a callback, or 2 to continue holding.</speak>",
+          "prmCallbackConfrm": "<speak>You will be called back when the next agent is available.</speak>",
+          "prmInvalidNum": "<speak>The number entered is invalid. Please try again.</speak>",
+          "prmError": "<speak>Something went wrong. Goodbye.</speak>"
+        }
+      },
+      "Transitions": { "NextAction": "hold", "Errors": [{"NextAction": "hold", "ErrorType": "NoMatchingError"}] }
+    },
+    {
+      "Identifier": "hold",
+      "Type": "MessageParticipantIteratively",
+      "Parameters": {
+        "Messages": [
+          { "PromptId": "{{resolve:ssm:/connect/connect-project-cdk/dev/prompt/shortmusic/arn}}" },
+          { "SSML": "<speak>Please stay on the line.</speak>" },
+          { "PromptId": "{{resolve:ssm:/connect/connect-project-cdk/dev/prompt/shortmusic/arn}}" }
+        ],
+        "InterruptFrequencySeconds": "120",
+        "ContinueMessagingDuringInterrupt": "false"
+      },
+      "Transitions": { "NextAction": "menu", "Conditions": [{"NextAction": "menu", "Condition": {"Operator": "Equals", "Operands": ["MessagesInterrupted"]}}], "Errors": [{"NextAction": "menu", "ErrorType": "NoMatchingError"}] }
+    },
+    {
+      "Identifier": "menu",
+      "Type": "GetParticipantInput",
+      "Parameters": { "StoreInput": "False", "InputTimeLimitSeconds": "5", "SSML": "$.Attributes.prmCallback" },
+      "Transitions": {
+        "NextAction": "end",
+        "Conditions": [
+          { "NextAction": "collect-number", "Condition": { "Operator": "Equals", "Operands": ["1"] } },
+          { "NextAction": "end", "Condition": { "Operator": "Equals", "Operands": ["2"] } }
+        ],
+        "Errors": [{"NextAction": "end", "ErrorType": "NoMatchingError"}]
+      }
+    },
+    {
+      "Identifier": "collect-number",
+      "Type": "GetParticipantInput",
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "Text": "Enter the number you would like to be called back at.",
+        "DTMFConfiguration": { "InterdigitTimeLimitSeconds": "5" },
+        "InputValidation": { "PhoneNumberValidation": { "NumberFormat": "Local", "CountryCode": "US" } }
+      },
+      "Transitions": {
+        "NextAction": "set-callback",
+        "Errors": [
+          { "NextAction": "invalid-number", "ErrorType": "NoMatchingError" },
+          { "NextAction": "invalid-number", "ErrorType": "InvalidPhoneNumber" }
+        ]
+      }
+    },
+    {
+      "Identifier": "invalid-number",
+      "Type": "MessageParticipant",
+      "Parameters": { "SSML": "$.Attributes.prmInvalidNum" },
+      "Transitions": { "NextAction": "collect-number", "Errors": [{"NextAction": "collect-number", "ErrorType": "NoMatchingError"}] }
+    },
+    {
+      "Identifier": "set-callback",
+      "Type": "UpdateContactCallbackNumber",
+      "Parameters": { "CallbackNumber": "$.StoredCustomerInput" },
+      "Transitions": { "NextAction": "confirm", "Errors": [{"NextAction": "invalid-number", "ErrorType": "InvalidCallbackNumber"}, {"NextAction": "invalid-number", "ErrorType": "CallbackNumberNotDialable"}] }
+    },
+    {
+      "Identifier": "confirm",
+      "Type": "MessageParticipant",
+      "Parameters": { "SSML": "$.Attributes.prmCallbackConfrm" },
+      "Transitions": { "NextAction": "create-callback", "Errors": [{"NextAction": "create-callback", "ErrorType": "NoMatchingError"}] }
+    },
+    {
+      "Identifier": "create-callback",
+      "Type": "CreateCallbackContact",
+      "Parameters": { "RetryDelaySeconds": "600", "InitialCallDelaySeconds": "5", "MaximumConnectionAttempts": "1", "CallbackMode": "AgentFirst" },
+      "Transitions": { "NextAction": "end", "Errors": [{"NextAction": "error", "ErrorType": "NoMatchingError"}] }
+    },
+    {
+      "Identifier": "error",
+      "Type": "MessageParticipant",
+      "Parameters": { "SSML": "$.Attributes.prmError" },
+      "Transitions": { "NextAction": "end", "Errors": [{"NextAction": "end", "ErrorType": "NoMatchingError"}] }
+    },
+    { "Identifier": "end", "Type": "DisconnectParticipant", "Parameters": {}, "Transitions": {} }
+  ]
+}
+
+

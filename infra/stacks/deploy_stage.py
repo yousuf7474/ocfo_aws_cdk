@@ -24,6 +24,7 @@ class DeployStage(Stage):
         *,
         project: str,
         environment_name: str,
+        use_kms: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
         **kwargs,
@@ -40,6 +41,7 @@ class DeployStage(Stage):
             f"{project}-{environment_name}-core",
             project=project,
             environment_name=environment_name,
+            use_kms=use_kms,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )
@@ -108,6 +110,7 @@ class DeployStage(Stage):
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
             survey_template=survey_template,
+            use_kms=use_kms,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )
@@ -119,6 +122,7 @@ class DeployStage(Stage):
             f"{project}-{environment_name}-ddb",
             project=project,
             environment_name=environment_name,
+            use_kms=use_kms,
             default_kms_key_arn=default_kms_key_arn,
         )
         ddb.add_dependency(core)
@@ -135,6 +139,7 @@ class DeployStage(Stage):
             vpc_id=os.getenv("VPC_ID", ""),
             ddb_endpoint=os.getenv("DDB_ENDPOINT", ""),
             s3_endpoint=os.getenv("S3_ENDPOINT", ""),
+            use_kms=use_kms,
             default_kms_key_arn=default_kms_key_arn,
         )
         lambda_stack.add_dependency(ddb)
@@ -145,6 +150,7 @@ class DeployStage(Stage):
         ccu_json = load_flow(os.path.join(base_dir, "OCFO-CCU-MainFlow.json"))
         ccu_cq_json = load_flow(os.path.join(base_dir, "OCFO-CCU-Customer-Queue.json"))
         oft_json = load_flow(os.path.join(base_dir, "OCFO-OFT-Unclaimed-Property-Flow.json"))
+        oft_cq_json = load_flow(os.path.join(base_dir, "OCFO-OFT-Unclaimed-Property-Customer-Queue.json"))
 
         flows = ContactFlowsStack(
             self,
@@ -155,6 +161,7 @@ class DeployStage(Stage):
             ccu_flow_template=ccu_json,
             ccu_customer_queue_flow_template=ccu_cq_json,
             oft_flow_template=oft_json,
+            oft_customer_queue_flow_template=oft_cq_json,
             hours_params={
                 # Contact flow JSON expects HoursOfOperationId (resource ID), not ARN
                 # CCU main flow should use OCIO hours per requirement
@@ -179,6 +186,8 @@ class DeployStage(Stage):
                 # Also expose param names for attribute injection
                 "lex_oft_menu_alias": external.lex_oft_menu_alias_param.parameter_name,
             },
+            prompt_shortmusic_param=external.prompt_shortmusic_param.parameter_name,
+            # Always inject Wisdom assistant param; when USE_KMS=false we create a minimal Assistant without KB.
             wisdom_assistant_param=external.wisdom_assistant_param.parameter_name,
             survey_flow_param=external.survey_flow_param.parameter_name,
             # Service Desk (OCIO) flows and params
@@ -189,7 +198,6 @@ class DeployStage(Stage):
             vip_lambda_param=lambda_stack.vip_lambda_param.parameter_name,
             zendesk_lambda_param=lambda_stack.zendesk_lambda_param.parameter_name,
             lex_sd_main_menu_param=external.lex_sd_main_menu_param.parameter_name,
-            prompt_shortmusic_param=external.prompt_shortmusic_param.parameter_name,
         )
         flows.add_dependency(hours)
         flows.add_dependency(queues)

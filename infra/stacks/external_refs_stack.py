@@ -8,7 +8,6 @@ from aws_cdk import (
     aws_s3_deployment as s3deploy,
     aws_appintegrations as appintegrations,
     aws_kms as kms,
-    aws_logs as logs,
 )
 import aws_cdk as cdk
 import json
@@ -26,6 +25,7 @@ class ExternalRefsStack(Stack):
         environment_name: str,
         connect_instance_arn_ssm_param: str,
         survey_template: Dict[str, Any] | None = None,
+        use_kms: bool = True,
         s3_kms_key_arn: str = "",
         default_kms_key_arn: str = "",
         **kwargs,
@@ -214,17 +214,30 @@ class ExternalRefsStack(Stack):
         if wisdom is not None:
             # S3 bucket for FAQs content
             # Bucket name uses project-environment prefix (S3 bucket names are globally unique)
-            # TODO: Enable KMS encryption once key permissions are configured
-            faqs_bucket = s3.Bucket(
-                self,
-                "FaqsBucket",
-                bucket_name=f"{project}-{environment_name}-faqs",
-                block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-                encryption=s3.BucketEncryption.S3_MANAGED,
-                # Uncomment below to enable KMS encryption:
-                #encryption=s3.BucketEncryption.KMS,
-                #encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
-            )
+            if use_kms:
+                faqs_bucket = s3.Bucket(
+                    self,
+                    "FaqsBucket",
+                    bucket_name=f"{project}-{environment_name}-faqs",
+                    block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+                    encryption=s3.BucketEncryption.KMS,
+                    encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
+                    enforce_ssl=True,
+                    versioned=True,
+                    removal_policy=cdk.RemovalPolicy.RETAIN,
+                )
+            else:
+                # Use AWS-managed KMS for S3 so AppIntegrations can reference alias/aws/s3
+                faqs_bucket = s3.Bucket(
+                    self,
+                    "FaqsBucket",
+                    bucket_name=f"{project}-{environment_name}-faqs",
+                    block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+                    encryption=s3.BucketEncryption.KMS_MANAGED,
+                    enforce_ssl=True,
+                    versioned=True,
+                    removal_policy=cdk.RemovalPolicy.RETAIN,
+                )
 
             # Allow AppIntegrations service to read from the bucket
             faqs_bucket.add_to_resource_policy(
@@ -242,89 +255,151 @@ class ExternalRefsStack(Stack):
                 )
             )
 
-            # AppIntegrations DataIntegration pointing at the S3 bucket
-            # Explicit dependency: data_integration needs bucket and KMS key to exist
-            # TODO: Replace with customer-managed KMS key once permissions are configured
-            # Using AWS-managed S3 key (alias/aws/s3) to match S3_MANAGED bucket encryption
-            data_integration = appintegrations.CfnDataIntegration(
-                self,
-                "FaqsS3DataIntegration",
-                name=f"{project}-{environment_name}-faqs-s3",
-                source_uri=f"s3://{faqs_bucket.bucket_name}",
-                # Using AWS-managed S3 key - replace with s3_kms_key_arn when enabling customer-managed KMS
-                kms_key=f"arn:aws:kms:{self.region}:{self.account}:alias/aws/s3",
-            )
-            data_integration.node.add_dependency(faqs_bucket)
+            # Deploy FAQs CSV content to the FAQs bucket (root) from assets/faqs
+            faqs_asset_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets", "faqs")
+            if use_kms:
+                faqs_deployment = s3deploy.BucketDeployment(
+                    self,
+                    "DeployFaqsCsv",
+                    destination_bucket=faqs_bucket,
+                    destination_key_prefix="",
+                    sources=[s3deploy.Source.asset(faqs_asset_path)],
+                    server_side_encryption=s3deploy.ServerSideEncryption.AWS_KMS,
+                    server_side_encryption_aws_kms_key_id=s3_kms_key_arn,
+                    memory_limit=512,
+                    retain_on_delete=True,
+                )
+            else:
+                faqs_deployment = s3deploy.BucketDeployment(
+                    self,
+                    "DeployFaqsCsv",
+                    destination_bucket=faqs_bucket,
+                    destination_key_prefix="",
+                    sources=[s3deploy.Source.asset(faqs_asset_path)],
+                    server_side_encryption=s3deploy.ServerSideEncryption.AES_256,
+                    memory_limit=512,
+                    retain_on_delete=True,
+                )
+            # Retain the custom resource so Delete does not invoke the provider
+            try:
+                faqs_cfn = faqs_deployment.node.default_child  # type: ignore[attr-defined]
+                if isinstance(faqs_cfn, cdk.CfnResource):
+                    faqs_cfn.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+                    faqs_cfn.add_override("UpdateReplacePolicy", "Retain")
+            except Exception:
+                pass
+            # Allow the deployment Lambda to use the KMS key for uploads when enabled
+            if use_kms:
+                faqs_kms_key_for_deploy = kms.Key.from_key_arn(self, "FaqsBucketKmsKeyForDeploy", s3_kms_key_arn)
+                faqs_kms_key_for_deploy.grant_encrypt_decrypt(faqs_deployment.handler_role)
+            faqs_bucket.grant_read(faqs_deployment.handler_role, "*")
+            # Deletion permissions not required since the CR is retained on delete
 
-            # Amazon Q in Connect resources (aligned with qconnect create-knowledge-base API):
-            # 1) Knowledge Base (EXTERNAL) with AppIntegrations (S3) as the source
-            #    Explicit dependency: knowledge base needs the DataIntegration to exist
-            # TODO: Enable KMS encryption once key permissions are configured
-            knowledge_base = wisdom.CfnKnowledgeBase(
-                self,
-                "AmazonQDomain",
-                knowledge_base_type="EXTERNAL",
-                name=f"{project}-{environment_name}-kb",
-                # Uncomment below to encrypt KB metadata with the customer managed key:
-                # server_side_encryption_configuration=wisdom.CfnKnowledgeBase.ServerSideEncryptionConfigurationProperty(
-                #     kms_key_id=default_kms_key_arn or None
-                # ),
-                source_configuration=wisdom.CfnKnowledgeBase.SourceConfigurationProperty(
-                    app_integrations=wisdom.CfnKnowledgeBase.AppIntegrationsConfigurationProperty(
-                        app_integration_arn=data_integration.attr_data_integration_arn
+            # AppIntegrations and Wisdom resources are only created when USE_KMS is enabled.
+            if use_kms:
+                # AppIntegrations DataIntegration pointing at the S3 bucket
+                # Explicit dependency: data_integration needs bucket and KMS key to exist
+                data_integration_kwargs: dict[str, Any] = {
+                    "name": f"{project}-{environment_name}-faqs-s3",
+                    "source_uri": f"s3://{faqs_bucket.bucket_name}",
+                }
+                # For S3 sources, when bucket is KMS encrypted, the same key must be set here
+                data_integration_kwargs["kms_key"] = s3_kms_key_arn
+                data_integration = appintegrations.CfnDataIntegration(
+                    self,
+                    "FaqsS3DataIntegration",
+                    **data_integration_kwargs,
+                )
+                data_integration.node.add_dependency(faqs_bucket)
+                data_integration.node.add_dependency(faqs_deployment)
+
+                # Amazon Q in Connect resources (aligned with qconnect create-knowledge-base API):
+                # 1) Knowledge Base (EXTERNAL) with AppIntegrations (S3) as the source
+                #    Explicit dependency: knowledge base needs the DataIntegration to exist
+                kb_kwargs: dict[str, Any] = {
+                    "knowledge_base_type": "EXTERNAL",
+                    "name": f"{project}-{environment_name}-kb",
+                    "source_configuration": wisdom.CfnKnowledgeBase.SourceConfigurationProperty(
+                        app_integrations=wisdom.CfnKnowledgeBase.AppIntegrationsConfigurationProperty(
+                            app_integration_arn=data_integration.attr_data_integration_arn
+                        )
+                    ),
+                }
+                if default_kms_key_arn:
+                    kb_kwargs["server_side_encryption_configuration"] = wisdom.CfnKnowledgeBase.ServerSideEncryptionConfigurationProperty(
+                        kms_key_id=default_kms_key_arn
                     )
-                ),
-            )
-            knowledge_base.node.add_dependency(data_integration)
-            # Hint Connect that this KB can be used by the instance (tag used by console)
-            try:
-                knowledge_base.tags.set_tag("AmazonConnectEnabled", "True")
-            except Exception:
-                pass
+                knowledge_base = wisdom.CfnKnowledgeBase(self, "AmazonQDomain", **kb_kwargs)
+                knowledge_base.node.add_dependency(data_integration)
+                # Hint Connect that this KB can be used by the instance (tag used by console)
+                try:
+                    knowledge_base.tags.set_tag("AmazonConnectEnabled", "True")
+                except Exception:
+                    pass
 
-            # 2) Wisdom Assistant (this is what Amazon Connect contact flows expect)
-            # TODO: Enable KMS encryption once key permissions are configured
-            assistant = wisdom.CfnAssistant(
-                self,
-                "AmazonQAssistant",
-                name=f"{project}-{environment_name}-assistant",
-                type="AGENT",
-                # Uncomment below to encrypt recommendation excerpts using the KMS key:
-                # server_side_encryption_configuration=wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
-                #     kms_key_id=default_kms_key_arn or None
-                # ),
-            )
-            try:
-                assistant.tags.set_tag("AmazonConnectEnabled", "True")
-            except Exception:
-                pass
+                # 2) Wisdom Assistant (this is what Amazon Connect contact flows expect)
+                assistant_kwargs: dict[str, Any] = {
+                    "name": f"{project}-{environment_name}-assistant",
+                    "type": "AGENT",
+                }
+                if default_kms_key_arn:
+                    assistant_kwargs["server_side_encryption_configuration"] = wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
+                        kms_key_id=default_kms_key_arn
+                    )
+                assistant = wisdom.CfnAssistant(self, "AmazonQAssistant", **assistant_kwargs)
+                try:
+                    assistant.tags.set_tag("AmazonConnectEnabled", "True")
+                except Exception:
+                    pass
 
-            # 3) Associate the knowledge base to the assistant
-            wisdom.CfnAssistantAssociation(
-                self,
-                "AmazonQAssistantKbAssociation",
-                assistant_id=assistant.attr_assistant_id,
-                association_type="KNOWLEDGE_BASE",
-                association=wisdom.CfnAssistantAssociation.AssociationDataProperty(
-                    knowledge_base_id=knowledge_base.attr_knowledge_base_id
-                ),
-            )
+                # 3) Associate the knowledge base to the assistant
+                wisdom.CfnAssistantAssociation(
+                    self,
+                    "AmazonQAssistantKbAssociation",
+                    assistant_id=assistant.attr_assistant_id,
+                    association_type="KNOWLEDGE_BASE",
+                    association=wisdom.CfnAssistantAssociation.AssociationDataProperty(
+                        knowledge_base_id=knowledge_base.attr_knowledge_base_id
+                    ),
+                )
 
-            # Publish the Assistant ARN to SSM for Connect flows
-            wisdom_assistant_param = ssm.StringParameter(
-                self,
-                "AmazonQAssistantArnParam",
-                parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
-                string_value=assistant.attr_assistant_arn,
-            )
-            wisdom_assistant_param.node.add_dependency(assistant)
+                # Publish the Assistant ARN to SSM for Connect flows
+                wisdom_assistant_param = ssm.StringParameter(
+                    self,
+                    "AmazonQAssistantArnParam",
+                    parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
+                    string_value=assistant.attr_assistant_arn,
+                )
+                wisdom_assistant_param.node.add_dependency(assistant)
+            else:
+                # No KMS usage requested: create a minimal Wisdom Assistant without encryption or KB
+                assistant = wisdom.CfnAssistant(
+                    self,
+                    "AmazonQAssistantNoKb",
+                    name=f"{project}-{environment_name}-assistant",
+                    type="AGENT",
+                )
+                try:
+                    assistant.tags.set_tag("AmazonConnectEnabled", "True")
+                except Exception:
+                    pass
+
+                # Skip AppIntegrations/DataIntegration and KnowledgeBase when USE_KMS=false.
+                # Flows only require an Assistant ARN for validation; KB can be added later when KMS is enabled.
+
+                wisdom_assistant_param = ssm.StringParameter(
+                    self,
+                    "AmazonQAssistantArnParamNoKb",
+                    parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
+                    string_value=assistant.attr_assistant_arn,
+                )
         else:
-            # Fallback empty param to avoid missing reference if Wisdom namespace unavailable
+            # Fallback non-empty placeholder to avoid missing reference if Wisdom namespace unavailable
             wisdom_assistant_param = ssm.StringParameter(
                 self,
                 "WisdomAssistantParamPlaceholder",
                 parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
-                string_value="",
+                string_value="DISABLED",
             )
 
         # Publish Lex alias ARNs
@@ -374,22 +449,44 @@ class ExternalRefsStack(Stack):
         audio_asset_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets", "audio")
         # Explicitly use SSE-KMS with the same key as the bucket to avoid
         # any cross-account default-encryption edge cases
-        prompt_deployment = s3deploy.BucketDeployment(
-            self,
-            "DeployPrompt",
-            destination_bucket=artifacts_bucket,
-            destination_key_prefix="prompts",
-            sources=[s3deploy.Source.asset(audio_asset_path)],
-            server_side_encryption=s3deploy.ServerSideEncryption.AWS_KMS,
-            server_side_encryption_aws_kms_key_id=s3_kms_key_arn,
-            memory_limit=256,
-            log_retention=logs.RetentionDays.ONE_WEEK,
-        )
+        if use_kms:
+            prompt_deployment = s3deploy.BucketDeployment(
+                self,
+                "DeployPrompt",
+                destination_bucket=artifacts_bucket,
+                destination_key_prefix="prompts",
+                sources=[s3deploy.Source.asset(audio_asset_path)],
+                server_side_encryption=s3deploy.ServerSideEncryption.AWS_KMS,
+                server_side_encryption_aws_kms_key_id=s3_kms_key_arn,
+                memory_limit=512,  # Increased from 256 to help prevent timeouts during deletion
+                retain_on_delete=True,
+            )
+        else:
+            prompt_deployment = s3deploy.BucketDeployment(
+                self,
+                "DeployPrompt",
+                destination_bucket=artifacts_bucket,
+                destination_key_prefix="prompts",
+                sources=[s3deploy.Source.asset(audio_asset_path)],
+                server_side_encryption=s3deploy.ServerSideEncryption.AES_256,
+                memory_limit=512,
+                retain_on_delete=True,
+            )
+
+        # Ensure the custom resource itself is RETAINed so CFN does not invoke the
+        # provider on Delete (avoids common hangs with BucketDeployment).
+        try:
+            prompt_cfn = prompt_deployment.node.default_child  # type: ignore[attr-defined]
+            if isinstance(prompt_cfn, cdk.CfnResource):
+                prompt_cfn.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+                prompt_cfn.add_override("UpdateReplacePolicy", "Retain")
+        except Exception:
+            pass
 
         # Grant the deployment Lambda permission to use the KMS key for uploads
-        kms.Key.from_key_arn(self, "ArtifactsBucketKmsKeyForDeploy", s3_kms_key_arn).grant_encrypt_decrypt(
-            prompt_deployment.handler_role
-        )
+        if use_kms:
+            kms_key_for_deploy = kms.Key.from_key_arn(self, "ArtifactsBucketKmsKeyForDeploy", s3_kms_key_arn)
+            kms_key_for_deploy.grant_encrypt_decrypt(prompt_deployment.handler_role)
 
         # Currently using WAV format - convert to MP3 for better AWS Connect compatibility
         # See scripts/convert-audio-to-mp3.ps1 for conversion script

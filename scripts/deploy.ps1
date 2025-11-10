@@ -8,13 +8,77 @@ param(
   [string]$DdbEndpoint = $env:DDB_ENDPOINT,
   [string]$S3Endpoint = $env:S3_ENDPOINT,
   [ValidateSet("PRIVATE_WITH_EGRESS","PRIVATE_ISOLATED","ISOLATED")]
-  [string]$SubnetType = $env:SUBNET_TYPE,
+  [string]$SubnetType,
+  [string]$UseKms = $env:USE_KMS,
   [string]$S3KmsKeyArn = $env:S3_KMS_KEY_ARN,
   [string]$DefaultKmsKeyArn = $env:DEFAULT_KMS_KEY_ARN,
   [string]$CodeStarConnectionArn = $env:CODESTAR_CONNECTION_ARN
 )
 
 $ErrorActionPreference = "Stop"
+
+# Load .env values (parent .env then scripts\.env)
+function Load-DotEnv {
+  param([string[]]$Paths)
+  foreach ($p in $Paths) {
+    try {
+      if (-not (Test-Path $p)) { continue }
+      Write-Host "Loading environment from: $p" -ForegroundColor DarkGray
+      foreach ($line in Get-Content -Path $p -Encoding UTF8) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith("#")) { continue }
+        if ($t.StartsWith("export ")) { $t = $t.Substring(7).Trim() }
+        $eq = $t.IndexOf("=")
+        if ($eq -lt 1) { continue }
+        $name = $t.Substring(0, $eq).Trim()
+        $value = $t.Substring($eq + 1).Trim()
+        if (($value.StartsWith("'") -and $value.EndsWith("'")) -or ($value.StartsWith('"') -and $value.EndsWith('"'))) {
+          $value = $value.Substring(1, $value.Length - 2)
+        }
+        $value = [System.Environment]::ExpandEnvironmentVariables($value)
+        if ($name) { Set-Item -Path env:$name -Value $value -Force | Out-Null }
+      }
+    } catch {
+      Write-Host "Warning: failed to load .env file at $p : $_" -ForegroundColor Yellow
+    }
+  }
+}
+$parentEnv = Join-Path $PSScriptRoot "..\.env"
+$scriptsEnv = Join-Path $PSScriptRoot ".env"
+Load-DotEnv -Paths @($parentEnv, $scriptsEnv)
+
+# Backfill missing parameters from environment after .env load
+if ([string]::IsNullOrWhiteSpace($Project)) { $Project = $env:PROJECT }
+if ([string]::IsNullOrWhiteSpace($Environment)) { $Environment = $env:ENVIRONMENT }
+if ([string]::IsNullOrWhiteSpace($Region)) { $Region = $env:AWS_REGION }
+if ([string]::IsNullOrWhiteSpace($Account)) { $Account = $env:AWS_ACCOUNT_ID }
+if ([string]::IsNullOrWhiteSpace($AWS_PROFILE)) { $AWS_PROFILE = $env:AWS_PROFILE }
+if ([string]::IsNullOrWhiteSpace($VpcId)) { $VpcId = $env:VpcId }
+if ([string]::IsNullOrWhiteSpace($DdbEndpoint)) { $DdbEndpoint = $env:DDB_ENDPOINT }
+if ([string]::IsNullOrWhiteSpace($S3Endpoint)) { $S3Endpoint = $env:S3_ENDPOINT }
+if ([string]::IsNullOrWhiteSpace($SubnetType)) {
+  $candidateSubnet = $env:SUBNET_TYPE
+  $allowedSubnetTypes = @("PRIVATE_WITH_EGRESS","PRIVATE_ISOLATED","ISOLATED")
+  if (-not [string]::IsNullOrWhiteSpace($candidateSubnet)) {
+    $upper = $candidateSubnet.ToUpperInvariant()
+    if ($allowedSubnetTypes -contains $upper) { $SubnetType = $upper }
+  }
+}
+if ([string]::IsNullOrWhiteSpace($UseKms)) { $UseKms = $env:USE_KMS }
+if ([string]::IsNullOrWhiteSpace($S3KmsKeyArn)) { $S3KmsKeyArn = $env:S3_KMS_KEY_ARN }
+if ([string]::IsNullOrWhiteSpace($DefaultKmsKeyArn)) { $DefaultKmsKeyArn = $env:DEFAULT_KMS_KEY_ARN }
+if ([string]::IsNullOrWhiteSpace($CodeStarConnectionArn)) { $CodeStarConnectionArn = $env:CODESTAR_CONNECTION_ARN }
+
+# Normalize boolean string to $true/$false (default: $true to preserve current behavior)
+function Convert-ToBool([string]$val, [bool]$default=$true) {
+  if ([string]::IsNullOrWhiteSpace($val)) { return $default }
+  $v = $val.Trim().ToLowerInvariant()
+  if (@("1","true","yes","y","on") -contains $v) { return $true }
+  if (@("0","false","no","n","off") -contains $v) { return $false }
+  return $default
+}
+$UseKmsBool = Convert-ToBool $UseKms $true
+$UseKmsNormalized = if ($UseKmsBool) { "true" } else { "false" }
 
 # Validate required environment variables (fail fast for missing config)
 $requiredEnv = @(
@@ -24,10 +88,15 @@ $requiredEnv = @(
   @{ Name = "AWS_ACCOUNT_ID";         Value = $Account },
   @{ Name = "AWS_PROFILE";            Value = $AWS_PROFILE },
   @{ Name = "CODESTAR_CONNECTION_ARN";Value = $CodeStarConnectionArn },
-  @{ Name = "DEFAULT_KMS_KEY_ARN";    Value = $DefaultKmsKeyArn },
-  @{ Name = "S3_KMS_KEY_ARN";         Value = $S3KmsKeyArn },
   @{ Name = "VpcId";                  Value = $VpcId }
 )
+# Add KMS key requirements only when using KMS
+if ($UseKmsBool) {
+  $requiredEnv += @(
+    @{ Name = "DEFAULT_KMS_KEY_ARN";    Value = $DefaultKmsKeyArn },
+    @{ Name = "S3_KMS_KEY_ARN";         Value = $S3KmsKeyArn }
+  )
+}
 
 $missing = @()
 foreach ($item in $requiredEnv) {
@@ -39,9 +108,11 @@ if ($missing.Count -gt 0) {
 }
 
 # Validate ARN format for KMS keys and CodeStar Connection
-if (-not $S3KmsKeyArn.StartsWith("arn:")) { Write-Error "S3_KMS_KEY_ARN must start with 'arn:'"; exit 1 }
-if (-not $DefaultKmsKeyArn.StartsWith("arn:")) { Write-Error "DEFAULT_KMS_KEY_ARN must start with 'arn:'"; exit 1 }
 if (-not $CodeStarConnectionArn.StartsWith("arn:")) { Write-Error "CODESTAR_CONNECTION_ARN must start with 'arn:'"; exit 1 }
+if ($UseKmsBool) {
+  if (-not $S3KmsKeyArn.StartsWith("arn:")) { Write-Error "S3_KMS_KEY_ARN must start with 'arn:'"; exit 1 }
+  if (-not $DefaultKmsKeyArn.StartsWith("arn:")) { Write-Error "DEFAULT_KMS_KEY_ARN must start with 'arn:'"; exit 1 }
+}
 
 if (-not (Test-Path .\.venv\Scripts\python.exe)) { python -m venv .venv }
 & .\.venv\Scripts\Activate.ps1
@@ -54,6 +125,10 @@ $env:CDK_DEFAULT_ACCOUNT = $Account
 $env:CDK_DEFAULT_REGION = $Region
 if ($AWS_PROFILE -ne "") { $env:AWS_PROFILE = $AWS_PROFILE }
 $env:CODESTAR_CONNECTION_ARN = $CodeStarConnectionArn
+$env:USE_KMS = $UseKmsNormalized
+
+# Ensure any previous session override is cleared; jsii should use its packaged runtime
+if (Test-Path Env:JSII_RUNTIME) { Remove-Item Env:JSII_RUNTIME -ErrorAction SilentlyContinue }
 
 # Optional environment for new stacks
 if ($VpcId -ne "") { $env:VPC_ID = $VpcId }
@@ -62,17 +137,97 @@ if ($S3Endpoint -ne "") { $env:S3_ENDPOINT = $S3Endpoint }
 if ($SubnetType -ne "") { $env:SUBNET_TYPE = $SubnetType }
 
 # Set required KMS key ARNs (already validated above)
-$env:S3_KMS_KEY_ARN = $S3KmsKeyArn
-$env:DEFAULT_KMS_KEY_ARN = $DefaultKmsKeyArn
-
-if ($AWS_PROFILE -ne "") {
-  cdk bootstrap aws://$Account/$Region --profile $AWS_PROFILE
-  cdk synth -c project=$Project -c environment=$Environment --profile $AWS_PROFILE
-  cdk deploy --require-approval never -c project=$Project -c environment=$Environment --profile $AWS_PROFILE
+if ($UseKmsBool) {
+  $env:S3_KMS_KEY_ARN = $S3KmsKeyArn
+  $env:DEFAULT_KMS_KEY_ARN = $DefaultKmsKeyArn
 } else {
-  cdk bootstrap aws://$Account/$Region
-  cdk synth -c project=$Project -c environment=$Environment
-  cdk deploy --require-approval never -c project=$Project -c environment=$Environment
+  if (Test-Path Env:S3_KMS_KEY_ARN) { Remove-Item Env:S3_KMS_KEY_ARN -ErrorAction SilentlyContinue }
+  if (Test-Path Env:DEFAULT_KMS_KEY_ARN) { Remove-Item Env:DEFAULT_KMS_KEY_ARN -ErrorAction SilentlyContinue }
 }
+$env:AWS_REGION = $Region
+$env:AWS_DEFAULT_REGION = $Region
+$env:AWS_SDK_LOAD_CONFIG = '1'
+
+function Invoke-AwsCli {
+  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Args)
+  $awsExe = (Get-Command aws.exe -ErrorAction SilentlyContinue).Source
+  if (-not $awsExe) { $awsExe = "aws" }
+  $finalArgs = @()
+  $finalArgs += $Args
+  # Add --profile only if a non-empty value exists
+  $hasProfile = $false
+  for ($i = 0; $i -lt $finalArgs.Count; $i++) {
+    if ($finalArgs[$i] -eq "--profile") { $hasProfile = $true; break }
+  }
+  $profileValue = $AWS_PROFILE
+  if ([string]::IsNullOrWhiteSpace($profileValue)) { $profileValue = $env:AWS_PROFILE }
+  if (-not $hasProfile -and -not [string]::IsNullOrWhiteSpace($profileValue)) {
+    $profileValue = $profileValue.Trim()
+    if ($profileValue -and -not ($profileValue.StartsWith("-"))) {
+      $finalArgs += @("--profile", $profileValue)
+    }
+  }
+  $oldEap = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  try {
+    $out = & $awsExe @finalArgs 2>&1
+    $code = $LASTEXITCODE
+  } catch {
+    $out = $_ | Out-String
+    $code = 1
+  } finally {
+    $ErrorActionPreference = $oldEap
+  }
+  Set-Variable -Name LASTEXITCODE -Value $code -Scope Global
+  return $out
+}
+
+# Check if environment is already bootstrapped (assets bucket or CDKToolkit stack)
+$bucketQualifier = if ([string]::IsNullOrWhiteSpace($env:CDK_QUALIFIER)) { "hnb659fds" } else { $env:CDK_QUALIFIER.Trim() }
+$assetsBucket = "cdk-$bucketQualifier-assets-$Account-$Region"
+$isBootstrapped = $false
+
+# Enforce that the active AWS CLI identity matches the configured Account to avoid cross-account bucket checks
+try {
+  $idJson = Invoke-AwsCli sts get-caller-identity
+  if ($LASTEXITCODE -eq 0 -and $idJson) {
+    $idObj = $idJson | ConvertFrom-Json
+    if ($idObj -and $idObj.Account) {
+      if ($idObj.Account -ne $Account) {
+        Write-Host ("Configured AWS_ACCOUNT_ID ({0}) does not match active AWS CLI account ({1}) for profile '{2}'. " -f $Account, $idObj.Account, ($env:AWS_PROFILE)) -ForegroundColor Yellow
+        Write-Error "Account mismatch detected. Switch AWS_PROFILE or set AWS_ACCOUNT_ID to the active account before deploying."
+        exit 1
+      }
+    }
+  }
+} catch { }
+
+Invoke-AwsCli s3api head-bucket --bucket $assetsBucket 2>$null | Out-Null
+if ($LASTEXITCODE -eq 0) {
+  $isBootstrapped = $true
+  Write-Host "Bootstrap detected (bucket exists): $assetsBucket" -ForegroundColor DarkGray
+} else {
+  $stackJson = Invoke-AwsCli cloudformation describe-stacks --stack-name CDKToolkit --region $Region 2>$null
+  if ($LASTEXITCODE -eq 0 -and $stackJson) {
+    try {
+      $stackObj = $stackJson | ConvertFrom-Json
+      if ($stackObj.Stacks.Count -gt 0 -and $stackObj.Stacks[0].StackStatus -like "*COMPLETE*") {
+        $isBootstrapped = $true
+        Write-Host "Bootstrap detected (CDKToolkit stack present)." -ForegroundColor DarkGray
+      }
+    } catch { }
+  }
+}
+
+if (-not $isBootstrapped) {
+  Write-Host "Bootstrapping environment (account=$Account region=$Region)..." -ForegroundColor Cyan
+  & (Join-Path $PSScriptRoot "bootstrap.ps1") -Account $Account -Region $Region
+} else {
+  Write-Host "Environment already bootstrapped; skipping bootstrap." -ForegroundColor Green
+}
+
+# Use environment-driven profile; do not pass --profile on the CLI
+cdk synth -c project=$Project -c environment=$Environment -c use_kms=$UseKmsNormalized
+cdk deploy --require-approval never -c project=$Project -c environment=$Environment -c use_kms=$UseKmsNormalized
 
 

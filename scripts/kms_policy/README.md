@@ -103,18 +103,30 @@ This folder contains the customer-managed KMS key policies used when the CDK app
   - Used by the artifacts bucket and the FAQs bucket. The CDK also enforces S3‑only in the inline policy (`UseS3KmsKeyViaS3Only`).
 - **AllowCfnExecRoleCreateGrant**: Allows the CloudFormation execution role (created by CDK in Account B) to create and manage grants while deploying S3 resources that require the key.
   - Actions: `kms:CreateGrant`, `kms:DescribeKey`, `kms:ListGrants`, `kms:RevokeGrant` with a principal ARN pattern `cdk-*-cfn-exec-role-...`.
-- **AllowAppIntegrationsToUseKey / AllowAppIntegrationsUseKey**: Lets the AppIntegrations service use the key via its service endpoint for reading S3 content that backs the Wisdom knowledge base ingestion.
-  - Condition `kms:ViaService = app-integrations.us-east-1.amazonaws.com` prevents direct use outside the service.
+  - Includes `"kms:GrantIsForAWSResource": "true"` to ensure grants are only created for AWS resources (least privilege, mitigates accidental user-directed grants).
+- **AppIntegrations use (single statement)**: Lets the AppIntegrations service use the key via its service endpoint for reading S3 content that backs the Wisdom knowledge base ingestion.
+  - Condition `kms:ViaService = app-integrations.us-east-1.amazonaws.com` prevents direct use outside the service. Duplicate statement removed.
 
 ### other_resources_key_policy.json — statement guide
 
 - **EnableIAMUserPermissions**: Full admin on the key to Account A root.
-- **AllowCrossAccountAccessForAWSResources**: Lets Account B use this key through a specific set of AWS services via `kms:ViaService` (Connect, Wisdom, Lambda, Step Functions, API Gateway, SQS/SNS, DynamoDB, Logs, etc.).
-  - Used by the CDK for encrypting the Wisdom KnowledgeBase and Assistant, and to allow those services to generate data keys and decrypt on your behalf.
-- **AllowCloudWatchLogsUseForConnectFlowsFrom704400751539**: Allows CloudWatch Logs to use the key for Amazon Connect flow logging in Account B; scoped by encryption context ARN for `/aws/connect/*`.
-- **AllowCloudWatchLogsUseForLambdaLogsFrom704400751539**: Same as above for Lambda log groups (`/aws/lambda/*`).
-- **AllowCloudWatchLogsDescribeKey**: Minimal `DescribeKey` access for Logs.
-- **AllowCfnExecRoleDescribeKey / AllowCfnExecRoleCreateGrant / AllowCfnExecRoleGrantMaintenance**: Lets the CDK/CloudFormation execution role in Account B create and maintain grants to this key during deployments.
+- **AllowAmazonConnectServiceUseForQDomain**: Allows the Connect service to use the key with minimal permissions required by Q-in-Connect/Wisdom, constrained by `kms:ViaService = connect.us-east-1.amazonaws.com`.
+- **AllowCrossAccountAccessForAWSResources**: Lets Account B use this key through an allow‑list of AWS services via `kms:ViaService`.
+  - The list is limited to services used by the stacks, e.g. `connect`, `lex`, `lambda`, `states`, `events`, `apigateway`, `sqs`, `sns`, `dynamodb`, `quicksight`, `iam`, `kms`, `cognito-idp`, `cognito-identity`, `secretsmanager`, `cloudtrail`, `polly`, `kinesis`, `kinesisanalytics`, `firehose`, `ses`, `logs`, `app-integrations` (all `us-east-1`).
+  - Includes `"kms:GrantIsForAWSResource": "true"` on grant-related paths to ensure grants are only for AWS resources.
+- **CloudWatch Logs statements removed**: Explicit service‑principal statements for Logs (flows, Lambda, DescribeKey) were removed because no log groups are CMK‑encrypted by these keys. If you later encrypt log groups with these keys, reintroduce narrowly scoped Logs statements.
+- **AllowCfnExecRoleDescribeKey / AllowCfnExecRoleCreateGrant / AllowCfnExecRoleGrantMaintenance**: Lets the CDK/CloudFormation execution role in Account B describe the key and create/maintain grants during deployments, scoped to the `cdk-*-cfn-exec-role-...` ARN pattern and using `kms:GrantIsForAWSResource` where applicable.
+
+### Why `AllowCfnExecRoleDescribeKey` (lines 80–93) is necessary and a best practice
+
+The CDK/CloudFormation execution role must call `kms:DescribeKey` during deployments to validate key state and permissions and to attach encryption to resources that depend on this key. Granting this read‑only permission is an AWS‑recommended pattern for cross‑account KMS usage because:
+
+- It is strictly read‑only: no key material access or grant creation capability is provided by `DescribeKey`.
+- It is tightly scoped: the principal is constrained to the Account B CloudFormation execution role using an ARN pattern (`cdk-*-cfn-exec-role-...`).
+- It prevents deployment failures: without `DescribeKey`, CloudFormation frequently fails with `AccessDeniedException` when evaluating dependencies or when creating service‑side grants.
+- It pairs with least‑privilege grants: `CreateGrant` is handled in a separate statement with `"kms:GrantIsForAWSResource": "true"` to ensure grants are only created for AWS resources, not end users.
+
+This balance of minimal read access plus tightly controlled grant permissions is the canonical, least‑privilege setup for cross‑account KMS integration used by CDK and AWS services.
 
 ### Why this split?
 

@@ -1,6 +1,6 @@
-## DC OCFO Amazon Connect CDK
+## DC OCFO Amazon Connect CDK 
 
-This repository deploys a complete Amazon Connect contact center infrastructure using AWS CDK (Python 3.11). The solution follows infrastructure-as-code principles, organizing resources into modular stacks with clear separation of concerns. It dynamically injects SSM parameter references into contact flow JSONs at deployment time, eliminating hard-coded ARNs and enabling environment-specific configurations.
+This repository deploys a complete Amazon Connect contact center infrastructure using AWS CDK (Python 3.11+). The solution follows infrastructure-as-code principles, organizing resources into modular stacks with clear separation of concerns. It dynamically injects SSM parameter references into contact flow JSONs at deployment time, eliminating hard-coded ARNs and enabling environment-specific configurations.
 
 ### Architecture Overview
 
@@ -12,6 +12,14 @@ The infrastructure is deployed through a CI/CD pipeline using AWS CodePipeline, 
 - `connect_flows/`: Source JSON contact flow definitions (CCU Main Flow, OFT Unclaimed Property Flow, Service Desk flows, modules)
 - `lambda/`: Lambda function source code (FAQ retrieval, AD integration, VIP check, Zendesk integration)
 - `scripts/`: PowerShell deployment and utility scripts
+  - `bootstrap.ps1`: CDK bootstrapping script for initial setup
+  - `deploy.ps1`: Main deployment script for pipeline and stacks
+  - `destroy.ps1`: Teardown script for removing all stacks
+  - `cleanup-lex-slr.ps1`: Utility to clean up Lex service-linked roles
+  - `cleanup-pipeline-buckets.ps1`: Utility to clean up pipeline artifacts buckets
+  - `convert-audio-to-mp3.ps1`: Audio conversion utility for prompts
+  - `kms_policy/`: KMS key policy templates and documentation for cross-account access
+- `docs/`: Additional documentation (KMS policies, rollback best practices)
 
 ### Infrastructure Stacks
 
@@ -77,17 +85,19 @@ Deploys serverless compute functions with VPC integration:
 
 #### ContactFlowsStack
 Orchestrates contact flow deployment with dynamic parameter injection:
-- **CCU Main Flow**: Main contact flow for Central Collection Unit
+- **CCU Main Flow**: Main contact flow for Central Collection Unit (uses OCIO hours)
 - **OFT Unclaimed Property Flow**: Flow for unclaimed property inquiries
-- **CCU Customer Queue Flow**: Customer queue handling for CCU
-- **Service Desk Main Flow**: Service Desk main contact flow
-- **Service Desk Status Check Flow**: Self-service status check flow
-- **Service Desk Customer Queue Flow**: Customer queue handling for Service Desk
+- **CCU Customer Queue Flow**: Customer queue handling for CCU (`CUSTOMER_QUEUE` type)
+- **OFT Customer Queue Flow**: Customer queue handling for OFT (`CUSTOMER_QUEUE` type)
+- **Service Desk Main Flow**: Service Desk main contact flow (OCIO)
+- **Service Desk Status Check Flow**: Self-service status check flow for ticket inquiries
+- **Service Desk Customer Queue Flow**: Customer queue handling for Service Desk (`CUSTOMER_QUEUE` type)
 - **Flow Processing**: 
   - Replaces hard-coded ARNs with SSM dynamic references (`{{resolve:ssm:...}}`)
   - Injects hours of operation IDs, queue ARNs, module ARNs, Lambda ARNs, Lex aliases, and Wisdom assistant ARNs
   - Normalizes action identifiers and transitions
   - Configures event hooks for customer queue and survey flows
+  - Handles Service Desk flow-specific parameter injection (VIP check, Zendesk integration, callback Lex bot)
 
 #### PipelineStack
 Implements CI/CD automation:
@@ -162,9 +172,11 @@ $env:REPOSITORY_BRANCH       = 'main'         # Branch name for pipeline to moni
 ```powershell
 $env:AWS_PROFILE = 'profile-name'            # AWS named profile for local development
 $env:JSII_SILENCE_WARNING_DEPRECATED_NODE_VERSION = 'true'  # Suppress Node.js version warnings
-$env:VpcId = 'vpc-xxxxx'                     # VPC ID for Lambda deployment in private subnets
-$env:DDB_ENDPOINT = 'https://dynamodb.region.amazonaws.com'  # DynamoDB VPC endpoint (if using)
-$env:S3_ENDPOINT = 'https://s3.region.amazonaws.com'        # S3 VPC endpoint (if using)
+$env:VPC_ID = 'vpc-xxxxx'                    # VPC ID for Lambda deployment in private subnets (used by deploy.ps1)
+$env:VpcId = 'vpc-xxxxx'                     # Alternative parameter name for deploy.ps1 script
+$env:DDB_ENDPOINT = 'https://dynamodb.region.amazonaws.com'  # DynamoDB VPC endpoint (if using VPC)
+$env:S3_ENDPOINT = 'https://s3.region.amazonaws.com'        # S3 VPC endpoint (if using VPC)
+$env:SubnetType = 'PRIVATE_WITH_EGRESS'      # Subnet type for Lambda VPC deployment (PRIVATE_WITH_EGRESS, PRIVATE_ISOLATED, ISOLATED)
 ```
 
 **CDK context** (set automatically by scripts, or manually for direct CDK commands):
@@ -202,7 +214,10 @@ All resources publish their identifiers to SSM Parameter Store under `/connect/{
 **Flow Parameters**:
 - `flow/inqueue` - In-queue flow ARN
 - `flow/ccu/customer-queue` - CCU customer queue flow ARN
-- `flow/sd/main`, `flow/sd/statuscheck`, `flow/sd/customer-queue` - Service Desk flows
+- `flow/oft/customer-queue` - OFT customer queue flow ARN (if deployed)
+- `flow/sd/main` - Service Desk main flow ARN
+- `flow/sd/statuscheck` - Service Desk status check flow ARN
+- `flow/sd/customer-queue` - Service Desk customer queue flow ARN
 
 **Lambda Parameters**:
 - `lambda/faq-content/arn` - FAQ content retrieval Lambda ARN
@@ -240,12 +255,35 @@ The implementation follows AWS Well-Architected Framework principles:
 - **Operational Excellence**: Infrastructure as Code with version control; automated CI/CD pipeline; centralized logging and monitoring; SSM Parameter Store for configuration management
 - **Sustainability**: Efficient resource utilization with serverless architectures; automated scaling reduces idle resource consumption
 
+### Utility Scripts
+
+The `scripts/` directory contains several PowerShell utilities:
+
+- **`bootstrap.ps1`**: Bootstraps CDK in the target AWS account/region. Creates necessary S3 buckets and IAM roles for CDK deployments.
+- **`deploy.ps1`**: Main deployment script that handles CDK synthesis and deployment. Supports environment variable loading from `.env` files and parameter validation.
+- **`destroy.ps1`**: Comprehensive teardown script that removes all stacks in dependency order. Includes optional bootstrap removal and cleanup verification.
+- **`cleanup-lex-slr.ps1`**: Utility to clean up Lex V2 service-linked roles that may be left behind after stack deletion.
+- **`cleanup-pipeline-buckets.ps1`**: Utility to clean up CodePipeline artifact buckets that may persist after pipeline deletion.
+- **`convert-audio-to-mp3.ps1`**: Audio conversion utility for preparing prompt audio files.
+
+### KMS Policy Configuration
+
+The `scripts/kms_policy/` directory contains templates and documentation for configuring cross-account KMS key access:
+- Key policy templates for Account A (key owner)
+- IAM policy templates for Account B (resource owner)
+- Consolidated policy examples
+- Documentation on cross-account KMS access patterns
+
+See `scripts/kms_policy/README.md` for detailed configuration instructions.
+
 ### Notes
 
 - Contact flow JSONs in `connect_flows/` are processed at deployment time to inject SSM dynamic references. Update these files and redeploy to modify IVR logic.
 - Lambda functions are bundled from source during deployment using CDK's Python bundling feature.
 - The pipeline automatically handles stack dependencies and deployment order.
-- Cross-account KMS key usage requires proper key policies and IAM role configurations in both accounts.
+- Cross-account KMS key usage requires proper key policies and IAM role configurations in both accounts. See `scripts/kms_policy/` for templates.
+- The `UserAuthentication-Flow.json` exists in `connect_flows/` but is not currently deployed by the CDK stack. It may be deployed manually or integrated in future updates.
+- VPC configuration for Lambda functions is optional. If `VPC_ID` is not provided, Lambda functions deploy without VPC attachment.
 
 ### Manual Deployment (Without Pipeline)
 
@@ -260,6 +298,17 @@ pip install -r requirements.txt
 npm install -g aws-cdk@2
 $env:JSII_SILENCE_WARNING_DEPRECATED_NODE_VERSION = "true"
 
+# Set required environment variables
+$env:PROJECT = 'dc-ocfo'
+$env:ENVIRONMENT = 'dev'
+$env:AWS_ACCOUNT_ID = 'YOUR_ACCOUNT_ID'
+$env:AWS_REGION = 'us-east-1'
+$env:S3_KMS_KEY_ARN = 'arn:aws:kms:us-east-1:ACCOUNT_ID:key/YOUR-S3-KEY-ID'
+$env:DEFAULT_KMS_KEY_ARN = 'arn:aws:kms:us-east-1:ACCOUNT_ID:key/YOUR-DEFAULT-KEY-ID'
+$env:CODESTAR_CONNECTION_ARN = 'arn:aws:codeconnections:us-east-1:ACCOUNT_ID:connection/CONNECTION_ID'
+$env:REPOSITORY_FULL_NAME = 'org/repo'
+$env:REPOSITORY_BRANCH = 'main'
+
 # Synthesize CloudFormation templates
 cdk synth -c project=dc-ocfo -c environment=dev
 
@@ -267,4 +316,18 @@ cdk synth -c project=dc-ocfo -c environment=dev
 cdk deploy -c project=dc-ocfo -c environment=dev --require-approval never
 ```
 
-Note: Manual deployment requires deploying stacks in dependency order or using `cdk deploy --all` to handle dependencies automatically.
+Note: Manual deployment requires deploying stacks in dependency order or using `cdk deploy --all` to handle dependencies automatically. The pipeline stack deployment is recommended for production use.
+
+### Teardown
+
+To remove all stacks and resources:
+
+```powershell
+.\scripts\destroy.ps1 `
+  -Project dc-ocfo `
+  -Environment dev `
+  -Account YOUR_ACCOUNT_ID `
+  -Region us-east-1
+```
+
+The destroy script handles stack deletion in reverse dependency order and includes cleanup verification. Use the `-RemoveBootstrap` switch to also remove CDK bootstrap resources (use with caution).
