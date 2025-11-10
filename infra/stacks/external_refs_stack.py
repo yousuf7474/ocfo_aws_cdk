@@ -244,17 +244,15 @@ class ExternalRefsStack(Stack):
 
             # AppIntegrations DataIntegration pointing at the S3 bucket
             # Explicit dependency: data_integration needs bucket and KMS key to exist
-            # TODO: Enable KMS encryption once key permissions are configured
-            # Using S3-managed encryption (SSE-S3) without KMS to avoid permission issues
+            # TODO: Replace with customer-managed KMS key once permissions are configured
+            # Using AWS-managed S3 key (alias/aws/s3) to match S3_MANAGED bucket encryption
             data_integration = appintegrations.CfnDataIntegration(
                 self,
                 "FaqsS3DataIntegration",
                 name=f"{project}-{environment_name}-faqs-s3",
                 source_uri=f"s3://{faqs_bucket.bucket_name}",
-                # Uncomment below when enabling KMS encryption on the FAQs bucket:
-                # IMPORTANT: For S3 sources, AppIntegrations requires the KMS key
-                # specified here to MATCH the bucket's encryption key.
-                # kms_key=s3_kms_key_arn,
+                # Using AWS-managed S3 key - replace with s3_kms_key_arn when enabling customer-managed KMS
+                kms_key=f"arn:aws:kms:{self.region}:{self.account}:alias/aws/s3",
             )
             data_integration.node.add_dependency(faqs_bucket)
 
