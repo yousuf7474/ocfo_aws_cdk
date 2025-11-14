@@ -16,6 +16,7 @@ class QueuesStack(Stack):
         ccu_hours_of_operation_arn: str,
         oft_hours_of_operation_arn: str,
         ocio_hours_of_operation_arn: str,
+        oft_callback_hours_of_operation_arn: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -47,6 +48,10 @@ class QueuesStack(Stack):
         audit_letter_q = queue("OCFO_UP_AuditLetterQueue", oft_hours_of_operation_arn)
         other_letters_q = queue("OCFO_UP_OtherLettersQueue", oft_hours_of_operation_arn)
 
+        # OFT Callback Queue (uses callback hours if provided, otherwise uses regular OFT hours)
+        oft_callback_hours_arn = oft_callback_hours_of_operation_arn or oft_hours_of_operation_arn
+        oft_callback_q = queue("OFT_UnclaimedProperty_CallbackQueue", oft_callback_hours_arn)
+
         car_boot_q = queue("CarBootQueue", ccu_hours_of_operation_arn)
         dmv_q = queue("DMVQueue", ccu_hours_of_operation_arn)
         harris_q = queue("HarrisQueue", ccu_hours_of_operation_arn)
@@ -60,8 +65,13 @@ class QueuesStack(Stack):
         sd_vpn_q = queue("OCFO_SD_VPNQuery", ocio_hours_of_operation_arn)
         sd_status_q = queue("OCFO_SD_StatusCheck", ocio_hours_of_operation_arn)
 
+        # BasicQueue (used by UserAuthentication module)
+        basic_q = queue("BasicQueue", ocio_hours_of_operation_arn)
+
         # Routing profile (basic default) — set a queue as default outbound
-        connect.CfnRoutingProfile(
+        # Note: Routing profiles must be deleted before queues to prevent deletion hangs
+        # Set deletion policy to RETAIN to prevent accidental deletion
+        routing_profile = connect.CfnRoutingProfile(
             self,
             "DefaultRoutingProfile",
             default_outbound_queue_arn=search_q.attr_queue_arn,
@@ -72,6 +82,8 @@ class QueuesStack(Stack):
             ],
             name=f"{project}-{environment_name}-routing",
         )
+        # Prevent deletion hangs - routing profiles must be manually cleaned up before queues
+        routing_profile.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
 
         # Publish SSM parameter names mapping used by contact flows
         self.queue_param_names: Dict[str, str] = {
@@ -168,6 +180,18 @@ class QueuesStack(Stack):
                 "SdStatusCheckQueueParam",
                 parameter_name=f"/connect/{project}/{environment_name}/queue/sd/status-check",
                 string_value=sd_status_q.attr_queue_arn,
+            ).parameter_name,
+            "BasicQueue": ssm.StringParameter(
+                self,
+                "BasicQueueParam",
+                parameter_name=f"/connect/{project}/{environment_name}/queue/basic",
+                string_value=basic_q.attr_queue_arn,
+            ).parameter_name,
+            "OFT_UnclaimedProperty_CallbackQueue": ssm.StringParameter(
+                self,
+                "OftCallbackQueueParam",
+                parameter_name=f"/connect/{project}/{environment_name}/queue/oft-callback",
+                string_value=oft_callback_q.attr_queue_arn,
             ).parameter_name,
         }
 

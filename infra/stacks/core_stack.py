@@ -2,7 +2,6 @@ from typing import Optional
 
 import aws_cdk as cdk
 from aws_cdk import (
-    Duration,
     RemovalPolicy,
     Stack,
     aws_connect as connect,
@@ -74,14 +73,45 @@ class CoreStack(Stack):
                 removal_policy=RemovalPolicy.RETAIN,
             )
 
+        def build_connect_slr_suffix(project_name: str, env_name: str) -> str:
+            """
+            Amazon Connect allows only one default service-linked role name per account.
+            When another stack attempts to create the same role, it must provide a suffix.
+            IAM role names are limited to 64 characters and the final role name is
+            AWSServiceRoleForAmazonConnect_<suffix>.
+            """
+
+            base_role_name = "AWSServiceRoleForAmazonConnect"
+            max_role_length = 64
+            delimiter = "_"
+            max_suffix_length = max_role_length - len(base_role_name) - len(delimiter)
+
+            candidate = f"{project_name}-{env_name}".strip("-_")
+            sanitized = "".join(ch for ch in candidate if ch.isalnum() or ch in "-_")
+            if not sanitized:
+                sanitized = self.account
+            trimmed = sanitized[:max_suffix_length] if max_suffix_length > 0 else sanitized
+            return trimmed or self.account
+
+        connect_service_linked_role = iam.CfnServiceLinkedRole(
+            self,
+            "AmazonConnectServiceLinkedRole",
+            aws_service_name="connect.amazonaws.com",
+            description="Service-linked role required for Amazon Connect to access AWS resources",
+            custom_suffix=build_connect_slr_suffix(project, environment_name),
+        )
+        connect_service_linked_role.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+
         # Amazon Connect instance
         # Note: If an instance already exists, import via SSM/Context instead. Here we create a new one.
+        # Set deletion policy to RETAIN to prevent deletion hangs when resources are still attached.
+        # Connect instances cannot be deleted if they have active flows, queues, or other resources.
         self.connect_instance = connect.CfnInstance(
             self,
             "ConnectInstance",
             attributes=connect.CfnInstance.AttributesProperty(
                 inbound_calls=True,
-                outbound_calls=False,
+                outbound_calls=True,
                 contactflow_logs=True,
                 contact_lens=True,
                 early_media=True,
@@ -89,6 +119,9 @@ class CoreStack(Stack):
             identity_management_type="CONNECT_MANAGED",
             instance_alias=f"{project}-{environment_name}",
         )
+        # Prevent accidental deletion - Connect instances must be manually cleaned up
+        self.connect_instance.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+        self.connect_instance.node.add_dependency(connect_service_linked_role)
 
         # Log group for flows
         logs.LogGroup(
@@ -98,6 +131,67 @@ class CoreStack(Stack):
             retention=logs.RetentionDays.ONE_YEAR,
             removal_policy=RemovalPolicy.RETAIN,
         )
+
+        connect_service_principal = iam.ServicePrincipal("connect.amazonaws.com")
+        self.artifacts_bucket.add_to_resource_policy(
+            iam.PolicyStatement(
+                sid="AllowConnectServiceWrite",
+                effect=iam.Effect.ALLOW,
+                principals=[connect_service_principal],
+                actions=["s3:PutObject", "s3:PutObjectAcl", "s3:AbortMultipartUpload"],
+                resources=[self.artifacts_bucket.arn_for_objects("*")],
+                conditions={
+                    "StringEquals": {
+                        "aws:SourceAccount": self.account,
+                        "aws:SourceArn": self.connect_instance.attr_arn,
+                    }
+                },
+            )
+        )
+        self.artifacts_bucket.add_to_resource_policy(
+            iam.PolicyStatement(
+                sid="AllowConnectServiceList",
+                effect=iam.Effect.ALLOW,
+                principals=[connect_service_principal],
+                actions=["s3:GetBucketLocation", "s3:ListBucket"],
+                resources=[self.artifacts_bucket.bucket_arn],
+                conditions={"StringEquals": {"aws:SourceAccount": self.account}},
+            )
+        )
+
+        s3_encryption_config = None
+        if self.s3_kms_key:
+            s3_encryption_config = connect.CfnInstanceStorageConfig.EncryptionConfigProperty(
+                encryption_type="KMS",
+                key_id=self.s3_kms_key.key_arn,
+            )
+
+        def build_prefix(suffix: str) -> str:
+            normalized_suffix = suffix.strip("/")
+            env_prefix = environment_name.strip("/")
+            if env_prefix:
+                return f"{env_prefix}/{normalized_suffix}"
+            return normalized_suffix
+
+        storage_targets = [
+            ("CallRecordingStorage", "CALL_RECORDINGS", "call-recordings"),
+            ("ChatTranscriptStorage", "CHAT_TRANSCRIPTS", "chat-transcripts"),
+            ("ScheduledReportsStorage", "SCHEDULED_REPORTS", "reports"),
+        ]
+
+        for logical_id, resource_type, folder in storage_targets:
+            connect.CfnInstanceStorageConfig(
+                self,
+                logical_id,
+                instance_arn=self.connect_instance.attr_arn,
+                resource_type=resource_type,
+                storage_type="S3",
+                s3_config=connect.CfnInstanceStorageConfig.S3ConfigProperty(
+                    bucket_name=self.artifacts_bucket.bucket_name,
+                    bucket_prefix=build_prefix(folder),
+                    encryption_config=s3_encryption_config,
+                ),
+            )
 
         # ---------------------------------------------------------------------
         # Cross-account KMS access role in Account B (this account)

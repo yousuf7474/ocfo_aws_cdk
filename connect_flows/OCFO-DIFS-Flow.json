@@ -1,0 +1,415 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "49f14ea4-538c-4f87-a203-33bef558ea3f",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -117.6,
+      "y": 44.8
+    },
+    "ActionMetadata": {
+      "Greetings": {
+        "position": {
+          "x": 562.4,
+          "y": 656.8
+        },
+        "isFriendlyName": true
+      },
+      "BroadcastModule": {
+        "position": {
+          "x": 795.2,
+          "y": 475.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Survey": {
+        "position": {
+          "x": 784,
+          "y": 177.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "EventHooks": {
+            "CustomerRemaining": {
+              "useDynamic": true
+            }
+          }
+        },
+        "useDynamic": true
+      },
+      "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf": {
+        "position": {
+          "x": 1015.2,
+          "y": 173.6
+        },
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "OFT-Unclaimed Property"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/5833173c-bb16-4143-a250-48464d89120c",
+          "text": "OFT-Unclaimed Property"
+        }
+      },
+      "49f14ea4-538c-4f87-a203-33bef558ea3f": {
+        "position": {
+          "x": 16,
+          "y": 168
+        }
+      },
+      "337f0bf5-7570-4194-a90a-5a309dff54f7": {
+        "position": {
+          "x": 22.4,
+          "y": 354.4
+        }
+      },
+      "ee2387d4-3224-4277-bab2-648d773b845f": {
+        "position": {
+          "x": 321.6,
+          "y": 632
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": true
+      },
+      "Prompts": {
+        "position": {
+          "x": 283.2,
+          "y": 188.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Flow Variables": {
+        "position": {
+          "x": 298.4,
+          "y": 422.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "CC-Closed": {
+        "position": {
+          "x": 1353.6,
+          "y": 353.6
+        },
+        "isFriendlyName": true
+      },
+      "19441d99-abd4-46a2-9d54-a22877c33e0f": {
+        "position": {
+          "x": 1355.2,
+          "y": 576
+        }
+      },
+      "1e12fcb6-0a76-46bb-adca-17c9c22f40c6": {
+        "position": {
+          "x": 1731.2,
+          "y": 171.2
+        }
+      },
+      "b0ff7a6c-cabd-482a-a1c7-953accea77de": {
+        "position": {
+          "x": 1248,
+          "y": 118.4
+        },
+        "parameters": {
+          "FlowModuleId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "23fb3e2c-5fd3-492d-94ec-e7614fb915ec": {
+        "position": {
+          "x": 1469.6,
+          "y": 112
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": true
+      }
+    },
+    "Annotations": [],
+    "name": "OCFO-DIFS-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGreetingMessage"
+      },
+      "Identifier": "Greetings",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "BroadcastModule",
+        "Errors": [
+          {
+            "NextAction": "BroadcastModule",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.BroadcastModule"
+      },
+      "Identifier": "BroadcastModule",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "Survey",
+        "Errors": [
+          {
+            "NextAction": "Survey",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerRemaining": "$.Attributes.SurveyFlow"
+        }
+      },
+      "Identifier": "Survey",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+        "Errors": [
+          {
+            "NextAction": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/5833173c-bb16-4143-a250-48464d89120c"
+      },
+      "Identifier": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+      "Type": "CheckHoursOfOperation",
+      "Transitions": {
+        "NextAction": "CC-Closed",
+        "Conditions": [
+          {
+            "NextAction": "b0ff7a6c-cabd-482a-a1c7-953accea77de",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "CC-Closed",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "CC-Closed",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "49f14ea4-538c-4f87-a203-33bef558ea3f",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "337f0bf5-7570-4194-a90a-5a309dff54f7"
+      }
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Enabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": []
+            },
+            "Voice": {
+              "AnalyticsModes": [
+                "RealTime"
+              ]
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "337f0bf5-7570-4194-a90a-5a309dff54f7",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "Prompts"
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Ruth",
+        "TextToSpeechEngine": "Generative",
+        "TextToSpeechStyle": "None"
+      },
+      "Identifier": "ee2387d4-3224-4277-bab2-648d773b845f",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "Greetings",
+        "Errors": [
+          {
+            "NextAction": "Greetings",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmClosedMessage": "<speak>\n<prosody rate=\"90%\">\nThank you for calling OCFO District Integrated Financial System Unit. \nPlease call us back during our business hours. \nOur business hours are Monday to Friday, 8 AM to 4:30pm, except Government Holidays. \n</prosody>\n</speak>",
+          "prmGreetingMessage": "<speak>\n<prosody rate=\"90%\">\nWelcome to The District of Columbia District Integrated Financial System Unit. \n</prosody>\n</speak>"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Flow Variables",
+        "Errors": [
+          {
+            "NextAction": "Flow Variables",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "OCFO_ContactFlowName": "OCFO_DIFS_Flow",
+          "OCFO_Breadcrumb": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName",
+          "ALIAS": "DIFS",
+          "BroadcastModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/41a60df2-de61-4413-a2b8-cac624966270",
+          "SurveyFlow": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/445840ca-a602-445e-9f37-0077dacf2733",
+          "EmergencyWeatherModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/7dab7330-21c1-4e20-994f-bb48bbdd3316",
+          "IsEmergency": "false",
+          "IsBroadcastMessage": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Flow Variables",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ee2387d4-3224-4277-bab2-648d773b845f",
+        "Errors": [
+          {
+            "NextAction": "ee2387d4-3224-4277-bab2-648d773b845f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "$.Attributes.prmClosedMessage"
+      },
+      "Identifier": "CC-Closed",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+        "Errors": [
+          {
+            "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {},
+      "Identifier": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "FlowModuleId": "$.Attributes.EmergencyWeatherModule"
+      },
+      "Identifier": "b0ff7a6c-cabd-482a-a1c7-953accea77de",
+      "Type": "InvokeFlowModule",
+      "Transitions": {
+        "NextAction": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
+        "Errors": [
+          {
+            "NextAction": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Ruth",
+        "TextToSpeechEngine": "Generative",
+        "TextToSpeechStyle": "None"
+      },
+      "Identifier": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+        "Errors": [
+          {
+            "NextAction": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}

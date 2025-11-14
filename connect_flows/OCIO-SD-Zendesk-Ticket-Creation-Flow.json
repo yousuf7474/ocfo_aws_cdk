@@ -1,0 +1,114 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b": {
+        "position": {
+          "x": 176,
+          "y": 80.8
+        }
+      },
+      "c445d824-65d2-42a5-9885-03532b21ddfe": {
+        "position": {
+          "x": 451.2,
+          "y": 73.6
+        }
+      },
+      "a836f023-5de7-4eaf-b032-f6b5cb772cd5": {
+        "position": {
+          "x": 739.2,
+          "y": 52
+        },
+        "conditionMetadata": []
+      }
+    },
+    "Annotations": [],
+    "name": "OCIO-SD-Zendesk-Ticket-Creation-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "SAVED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "c445d824-65d2-42a5-9885-03532b21ddfe"
+      }
+    },
+    {
+      "Parameters": {
+        "RecordingBehavior": {
+          "RecordedParticipants": [
+            "Agent",
+            "Customer"
+          ],
+          "IVRRecordingBehavior": "Disabled"
+        },
+        "AnalyticsBehavior": {
+          "Enabled": "True",
+          "AnalyticsLanguage": "en-US",
+          "AnalyticsRedactionBehavior": "Disabled",
+          "AnalyticsRedactionResults": "RedactedAndOriginal",
+          "ChannelConfiguration": {
+            "Chat": {
+              "AnalyticsModes": [
+                "ContactLens"
+              ]
+            },
+            "Voice": {
+              "AnalyticsModes": []
+            }
+          },
+          "SummaryConfiguration": {
+            "SummaryModes": [
+              "PostContact"
+            ]
+          },
+          "SentimentConfiguration": {
+            "Enabled": "True"
+          }
+        }
+      },
+      "Identifier": "c445d824-65d2-42a5-9885-03532b21ddfe",
+      "Type": "UpdateContactRecordingBehavior",
+      "Transitions": {
+        "NextAction": "a836f023-5de7-4eaf-b032-f6b5cb772cd5"
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "False",
+        "InputTimeLimitSeconds": "5"
+      },
+      "Identifier": "a836f023-5de7-4eaf-b032-f6b5cb772cd5",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "",
+        "Errors": [
+          {
+            "NextAction": "",
+            "ErrorType": "InputTimeLimitExceeded"
+          },
+          {
+            "NextAction": "",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}

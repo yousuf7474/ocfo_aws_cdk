@@ -3,6 +3,7 @@ from typing import Optional
 import aws_cdk as cdk
 from aws_cdk import (
     Duration,
+    RemovalPolicy,
     Stack,
     aws_ec2 as ec2,
     aws_iam as iam,
@@ -13,6 +14,7 @@ from aws_cdk import (
     aws_logs as logs,
 )
 import os
+import hashlib
 
 
 class LambdaStack(Stack):
@@ -31,6 +33,7 @@ class LambdaStack(Stack):
         s3_endpoint: str = "",
         use_kms: bool,
         default_kms_key_arn: str,
+        additional_function_names: list[str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -181,11 +184,13 @@ class LambdaStack(Stack):
                 )
 
         # CloudWatch Logs group for this Lambda (no KMS key)
+        # Set removal policy to RETAIN to prevent deletion hangs
         logs.LogGroup(
             self,
             "FaqContentRetrievalLogGroup",
             log_group_name=f"/aws/lambda/{self.lambda_fn.function_name}",
             retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
         )
 
         # Allow Amazon Connect instance to invoke this Lambda
@@ -296,6 +301,7 @@ class LambdaStack(Stack):
             "AdIntegrationApiLogGroup",
             log_group_name=f"/aws/lambda/{ad_lambda.function_name}",
             retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
         )
         ad_lambda.add_permission(
             "AllowConnectInvokeAd",
@@ -414,6 +420,7 @@ class LambdaStack(Stack):
             "VipCheckLambdaLogGroup",
             log_group_name=f"/aws/lambda/{vip_lambda.function_name}",
             retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
         )
         vip_lambda.add_permission(
             "AllowConnectInvokeVip",
@@ -503,6 +510,7 @@ class LambdaStack(Stack):
             "ZendeskStatusLambdaLogGroup",
             log_group_name=f"/aws/lambda/{zendesk_lambda.function_name}",
             retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
         )
         zendesk_lambda.add_permission(
             "AllowConnectInvokeZendesk",
@@ -515,3 +523,272 @@ class LambdaStack(Stack):
             parameter_name=f"/connect/{project}/{environment_name}/lambda/zendesk-status/arn",
             string_value=zendesk_lambda.function_arn,
         )
+
+        # ---------------- Prompts Lambda (ocfo-prompts-lambda) ----------------
+        # Used by GreetingModule to retrieve dynamic greeting prompts
+        prompts_lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "ocfo-prompts-lambda")
+        prompts_role = iam.Role(
+            self,
+            "PromptsLambdaRole",
+            assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+            managed_policies=[
+                iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
+            ],
+        )
+        if vpc is not None:
+            prompts_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
+
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                prompts_lambda = _lambda.Function(
+                    self,
+                    "PromptsLambda",
+                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
+                    code=_lambda.Code.from_asset(prompts_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=prompts_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                prompts_lambda = _lambda.Function(
+                    self,
+                    "PromptsLambda",
+                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
+                    code=_lambda.Code.from_asset(prompts_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=prompts_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+        else:
+            if use_kms and kms_key is not None:
+                prompts_lambda = lambda_python.PythonFunction(
+                    self,
+                    "PromptsLambda",
+                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
+                    entry=prompts_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=prompts_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                prompts_lambda = lambda_python.PythonFunction(
+                    self,
+                    "PromptsLambda",
+                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
+                    entry=prompts_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=prompts_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+        logs.LogGroup(
+            self,
+            "PromptsLambdaLogGroup",
+            log_group_name=f"/aws/lambda/{prompts_lambda.function_name}",
+            retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        prompts_lambda.add_permission(
+            "AllowConnectInvokePrompts",
+            principal=iam.ServicePrincipal("connect.amazonaws.com"),
+            source_arn=connect_instance_arn,
+        )
+        self.prompts_lambda_param = ssm.StringParameter(
+            self,
+            "PromptsLambdaArnParam",
+            parameter_name=f"/connect/{project}/{environment_name}/lambda/ocfo-prompts/arn",
+            string_value=prompts_lambda.function_arn,
+        )
+
+        # ---------------- QIC Dynamic Agent Lambda (connect-qic-dynamic-agent) ----------------
+        # Used by Service Desk flow for intent classification
+        qic_lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "connect-qic-dynamic-agent")
+        qic_role = iam.Role(
+            self,
+            "QicDynamicAgentLambdaRole",
+            assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+            managed_policies=[
+                iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
+            ],
+        )
+        if vpc is not None:
+            qic_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
+
+        if skip_docker:
+            if use_kms and kms_key is not None:
+                qic_lambda = _lambda.Function(
+                    self,
+                    "QicDynamicAgentLambda",
+                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
+                    code=_lambda.Code.from_asset(qic_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=qic_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                qic_lambda = _lambda.Function(
+                    self,
+                    "QicDynamicAgentLambda",
+                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
+                    code=_lambda.Code.from_asset(qic_lambda_entry),
+                    handler="app.lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=qic_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+        else:
+            if use_kms and kms_key is not None:
+                qic_lambda = lambda_python.PythonFunction(
+                    self,
+                    "QicDynamicAgentLambda",
+                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
+                    entry=qic_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=qic_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                    environment_encryption=kms_key,
+                )
+            else:
+                qic_lambda = lambda_python.PythonFunction(
+                    self,
+                    "QicDynamicAgentLambda",
+                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
+                    entry=qic_lambda_entry,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=qic_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+        logs.LogGroup(
+            self,
+            "QicDynamicAgentLambdaLogGroup",
+            log_group_name=f"/aws/lambda/{qic_lambda.function_name}",
+            retention=logs.RetentionDays.ONE_YEAR,
+            removal_policy=RemovalPolicy.RETAIN,
+        )
+        qic_lambda.add_permission(
+            "AllowConnectInvokeQic",
+            principal=iam.ServicePrincipal("connect.amazonaws.com"),
+            source_arn=connect_instance_arn,
+        )
+        self.qic_lambda_param = ssm.StringParameter(
+            self,
+            "QicDynamicAgentLambdaArnParam",
+            parameter_name=f"/connect/{project}/{environment_name}/lambda/qic-dynamic-agent/arn",
+            string_value=qic_lambda.function_arn,
+        )
+
+        # ---------------- Additional discovered Lambda functions ----------------
+        # Create simple "hello world" functions for any additional names discovered
+        # and publish their ARNs to SSM for flow injection.
+        self.lambda_params_by_name: dict[str, ssm.StringParameter] = {
+            "faq-content-retrieval-function": self.lambda_arn_param,
+            "ad-integration-api": self.ad_integration_lambda_param,
+            "vip-check-lambda": self.vip_lambda_param,
+            "zendesk-ticket-status-check-lambda": self.zendesk_lambda_param,
+            "ocfo-prompts-lambda": self.prompts_lambda_param,
+            "connect-qic-dynamic-agent": self.qic_lambda_param,
+        }
+
+        created_names: set[str] = set(self.lambda_params_by_name.keys())
+        if additional_function_names:
+            for base_name in additional_function_names:
+                # Skip if already created above
+                if base_name in created_names:
+                    continue
+
+                # Try to find a matching source folder under lambda/<name>, otherwise fallback to samples
+                custom_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", base_name)
+                fallback_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "_samples", "hello")
+                entry_dir = custom_entry if os.path.isdir(custom_entry) else fallback_entry
+
+                # Role
+                add_role = iam.Role(
+                    self,
+                    f"{base_name.replace('-', '').capitalize()}Role",
+                    assumed_by=iam.ServicePrincipal("lambda.amazonaws.com"),
+                    managed_policies=[
+                        iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaBasicExecutionRole"),
+                    ],
+                )
+                if vpc is not None:
+                    add_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
+
+                # Create function
+                def _safe_lambda_name(full: str) -> str:
+                    if len(full) <= 64:
+                        return full
+                    # Keep a prefix and add a short hash suffix to preserve uniqueness
+                    suffix = hashlib.sha1(full.encode()).hexdigest()[:6]
+                    return f"{full[:64 - 7]}-{suffix}"
+
+                desired_function_name = f"{project}-{environment_name}-{base_name}"
+                safe_function_name = _safe_lambda_name(desired_function_name)
+                add_lambda = lambda_python.PythonFunction(
+                    self,
+                    f"{base_name.replace('-', '').capitalize()}Fn",
+                    function_name=safe_function_name,
+                    entry=entry_dir,
+                    index="app.py",
+                    handler="lambda_handler",
+                    runtime=_lambda.Runtime.PYTHON_3_11,
+                    role=add_role,
+                    timeout=Duration.seconds(15),
+                    vpc=vpc,
+                    vpc_subnets=vpc_subnet_selection,
+                )
+
+                # Allow Connect invoke
+                add_lambda.add_permission(
+                    f"AllowConnectInvoke{base_name.replace('-', '').capitalize()}",
+                    principal=iam.ServicePrincipal("connect.amazonaws.com"),
+                    source_arn=connect_instance_arn,
+                )
+
+                # Logs
+                # Set removal policy to RETAIN to prevent deletion hangs
+                logs.LogGroup(
+                    self,
+                    f"{base_name.replace('-', '').capitalize()}LogGroup",
+                    log_group_name=f"/aws/lambda/{add_lambda.function_name}",
+                    retention=logs.RetentionDays.ONE_YEAR,
+                    removal_policy=RemovalPolicy.RETAIN,
+                )
+
+                # SSM param for this function
+                param = ssm.StringParameter(
+                    self,
+                    f"{base_name.replace('-', '').capitalize()}ArnParam",
+                    parameter_name=f"/connect/{project}/{environment_name}/lambda/{base_name}/arn",
+                    string_value=add_lambda.function_arn,
+                )
+                self.lambda_params_by_name[base_name] = param
+                created_names.add(base_name)

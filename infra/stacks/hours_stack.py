@@ -170,4 +170,54 @@ class HoursStack(Stack):
             string_value=self.ocio_hours.ref,
         )
 
+        # OFT-Unclaimed Property - Callback Hours (used by OFT Customer Queue flow)
+        # Same hours as OFT but may differ in practice - using same config for now
+        self.oft_callback_hours = connect.CfnHoursOfOperation(
+            self,
+            "OftCallbackHours",
+            instance_arn=instance_arn,
+            config=[
+                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                    day="MONDAY",
+                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
+                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
+                ),
+                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                    day="TUESDAY",
+                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
+                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
+                ),
+                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                    day="WEDNESDAY",
+                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
+                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
+                ),
+                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                    day="THURSDAY",
+                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
+                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
+                ),
+                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                    day="FRIDAY",
+                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
+                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
+                ),
+            ],
+            name=f"{project}-{environment_name}-oft-callback-hours",
+            time_zone="America/New_York",
+        )
+
+        self.oft_callback_hours_param = ssm.StringParameter(
+            self,
+            "OftCallbackHoursParam",
+            parameter_name=f"/connect/{project}/{environment_name}/hours/oft/callback",
+            string_value=self.oft_callback_hours.attr_hours_of_operation_arn,
+        )
+        self.oft_callback_hours_id_param = ssm.StringParameter(
+            self,
+            "OftCallbackHoursIdParam",
+            parameter_name=f"/connect/{project}/{environment_name}/hours/oft/callback/id",
+            string_value=self.oft_callback_hours.ref,
+        )
+
 

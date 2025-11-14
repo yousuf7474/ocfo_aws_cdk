@@ -1,84 +1,153 @@
 {
   "Version": "2019-10-30",
-  "StartAction": "LexBot and Prompts",
+  "StartAction": "LexBot Prompts CBQueue",
   "Metadata": {
     "entryPointPosition": {
-      "x": 22.4,
-      "y": 336
+      "x": -540.8,
+      "y": 119.2
     },
     "ActionMetadata": {
-      "a5facb1e-4424-42b2-8848-29639c47d4bc": {
+      "LexBot Prompts CBQueue": {
         "position": {
-          "x": 1174.4,
-          "y": 690.4
+          "x": -403.2,
+          "y": 264.8
         },
-        "parameters": {
-          "SSML": {
-            "useDynamic": true
-          }
-        },
-        "useDynamic": true
+        "isFriendlyName": true,
+        "dynamicParams": []
       },
-      "cf0ef7cb-9fad-4488-bbee-936fccaacf4d": {
+      "439a697d-1daa-4fb5-b712-97298b5495af": {
         "position": {
-          "x": 1084,
-          "y": 399.2
+          "x": -372,
+          "y": 577.6
         }
       },
-      "ee2603a8-f266-4720-bd0f-c89302fc0d04": {
+      "988ae2c9-dee4-4e9d-8d7e-683e0950a9d8": {
         "position": {
-          "x": 1310.4,
-          "y": 420.8
+          "x": 206.4,
+          "y": 305.6
         },
         "parameters": {
-          "SSML": {
-            "useDynamic": true
+          "Messages": [
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            },
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            },
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            }
+          ],
+          "InterruptFrequencySeconds": {
+            "unit": 1
           }
         },
-        "useDynamic": true
-      },
-      "8900c1b4-b592-4795-b500-d1212bdb3b36": {
-        "position": {
-          "x": 1777.6,
-          "y": 496
-        }
-      },
-      "6c9b610c-2b6b-41dc-85f0-ac91d024c0a4": {
-        "position": {
-          "x": 1529.6,
-          "y": 392.8
-        }
-      },
-      "5cd0e4d1-d15e-4a64-8c85-6be275f5e3a9": {
-        "position": {
-          "x": 1444,
-          "y": 676.8
-        },
-        "parameters": {
-          "SSML": {
-            "useDynamic": true
+        "audio": [
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
+          },
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
+          },
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
           }
-        },
-        "useDynamic": true
+        ],
+        "timeoutUnit": {
+          "value": "sec"
+        }
       },
       "acc503ef-f01b-47f9-ae22-7c7fd71700ae": {
         "position": {
-          "x": 913.6,
-          "y": 884.8
+          "x": 728,
+          "y": 470.4
         }
       },
-      "e46f3398-841b-4bb6-920d-6262d983a38f": {
+      "b6996d44-0134-4a5d-9212-e29673b3e231": {
         "position": {
-          "x": 840,
-          "y": 408
+          "x": -74.4,
+          "y": 457.6
         },
-        "conditionMetadata": [],
-        "countryCodePrefix": "+1"
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "OFT-Unclaimed Property - Callback"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/1b824d7b-0a3a-4fca-9e5e-6ba2141ee81e",
+          "text": "OFT-Unclaimed Property - Callback"
+        }
+      },
+      "e71e3cde-52db-4d0b-9d06-84e9c32b9bba": {
+        "position": {
+          "x": 188.8,
+          "y": 701.6
+        },
+        "parameters": {
+          "Messages": [
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            },
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            },
+            null,
+            {
+              "PromptId": {
+                "displayName": "shortmusic15.wav"
+              }
+            }
+          ]
+        },
+        "audio": [
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
+          },
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
+          },
+          {
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
+            "type": "Prompt"
+          }
+        ]
+      },
+      "9bd99f6a-896c-4d4d-8d70-67de2f174cbb": {
+        "position": {
+          "x": 432.8,
+          "y": 821.6
+        }
       },
       "713e3693-ba34-489a-a627-0e3bc4baed16": {
         "position": {
-          "x": 589.6,
-          "y": 432.8
+          "x": 484,
+          "y": 277.6
         },
         "parameters": {
           "SSML": {
@@ -99,7 +168,56 @@
         "useDynamic": true,
         "conditionMetadata": [
           {
-            "id": "7a0b243f-4348-4d91-81e1-f299af1a24e0",
+            "id": "676f9e06-3e4a-4705-9999-224300338b8c",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          }
+        ]
+      },
+      "0e8efbff-b165-4099-bf2e-a2f7be627b4e": {
+        "position": {
+          "x": 1086.4,
+          "y": 2.4
+        },
+        "parameters": {
+          "Attributes": {
+            "Confirmed_Callback_Number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "Confirmed_Callback_Number"
+        ]
+      },
+      "08b269d1-a06f-4e9c-a4ed-147033d17e32": {
+        "position": {
+          "x": 818.4,
+          "y": 104.8
+        }
+      },
+      "ead80ceb-b36c-481e-b168-fb5213cc48ec": {
+        "position": {
+          "x": 1434.4,
+          "y": -68
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "70b6e76c-7f8e-465d-b98d-e6cfc68b0eeb",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -108,7 +226,7 @@
             "value": "option1"
           },
           {
-            "id": "a2a99fa7-5afd-432c-9908-8eeee16ee7c2",
+            "id": "433521f3-172d-4766-9566-ecb4bccf1fad",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -118,63 +236,152 @@
           }
         ]
       },
-      "988ae2c9-dee4-4e9d-8d7e-683e0950a9d8": {
+      "Confrm Callback Num": {
         "position": {
-          "x": 346.4,
-          "y": 487.2
-        },
-        "parameters": {
-          "Messages": [
-            {
-              "PromptId": {
-                "displayName": "ShortMusic.wav"
-              }
-            },
-            null,
-            {
-              "PromptId": {
-                "displayName": "ShortMusic.wav"
-              }
-            },
-            null,
-            {
-              "PromptId": {
-                "displayName": "ShortMusic.wav"
-              }
-            }
-          ],
-          "InterruptFrequencySeconds": {
-            "unit": 60
-          }
-        },
-        "audio": [
-          {
-            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf",
-            "text": "ShortMusic.wav",
-            "type": "Prompt"
-          },
-          {
-            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf",
-            "text": "ShortMusic.wav",
-            "type": "Prompt"
-          },
-          {
-            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf",
-            "text": "ShortMusic.wav",
-            "type": "Prompt"
-          }
-        ],
-        "timeoutUnit": {
-          "value": "min"
-        }
-      },
-      "LexBot and Prompts": {
-        "position": {
-          "x": 80,
-          "y": 484
+          "x": 2658.4,
+          "y": 168.8
         },
         "isFriendlyName": true,
-        "dynamicParams": []
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "ed2e13dc-ce7e-4bf3-b9b7-8758d3f6627d",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          },
+          {
+            "id": "a90a5253-5eb9-4e91-866b-9fafc8977810",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option2"
+          }
+        ]
+      },
+      "New Callback Num": {
+        "position": {
+          "x": 1730.4,
+          "y": 239.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "customer_callback_number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "customer_callback_number"
+        ]
+      },
+      "a2651fe4-57cd-48c0-a9f2-41e1abb28399": {
+        "position": {
+          "x": 1347.2,
+          "y": 504.8
+        },
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "Invalid Number": {
+        "position": {
+          "x": 1616,
+          "y": 769.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "58df3020-81a3-415c-a9de-37817e3f0ffb": {
+        "position": {
+          "x": 2261.6,
+          "y": 204
+        },
+        "parameters": {
+          "Attributes": {
+            "Confirmed_Callback_Number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "Confirmed_Callback_Number"
+        ]
+      },
+      "dddcd0f4-c92e-4b6f-9a0c-12699313dfb5": {
+        "position": {
+          "x": 1968.8,
+          "y": 212
+        }
+      },
+      "f17572cf-cc10-42ed-a847-0401f739a889": {
+        "position": {
+          "x": 1869.6,
+          "y": 769.6
+        }
+      },
+      "64a74a52-3dc9-4713-a105-8819051d186c": {
+        "position": {
+          "x": 2967.2,
+          "y": 165.6
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Error Msg": {
+        "position": {
+          "x": 2568,
+          "y": 721.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "8eacf9d6-4888-4bb4-8dbf-c4bb857f989f": {
+        "position": {
+          "x": 3240.8,
+          "y": 191.2
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "queue": "$.Attributes.OFT_UnclaimedProperty_CallbackQueue"
+      },
+      "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead": {
+        "position": {
+          "x": 3552.8,
+          "y": 657.6
+        }
       }
     },
     "Annotations": [],
@@ -187,51 +394,23 @@
   "Actions": [
     {
       "Parameters": {
-        "SSML": "$.Attributes.prmInvalidNum"
+        "Attributes": {
+          "CallbackLexBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS",
+          "prmCallback": "<speak>\n<prosody rate=\"90%\">\nPress or say 1 if you would like to receive a callback when an agent becomes available.\n<break time=\"1s\"/>\nOtherwise, please stay on the line to continue holding for the next available agent.\n</prosody>\n</speak>",
+          "prmCallbackConfrm": "<speak>\n<prosody rate=\"90%\">\nYou will be called back when the next agent is available. \n</prosody>\n</speak>",
+          "prmInvalidNum": "<speak>\n<prosody rate=\"90%\">\nThe number entered is invalid. Please try again. \n</prosody>\n</speak>",
+          "prmError": "<speak>\n<prosody rate=\"90%\">\nSomething went wrong. Goodbye.\n</prosody>\n</speak>",
+          "OFT_UnclaimedProperty_CallbackQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/58ec3f5c-3296-42e9-9995-56d56429a301"
+        },
+        "TargetContact": "Current"
       },
-      "Identifier": "a5facb1e-4424-42b2-8848-29639c47d4bc",
-      "Type": "MessageParticipant",
+      "Identifier": "LexBot Prompts CBQueue",
+      "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
+        "NextAction": "439a697d-1daa-4fb5-b712-97298b5495af",
         "Errors": [
           {
-            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "CallbackNumber": "$.StoredCustomerInput"
-      },
-      "Identifier": "cf0ef7cb-9fad-4488-bbee-936fccaacf4d",
-      "Type": "UpdateContactCallbackNumber",
-      "Transitions": {
-        "NextAction": "ee2603a8-f266-4720-bd0f-c89302fc0d04",
-        "Errors": [
-          {
-            "NextAction": "a5facb1e-4424-42b2-8848-29639c47d4bc",
-            "ErrorType": "InvalidCallbackNumber"
-          },
-          {
-            "NextAction": "a5facb1e-4424-42b2-8848-29639c47d4bc",
-            "ErrorType": "CallbackNumberNotDialable"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "SSML": "$.Attributes.prmCallbackConfrm"
-      },
-      "Identifier": "ee2603a8-f266-4720-bd0f-c89302fc0d04",
-      "Type": "MessageParticipant",
-      "Transitions": {
-        "NextAction": "6c9b610c-2b6b-41dc-85f0-ac91d024c0a4",
-        "Errors": [
-          {
-            "NextAction": "6c9b610c-2b6b-41dc-85f0-ac91d024c0a4",
+            "NextAction": "439a697d-1daa-4fb5-b712-97298b5495af",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -239,124 +418,13 @@
     },
     {
       "Parameters": {},
-      "Identifier": "8900c1b4-b592-4795-b500-d1212bdb3b36",
-      "Type": "DisconnectParticipant",
-      "Transitions": {}
-    },
-    {
-      "Parameters": {
-        "RetryDelaySeconds": "600",
-        "InitialCallDelaySeconds": "5",
-        "MaximumConnectionAttempts": "1",
-        "CallbackMode": "AgentFirst"
-      },
-      "Identifier": "6c9b610c-2b6b-41dc-85f0-ac91d024c0a4",
-      "Type": "CreateCallbackContact",
+      "Identifier": "439a697d-1daa-4fb5-b712-97298b5495af",
+      "Type": "GetMetricData",
       "Transitions": {
-        "NextAction": "8900c1b4-b592-4795-b500-d1212bdb3b36",
+        "NextAction": "b6996d44-0134-4a5d-9212-e29673b3e231",
         "Errors": [
           {
-            "NextAction": "5cd0e4d1-d15e-4a64-8c85-6be275f5e3a9",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "SSML": "$.Attributes.prmError"
-      },
-      "Identifier": "5cd0e4d1-d15e-4a64-8c85-6be275f5e3a9",
-      "Type": "MessageParticipant",
-      "Transitions": {
-        "NextAction": "8900c1b4-b592-4795-b500-d1212bdb3b36",
-        "Errors": [
-          {
-            "NextAction": "8900c1b4-b592-4795-b500-d1212bdb3b36",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {},
-      "Identifier": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-      "Type": "EndFlowExecution",
-      "Transitions": {}
-    },
-    {
-      "Parameters": {
-        "StoreInput": "True",
-        "InputTimeLimitSeconds": "5",
-        "Text": "Enter the number you would like to be called back at.",
-        "DTMFConfiguration": {
-          "InterdigitTimeLimitSeconds": "5"
-        },
-        "InputValidation": {
-          "PhoneNumberValidation": {
-            "NumberFormat": "Local",
-            "CountryCode": "US"
-          }
-        }
-      },
-      "Identifier": "e46f3398-841b-4bb6-920d-6262d983a38f",
-      "Type": "GetParticipantInput",
-      "Transitions": {
-        "NextAction": "cf0ef7cb-9fad-4488-bbee-936fccaacf4d",
-        "Errors": [
-          {
-            "NextAction": "a5facb1e-4424-42b2-8848-29639c47d4bc",
-            "ErrorType": "NoMatchingError"
-          },
-          {
-            "NextAction": "a5facb1e-4424-42b2-8848-29639c47d4bc",
-            "ErrorType": "InvalidPhoneNumber"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "SSML": "$.Attributes.prmCallback",
-        "LexV2Bot": {
-          "AliasArn": "$.Attributes.MenuSelectionLexBot"
-        },
-        "LexSessionAttributes": {
-          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
-          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
-        }
-      },
-      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
-      "Type": "ConnectParticipantWithLexBot",
-      "Transitions": {
-        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-        "Conditions": [
-          {
-            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "option1"
-              ]
-            }
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "option2"
-              ]
-            }
-          }
-        ],
-        "Errors": [
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "ErrorType": "NoMatchingCondition"
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "NextAction": "b6996d44-0134-4a5d-9212-e29673b3e231",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -366,25 +434,28 @@
       "Parameters": {
         "Messages": [
           {
-            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf"
+            "SSML": "<speak>\n<prosody rate=\"90%\">\nThe current wait time is $.Metrics.Queue.OldestContactAge\nseconds.\n</prosody>\n</speak>"
+          },
+          {
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
           },
           {
             "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> Unclaimed Property is mostly money. </p>\n<p> Financial institutions, insurance companies and corporations must report bank accounts, contents of safe deposit boxes, wages, insurance benefits, security deposits, stock dividends \nand other funds to the District of Columbia if they remain unclaimed for three years or more. </p>\n<p> Unclaimed property does not include real estate, boats, or cars. </p>\n</prosody>\n</speak>"
           },
           {
-            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf"
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
           },
           {
             "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> You can search, file, and upload all claims through our State website at: </p> \nunclaimedproperty.dc.gov\n</prosody>\n</speak>"
           },
           {
-            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf"
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
           },
           {
             "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> There is no deadline to claim unclaimed property. You can claim the funds any time. </p> \n</prosody>\n</speak>"
           }
         ],
-        "InterruptFrequencySeconds": "120",
+        "InterruptFrequencySeconds": "90",
         "ContinueMessagingDuringInterrupt": "false"
       },
       "Identifier": "988ae2c9-dee4-4e9d-8d7e-683e0950a9d8",
@@ -411,27 +482,447 @@
       }
     },
     {
+      "Parameters": {},
+      "Identifier": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+      "Type": "EndFlowExecution",
+      "Transitions": {}
+    },
+    {
       "Parameters": {
-        "Attributes": {
-          "MenuSelectionLexBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/GMDZOTMTJI/W2PGSZTMBW",
-          "prmCallback": "<speak>\n<prosody rate=\"95%\">\n<p> Press or say 1, if you want to receieve a callback when an agent is available. Press or say 2, to remain in queue. </p> \n</prosody>\n</speak>",
-          "prmCallbackConfrm": "<speak>\n<prosody rate=\"95%\">\n<p> You will be called back when the next agent is available. </p> \n</prosody>\n</speak>",
-          "prmInvalidNum": "<speak>\n<prosody rate=\"95%\">\n<p> The number entered is invalid. Please try again. </p> \n</prosody>\n</speak>",
-          "prmError": "<speak>\n<prosody rate=\"95%\">\n<p> Something went wrong. Goodbye. </p> \n</prosody>\n</speak>"
-        },
-        "TargetContact": "Current"
+        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/1b824d7b-0a3a-4fca-9e5e-6ba2141ee81e"
       },
-      "Identifier": "LexBot and Prompts",
-      "Type": "UpdateContactAttributes",
+      "Identifier": "b6996d44-0134-4a5d-9212-e29673b3e231",
+      "Type": "CheckHoursOfOperation",
       "Transitions": {
-        "NextAction": "988ae2c9-dee4-4e9d-8d7e-683e0950a9d8",
-        "Errors": [
+        "NextAction": "e71e3cde-52db-4d0b-9d06-84e9c32b9bba",
+        "Conditions": [
           {
             "NextAction": "988ae2c9-dee4-4e9d-8d7e-683e0950a9d8",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "e71e3cde-52db-4d0b-9d06-84e9c32b9bba",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "e71e3cde-52db-4d0b-9d06-84e9c32b9bba",
             "ErrorType": "NoMatchingError"
           }
         ]
       }
+    },
+    {
+      "Parameters": {
+        "Messages": [
+          {
+            "SSML": "<speak>\n<prosody rate=\"90%\">\nThe current wait time is $.Metrics.Queue.OldestContactAge\nseconds.\n</prosody>\n</speak>"
+          },
+          {
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
+          },
+          {
+            "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> Unclaimed Property is mostly money. </p>\n<p> Financial institutions, insurance companies and corporations must report bank accounts, contents of safe deposit boxes, wages, insurance benefits, security deposits, stock dividends \nand other funds to the District of Columbia if they remain unclaimed for three years or more. </p>\n<p> Unclaimed property does not include real estate, boats, or cars. </p>\n</prosody>\n</speak>"
+          },
+          {
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
+          },
+          {
+            "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> You can search, file, and upload all claims through our State website at: </p> \nunclaimedproperty.dc.gov\n</prosody>\n</speak>"
+          },
+          {
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
+          },
+          {
+            "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> There is no deadline to claim unclaimed property. You can claim the funds any time. </p> \n</prosody>\n</speak>"
+          }
+        ],
+        "ContinueMessagingDuringInterrupt": "false"
+      },
+      "Identifier": "e71e3cde-52db-4d0b-9d06-84e9c32b9bba",
+      "Type": "MessageParticipantIteratively",
+      "Transitions": {
+        "NextAction": "9bd99f6a-896c-4d4d-8d70-67de2f174cbb",
+        "Errors": [
+          {
+            "NextAction": "9bd99f6a-896c-4d4d-8d70-67de2f174cbb",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "9bd99f6a-896c-4d4d-8d70-67de2f174cbb",
+      "Type": "EndFlowExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCallback",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+        "Conditions": [
+          {
+            "NextAction": "08b269d1-a06f-4e9c-a4ed-147033d17e32",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "Confirmed_Callback_Number": "$.CallbackNumber"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "0e8efbff-b165-4099-bf2e-a2f7be627b4e",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ead80ceb-b36c-481e-b168-fb5213cc48ec",
+        "Errors": [
+          {
+            "NextAction": "ead80ceb-b36c-481e-b168-fb5213cc48ec",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.CallbackNumber"
+      },
+      "Identifier": "08b269d1-a06f-4e9c-a4ed-147033d17e32",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "0e8efbff-b165-4099-bf2e-a2f7be627b4e",
+        "Errors": [
+          {
+            "NextAction": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak> \n\n<p> The number you will receive a callback on is plus $.Attributes.Confirmed_Callback_Number \n</p>\n<break time=\"100ms\"/>\n\n<p> To confirm, Press or say 1. Or Press or say 2 to enter a different number. </p>\n\n\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        }
+      },
+      "Identifier": "ead80ceb-b36c-481e-b168-fb5213cc48ec",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+        "Conditions": [
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          },
+          {
+            "NextAction": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak> \n\n<p> The number you will receive a callback on is plus $.Attributes.Confirmed_Callback_Number \n</p>\n<break time=\"100ms\"/>\n\n<p> To confirm, Press or say 1. Or Press or say 2 to enter a different number. </p>\n\n\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        }
+      },
+      "Identifier": "Confrm Callback Num",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+        "Conditions": [
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          },
+          {
+            "NextAction": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "64a74a52-3dc9-4713-a105-8819051d186c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "customer_callback_number": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "New Callback Num",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "dddcd0f4-c92e-4b6f-9a0c-12699313dfb5",
+        "Errors": [
+          {
+            "NextAction": "dddcd0f4-c92e-4b6f-9a0c-12699313dfb5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "Text": "Enter the number you would like to be called back at.",
+        "DTMFConfiguration": {
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "PhoneNumberValidation": {
+            "NumberFormat": "Local",
+            "CountryCode": "US"
+          }
+        }
+      },
+      "Identifier": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "New Callback Num",
+        "Errors": [
+          {
+            "NextAction": "New Callback Num",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "Invalid Number",
+            "ErrorType": "InvalidPhoneNumber"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmInvalidNum"
+      },
+      "Identifier": "Invalid Number",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "f17572cf-cc10-42ed-a847-0401f739a889",
+        "Errors": [
+          {
+            "NextAction": "f17572cf-cc10-42ed-a847-0401f739a889",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "Confirmed_Callback_Number": "$.CallbackNumber"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "58df3020-81a3-415c-a9de-37817e3f0ffb",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Confrm Callback Num",
+        "Errors": [
+          {
+            "NextAction": "Error Msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.Attributes.customer_callback_number"
+      },
+      "Identifier": "dddcd0f4-c92e-4b6f-9a0c-12699313dfb5",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "58df3020-81a3-415c-a9de-37817e3f0ffb",
+        "Errors": [
+          {
+            "NextAction": "58df3020-81a3-415c-a9de-37817e3f0ffb",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "Error Msg",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "f17572cf-cc10-42ed-a847-0401f739a889",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "Error Msg",
+        "Conditions": [
+          {
+            "NextAction": "a2651fe4-57cd-48c0-a9f2-41e1abb28399",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "Error Msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCallbackConfrm"
+      },
+      "Identifier": "64a74a52-3dc9-4713-a105-8819051d186c",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "8eacf9d6-4888-4bb4-8dbf-c4bb857f989f",
+        "Errors": [
+          {
+            "NextAction": "8eacf9d6-4888-4bb4-8dbf-c4bb857f989f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmError"
+      },
+      "Identifier": "Error Msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead",
+        "Errors": [
+          {
+            "NextAction": "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "RetryDelaySeconds": "600",
+        "InitialCallDelaySeconds": "5",
+        "MaximumConnectionAttempts": "1",
+        "QueueId": "$.Attributes.OFT_UnclaimedProperty_CallbackQueue",
+        "CallbackMode": "AgentFirst"
+      },
+      "Identifier": "8eacf9d6-4888-4bb4-8dbf-c4bb857f989f",
+      "Type": "CreateCallbackContact",
+      "Transitions": {
+        "NextAction": "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead",
+        "Errors": [
+          {
+            "NextAction": "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "7e3a9b75-ff8a-4ca4-90f8-948fb09fdead",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
     }
   ]
 }

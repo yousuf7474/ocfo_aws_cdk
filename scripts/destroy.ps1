@@ -5,7 +5,10 @@ param(
   [string]$Account = $env:AWS_ACCOUNT_ID,
   # Back-compat param name used internally throughout script
   [Alias('Profile')][string]$AwsProfile = $env:AWS_PROFILE,
-  [switch]$RemoveBootstrap
+  [switch]$RemoveBootstrap,
+  # If set, attempt to delete the Amazon Connect instance BEFORE deleting stacks
+  # Useful to forcefully unblock Connect queue stack deletion when routing profile/quick connect associations linger
+  [switch]$DeleteConnectFirst
 )
 
 $ErrorActionPreference = "Stop"
@@ -129,6 +132,29 @@ function Normalize-RoleName {
   if (-not $Name) { return $Name }
   if ($Name.Contains('/')) { return ($Name.Split('/')[-1]) }
   return $Name
+}
+
+# Compute the Amazon Connect service-linked role name created by the CDK stack
+function Get-ConnectServiceLinkedRoleName {
+  param(
+    [string]$Project,
+    [string]$Environment,
+    [string]$AccountId
+  )
+  $baseName = "AWSServiceRoleForAmazonConnect"
+  $delimiter = "_"
+  $maxRoleLength = 64
+  $suffixLimit = $maxRoleLength - $baseName.Length - $delimiter.Length
+  if ($suffixLimit -lt 1) { return $baseName }
+
+  $candidate = ("{0}-{1}" -f $Project, $Environment).Trim("-_")
+  $sanitized = [System.Text.RegularExpressions.Regex]::Replace($candidate, "[^A-Za-z0-9-_]", "")
+  if ([string]::IsNullOrWhiteSpace($sanitized)) { $sanitized = $AccountId }
+  if ($suffixLimit -gt 0 -and $sanitized.Length -gt $suffixLimit) {
+    $sanitized = $sanitized.Substring(0, $suffixLimit)
+  }
+  if ([string]::IsNullOrWhiteSpace($sanitized)) { $sanitized = $AccountId }
+  return "$baseName$delimiter$sanitized"
 }
 
 # Resolve a customer-managed policy ARN from a policy name
@@ -503,13 +529,138 @@ function Remove-CFNStack([string]$Name) {
     $stackStatus = $stackObj.Stacks[0].StackStatus
     
     Write-Host "Deleting stack $Name (Status: $stackStatus)" -ForegroundColor Yellow
+
+    # Optional: proactively delete the Connect instance before deleting the queues stack
+    if ($DeleteConnectFirst -and $Name -like "*queues*") {
+      Write-Host "  DeleteConnectFirst is set and this is a queues stack; attempting to delete Amazon Connect instance first..." -ForegroundColor Yellow
+      try {
+        $instanceId = $null
+        $ErrorActionPreference = "SilentlyContinue"
+        if ($AwsProfile) {
+          $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+        } else {
+          $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+        }
+        $ErrorActionPreference = $oldErrorAction
+        if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+          $instancesObj = $instancesJson | ConvertFrom-Json
+          foreach ($instance in $instancesObj.InstanceSummaryList) {
+            if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+              $instanceId = $instance.Id
+              break
+            }
+          }
+        }
+        if ($instanceId) {
+          Write-Host "  Deleting Amazon Connect instance $instanceId prior to stack deletion..." -ForegroundColor Yellow
+          $ErrorActionPreference = "SilentlyContinue"
+          if ($AwsProfile) {
+            aws connect delete-instance --instance-id $instanceId --region $Region --profile $AwsProfile 2>&1 | Out-Null
+          } else {
+            aws connect delete-instance --instance-id $instanceId --region $Region 2>&1 | Out-Null
+          }
+          $ErrorActionPreference = $oldErrorAction
+          # Small delay to allow deletion to start
+          Start-Sleep -Seconds 5
+        } else {
+          Write-Host "  Warning: No Amazon Connect instance found with alias $instanceAlias" -ForegroundColor Yellow
+        }
+      } catch {
+        Write-Host "  Warning: Failed to delete Amazon Connect instance prior to stack deletion: $_" -ForegroundColor Yellow
+      }
+    }
     
-    # If stack is in DELETE_FAILED state, we need to retry deletion
+    # If stack is in DELETE_FAILED state, check if it's due to Connect resources
     if ($stackStatus -eq "DELETE_FAILED") {
-      Write-Host "  Stack is in DELETE_FAILED state, retrying deletion..." -ForegroundColor Yellow
-      # For DELETE_FAILED stacks, we need to manually remove blocking resources first
-      # or retry the delete. Let's try deleting again.
-      # Note: You may need to manually resolve blocking resources before retrying
+      Write-Host "  Stack is in DELETE_FAILED state. Checking for Connect resource dependencies..." -ForegroundColor Yellow
+      
+      # Check if this is a queues stack that failed due to queue dependencies
+      if ($Name -like "*queues*") {
+        Write-Host "  This appears to be a queues stack. Ensuring Connect resources are cleaned up..." -ForegroundColor Yellow
+        
+        # Re-run Connect resource cleanup to ensure queues can be deleted
+        $instanceId = $null
+        $ErrorActionPreference = "SilentlyContinue"
+        if ($AwsProfile) {
+          $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+        } else {
+          $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+        }
+        $ErrorActionPreference = $oldErrorAction
+        
+        if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+          $instancesObj = $instancesJson | ConvertFrom-Json
+          foreach ($instance in $instancesObj.InstanceSummaryList) {
+            if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+              $instanceId = $instance.Id
+              break
+            }
+          }
+        }
+        
+        if ($instanceId) {
+          Write-Host "  Cleaning up routing profiles and quick connects to unblock queue deletion..." -ForegroundColor Yellow
+          # Quick cleanup of routing profiles and quick connects
+          $ErrorActionPreference = "SilentlyContinue"
+          if ($AwsProfile) {
+            $rpJson = aws connect list-routing-profiles --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+            $qcJson = aws connect list-quick-connects --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+          } else {
+            $rpJson = aws connect list-routing-profiles --instance-id $instanceId --region $Region --output json 2>&1
+            $qcJson = aws connect list-quick-connects --instance-id $instanceId --region $Region --output json 2>&1
+          }
+          $ErrorActionPreference = $oldErrorAction
+          
+          # Delete routing profiles
+          if ($LASTEXITCODE -eq 0 -and $rpJson) {
+            $rpObj = $rpJson | ConvertFrom-Json
+            if ($rpObj.RoutingProfileSummaryList) {
+              foreach ($rp in $rpObj.RoutingProfileSummaryList) {
+                $rpId = $rp.RoutingProfileId
+                if ($rpId -match "^arn:") {
+                  $parts = $rpId -split '/'
+                  $rpId = $parts[-1]
+                }
+                Write-Host "    Deleting routing profile: $rpId" -ForegroundColor Gray
+                $ErrorActionPreference = "SilentlyContinue"
+                if ($AwsProfile) {
+                  aws connect delete-routing-profile --instance-id $instanceId --routing-profile-id $rpId --region $Region --profile $AwsProfile 2>&1 | Out-Null
+                } else {
+                  aws connect delete-routing-profile --instance-id $instanceId --routing-profile-id $rpId --region $Region 2>&1 | Out-Null
+                }
+                $ErrorActionPreference = $oldErrorAction
+              }
+            }
+          }
+          
+          # Delete quick connects
+          if ($LASTEXITCODE -eq 0 -and $qcJson) {
+            $qcObj = $qcJson | ConvertFrom-Json
+            if ($qcObj.QuickConnectSummaryList) {
+              foreach ($qc in $qcObj.QuickConnectSummaryList) {
+                $qcId = $qc.QuickConnectId
+                if ($qcId -match "^arn:") {
+                  $parts = $qcId -split '/'
+                  $qcId = $parts[-1]
+                }
+                Write-Host "    Deleting quick connect: $qcId" -ForegroundColor Gray
+                $ErrorActionPreference = "SilentlyContinue"
+                if ($AwsProfile) {
+                  aws connect delete-quick-connect --instance-id $instanceId --quick-connect-id $qcId --region $Region --profile $AwsProfile 2>&1 | Out-Null
+                } else {
+                  aws connect delete-quick-connect --instance-id $instanceId --quick-connect-id $qcId --region $Region 2>&1 | Out-Null
+                }
+                $ErrorActionPreference = $oldErrorAction
+              }
+            }
+          }
+          
+          Write-Host "  Waiting 10 seconds for deletions to propagate..." -ForegroundColor Gray
+          Start-Sleep -Seconds 10
+        }
+      }
+      
+      Write-Host "  Retrying stack deletion..." -ForegroundColor Yellow
     }
     
     # Delete the stack
@@ -631,6 +782,128 @@ if ($allStacks.Count -gt 0) {
 
 # (Removed) Pre-clean pipeline artifacts buckets — S3 cleanup now runs after stack deletions.
 
+# 3.0) Delete Amazon Connect instance FIRST (requested)
+Write-Host "Deleting Amazon Connect instance FIRST (if present): $instanceAlias" -ForegroundColor Cyan
+try {
+  $oldEA = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  if ($AwsProfile) {
+    $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+  } else {
+    $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+  }
+  $ErrorActionPreference = $oldEA
+  if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+    $instancesObj = $instancesJson | ConvertFrom-Json
+    foreach ($instance in $instancesObj.InstanceSummaryList) {
+      if ($instance.InstanceAlias -eq $instanceAlias) {
+        Write-Host "  Deleting Connect instance: $($instance.Id) (alias: $($instance.InstanceAlias))" -ForegroundColor Yellow
+        $oldEA2 = $ErrorActionPreference
+        $ErrorActionPreference = "SilentlyContinue"
+        if ($AwsProfile) {
+          aws connect delete-instance --instance-id $instance.Id --region $Region --profile $AwsProfile 2>&1 | Out-Null
+        } else {
+          aws connect delete-instance --instance-id $instance.Id --region $Region 2>&1 | Out-Null
+        }
+        $ErrorActionPreference = $oldEA2
+      }
+    }
+  } else {
+    Write-Host "  Could not query Amazon Connect instances (continuing)" -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning: Failed to initiate Connect instance deletion: $_" -ForegroundColor Yellow
+}
+
+# 3.1) Early CloudWatch Log Group cleanup for project-env
+Write-Host "Early cleanup: Deleting CloudWatch Log Groups for $stackPrefix" -ForegroundColor Cyan
+try {
+  $projectEnvSlash = "$Project/$Environment"
+  $projectEnvDash = "$Project-$Environment"
+  $matching = @()
+  $nextToken = $null
+  do {
+    $cmd = @("logs","describe-log-groups","--region",$Region,"--output","json")
+    if ($AwsProfile) { $cmd += @("--profile",$AwsProfile) }
+    if ($nextToken) { $cmd += @("--next-token",$nextToken) }
+    $resp = & aws $cmd 2>&1
+    if ($LASTEXITCODE -ne 0 -or -not $resp) { break }
+    try {
+      $obj = $resp | ConvertFrom-Json
+      foreach ($lg in $obj.logGroups) {
+        $name = $lg.logGroupName
+        if ($name -like "*$stackPrefix*" -or
+            $name -like "/aws/connect/$projectEnvSlash/*" -or
+            $name -like "/aws/connect/$projectEnvDash/*" -or
+            $name -like "/aws/lambda/$projectEnvDash-*" -or
+            $name -like "/aws/lambda/$projectEnvDash-*/*") {
+          $matching += $name
+        }
+      }
+      $nextToken = $obj.nextToken
+    } catch { $nextToken = $null }
+  } while ($nextToken)
+  $matching = $matching | Select-Object -Unique
+  if ($matching.Count -gt 0) {
+    Write-Host "  Found $($matching.Count) log group(s) to delete" -ForegroundColor Yellow
+    foreach ($lgName in $matching) {
+      Write-Host "    Deleting log group: $lgName" -ForegroundColor Gray
+      $oldEA = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      $del = @("logs","delete-log-group","--log-group-name",$lgName,"--region",$Region)
+      if ($AwsProfile) { $del += @("--profile",$AwsProfile) }
+      & aws $del 2>&1 | Out-Null
+      $ErrorActionPreference = $oldEA
+    }
+  } else {
+    Write-Host "  No matching log groups found." -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning: Early CloudWatch cleanup failed: $_" -ForegroundColor Yellow
+}
+
+# 3.2) Early S3 bucket cleanup for project-env
+Write-Host "Early cleanup: Removing S3 buckets with prefix: $stackPrefix" -ForegroundColor Cyan
+try {
+  $buckets = @()
+  $oldEA = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  $listCmd = @("s3api","list-buckets","--output","json")
+  if ($AwsProfile) { $listCmd += @("--profile",$AwsProfile) }
+  $bucketsJson = & aws $listCmd 2>&1
+  $ErrorActionPreference = $oldEA
+  if ($LASTEXITCODE -eq 0 -and $bucketsJson) {
+    $obj = $bucketsJson | ConvertFrom-Json
+    foreach ($b in $obj.Buckets) {
+      if ($b.Name -like "$stackPrefix*") { $buckets += $b.Name }
+    }
+  }
+  $buckets = $buckets | Select-Object -Unique
+  if ($buckets.Count -gt 0) {
+    Write-Host "  Found $($buckets.Count) bucket(s) to remove" -ForegroundColor Yellow
+    foreach ($bn in $buckets) {
+      Write-Host "    Removing bucket: $bn" -ForegroundColor Gray
+      $oldEA = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      # Force remove (empties then deletes)
+      $rb = @("s3","rb","s3://$bn","--force","--region",$Region)
+      if ($AwsProfile) { $rb += @("--profile",$AwsProfile) }
+      & aws $rb 2>&1 | Out-Null
+      if ($LASTEXITCODE -ne 0) {
+        # Fallback to delete-bucket in case it's already empty or rb failed
+        $del = @("s3api","delete-bucket","--bucket",$bn,"--region",$Region)
+        if ($AwsProfile) { $del += @("--profile",$AwsProfile) }
+        & aws $del 2>&1 | Out-Null
+      }
+      $ErrorActionPreference = $oldEA
+    }
+  } else {
+    Write-Host "  No matching buckets found." -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning: Early S3 cleanup failed: $_" -ForegroundColor Yellow
+}
+
 # 3.5) Pre-clean Lex V2 bots to avoid CFN delete failures when bots are Importing
 Write-Host "Pre-cleaning Lex V2 bots matching prefix: $stackPrefix" -ForegroundColor Cyan
 try {
@@ -642,6 +915,481 @@ try {
     Write-Host "  No Lex bots found for prefix: $stackPrefix" -ForegroundColor Gray
   }
 } catch { Write-Host "  Error during Lex bot pre-clean: $_" -ForegroundColor Red }
+
+# 3.6) Pre-clean Amazon Connect resources BEFORE stack deletion
+# This is critical: Connect resources (queues, routing profiles, etc.) must be manually deleted
+# BEFORE CloudFormation tries to delete them, otherwise deletion will fail due to dependencies.
+Write-Host "Pre-cleaning Amazon Connect resources (must be done before stack deletion)" -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  
+  # First, find the Connect instance ID
+  $instanceId = $null
+  if ($AwsProfile) {
+    $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+  } else {
+    $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+  }
+  
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+    $instancesObj = $instancesJson | ConvertFrom-Json
+    foreach ($instance in $instancesObj.InstanceSummaryList) {
+      if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+        $instanceId = $instance.Id
+        break
+      }
+    }
+  }
+  
+  if ($instanceId) {
+    Write-Host "  Found Connect instance: $instanceId. Cleaning up resources in dependency order..." -ForegroundColor Yellow
+    
+    # Helper function to list and delete Connect resources
+    function Remove-ConnectResources {
+      param(
+        [string]$ResourceType,
+        [string[]]$ListArgs,
+        [string[]]$DeleteArgsTemplate,
+        [string]$IdProperty = "Id",
+        [string]$CliIdParam,
+        [string]$NameField = $null,
+        [string]$ListResponseField = $null
+      )
+      $ErrorActionPreference = "SilentlyContinue"
+      $fullListArgs = $ListArgs + @("--instance-id", $instanceId, "--region", $Region, "--output", "json")
+      if ($AwsProfile) { $fullListArgs += @("--profile", $AwsProfile) }
+      $listResult = & aws $fullListArgs 2>&1
+      $ErrorActionPreference = $oldErrorAction
+      
+      if ($LASTEXITCODE -eq 0 -and $listResult) {
+        try {
+          $resources = $listResult | ConvertFrom-Json
+          $resourceList = @()
+          
+          # Determine which field contains the resource list
+          if ($ListResponseField) {
+            $resourceList = $resources.$ListResponseField
+          } else {
+            # Try common field names
+            if ($resources.ContactFlowSummaryList) { $resourceList = $resources.ContactFlowSummaryList }
+            elseif ($resources.ContactFlowModuleSummaryList) { $resourceList = $resources.ContactFlowModuleSummaryList }
+            elseif ($resources.RoutingProfileSummaryList) { $resourceList = $resources.RoutingProfileSummaryList }
+            elseif ($resources.QueueSummaryList) { $resourceList = $resources.QueueSummaryList }
+            elseif ($resources.HoursOfOperationSummaryList) { $resourceList = $resources.HoursOfOperationSummaryList }
+            elseif ($resources.PromptSummaryList) { $resourceList = $resources.PromptSummaryList }
+            elseif ($resources.QuickConnectSummaryList) { $resourceList = $resources.QuickConnectSummaryList }
+            elseif ($resources.SummaryList) { $resourceList = $resources.SummaryList }
+          }
+          
+          if ($resourceList -and $resourceList.Count -gt 0) {
+            Write-Host "    Found $($resourceList.Count) $ResourceType resource(s) to delete" -ForegroundColor Yellow
+            foreach ($resource in $resourceList) {
+              $resourceId = $resource.$IdProperty
+              $resourceName = if ($NameField -and $resource.$NameField) { $resource.$NameField } else { $resourceId }
+              
+              # Extract ID from ARN if needed
+              if ($resourceId -match "^arn:") {
+                $parts = $resourceId -split '/'
+                $resourceId = $parts[-1]
+              }
+              
+              Write-Host "      Deleting $ResourceType : $resourceName ($resourceId)..." -ForegroundColor Gray
+              
+              $ErrorActionPreference = "SilentlyContinue"
+              $deleteArgs = $DeleteArgsTemplate + @("--instance-id", $instanceId, "--region", $Region, $CliIdParam, $resourceId)
+              if ($AwsProfile) { $deleteArgs += @("--profile", $AwsProfile) }
+              $deleteResult = & aws $deleteArgs 2>&1
+              $ErrorActionPreference = $oldErrorAction
+              
+              if ($LASTEXITCODE -ne 0 -and $deleteResult -notmatch "NotFound|does not exist|ResourceNotFoundException") {
+                Write-Host "        Warning: Failed to delete $ResourceType $resourceName : $deleteResult" -ForegroundColor DarkYellow
+              } else {
+                Write-Host "        [OK] Deleted $ResourceType : $resourceName" -ForegroundColor DarkGreen
+              }
+            }
+          } else {
+            Write-Host "    No $ResourceType resources found" -ForegroundColor Gray
+          }
+        } catch {
+          Write-Host "    Warning: Error processing $ResourceType : $_" -ForegroundColor DarkYellow
+        }
+      } elseif ($LASTEXITCODE -ne 0 -and $listResult -notmatch "NotFound|does not exist") {
+        Write-Host "    Warning: Could not list $ResourceType resources: $listResult" -ForegroundColor DarkYellow
+      }
+    }
+    
+    # Delete in correct dependency order with verification:
+    # 1. Contact Flows (including customer queue flows)
+    Write-Host "  Step 1: Deleting Contact Flows..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Contact Flow" -ListArgs @("connect","list-contact-flows") -DeleteArgsTemplate @("connect","delete-contact-flow") -IdProperty "Id" -CliIdParam "--contact-flow-id" -NameField "Name" -ListResponseField "ContactFlowSummaryList"
+    
+    # 2. Contact Flow Modules
+    Write-Host "  Step 2: Deleting Contact Flow Modules..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Contact Flow Module" -ListArgs @("connect","list-contact-flow-modules") -DeleteArgsTemplate @("connect","delete-contact-flow-module") -IdProperty "Id" -CliIdParam "--contact-flow-module-id" -NameField "Name" -ListResponseField "ContactFlowModuleSummaryList"
+    
+    # 3. Quick Connects (must be deleted before routing profiles and queues)
+    Write-Host "  Step 3: Deleting Quick Connects..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Quick Connect" -ListArgs @("connect","list-quick-connects") -DeleteArgsTemplate @("connect","delete-quick-connect") -IdProperty "Id" -CliIdParam "--quick-connect-id" -NameField "Name" -ListResponseField "QuickConnectSummaryList"
+    
+    # Wait a moment for Quick Connects deletion to propagate
+    Write-Host "  Waiting 5 seconds for Quick Connects deletion to propagate..." -ForegroundColor Gray
+    Start-Sleep -Seconds 5
+    
+    # Verify Quick Connects are deleted
+    Write-Host "  Verifying Quick Connects are deleted..." -ForegroundColor Gray
+    $ErrorActionPreference = "SilentlyContinue"
+    if ($AwsProfile) {
+      $verifyQuickConnects = aws connect list-quick-connects --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+    } else {
+      $verifyQuickConnects = aws connect list-quick-connects --instance-id $instanceId --region $Region --output json 2>&1
+    }
+    $ErrorActionPreference = $oldErrorAction
+    if ($LASTEXITCODE -eq 0 -and $verifyQuickConnects) {
+      $quickConnectsObj = $verifyQuickConnects | ConvertFrom-Json
+      if ($quickConnectsObj.QuickConnectSummaryList -and $quickConnectsObj.QuickConnectSummaryList.Count -gt 0) {
+        Write-Host "  Warning: Still found $($quickConnectsObj.QuickConnectSummaryList.Count) Quick Connect(s). Retrying deletion..." -ForegroundColor Yellow
+        Remove-ConnectResources -ResourceType "Quick Connect" -ListArgs @("connect","list-quick-connects") -DeleteArgsTemplate @("connect","delete-quick-connect") -IdProperty "Id" -CliIdParam "--quick-connect-id" -NameField "Name" -ListResponseField "QuickConnectSummaryList"
+        Start-Sleep -Seconds 5
+      }
+    }
+    
+    # 4. Routing Profiles (must be deleted before queues)
+    Write-Host "  Step 4: Deleting Routing Profiles..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Routing Profile" -ListArgs @("connect","list-routing-profiles") -DeleteArgsTemplate @("connect","delete-routing-profile") -IdProperty "Id" -CliIdParam "--routing-profile-id" -NameField "Name" -ListResponseField "RoutingProfileSummaryList"
+    
+    # Wait a moment for Routing Profiles deletion to propagate
+    Write-Host "  Waiting 5 seconds for Routing Profiles deletion to propagate..." -ForegroundColor Gray
+    Start-Sleep -Seconds 5
+    
+    # Verify Routing Profiles are deleted
+    Write-Host "  Verifying Routing Profiles are deleted..." -ForegroundColor Gray
+    $ErrorActionPreference = "SilentlyContinue"
+    if ($AwsProfile) {
+      $verifyRoutingProfiles = aws connect list-routing-profiles --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+    } else {
+      $verifyRoutingProfiles = aws connect list-routing-profiles --instance-id $instanceId --region $Region --output json 2>&1
+    }
+    $ErrorActionPreference = $oldErrorAction
+    if ($LASTEXITCODE -eq 0 -and $verifyRoutingProfiles) {
+      $routingProfilesObj = $verifyRoutingProfiles | ConvertFrom-Json
+      if ($routingProfilesObj.RoutingProfileSummaryList -and $routingProfilesObj.RoutingProfileSummaryList.Count -gt 0) {
+        Write-Host "  Warning: Still found $($routingProfilesObj.RoutingProfileSummaryList.Count) Routing Profile(s). Retrying deletion..." -ForegroundColor Yellow
+        Remove-ConnectResources -ResourceType "Routing Profile" -ListArgs @("connect","list-routing-profiles") -DeleteArgsTemplate @("connect","delete-routing-profile") -IdProperty "Id" -CliIdParam "--routing-profile-id" -NameField "Name" -ListResponseField "RoutingProfileSummaryList"
+        Start-Sleep -Seconds 5
+      }
+    }
+    
+    # 4.5. Disassociate queues from any remaining routing profiles and fix default outbound queues
+    Write-Host "  Step 4.5: Disassociating queues from remaining routing profiles (if any)..." -ForegroundColor Cyan
+    try {
+      # Helper to write compressed JSON to a temp file and return file:// path
+      function New-TempJsonFile {
+        param([Parameter(Mandatory=$true)][object]$Object)
+        $tmp = [System.IO.Path]::GetTempFileName()
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($tmp, ($Object | ConvertTo-Json -Compress -Depth 32), $utf8NoBom)
+        return $tmp
+      }
+
+      # Get all queues (ids grouped by name)
+      $ErrorActionPreference = "SilentlyContinue"
+      if ($AwsProfile) {
+        $allQueuesJson = aws connect list-queues --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+      } else {
+        $allQueuesJson = aws connect list-queues --instance-id $instanceId --region $Region --output json 2>&1
+      }
+      $ErrorActionPreference = $oldErrorAction
+
+      $allQueueIds = @()
+      $allQueuesByName = @{}
+      if ($LASTEXITCODE -eq 0 -and $allQueuesJson) {
+        try {
+          $aqObj = $allQueuesJson | ConvertFrom-Json
+          foreach ($q in $aqObj.QueueSummaryList) {
+            $qid = $q.Id
+            if (-not $qid -and $q.QueueId) { $qid = $q.QueueId }
+            if ($qid) { $allQueueIds += $qid }
+            if ($qid -and $q.Name) { $allQueuesByName[$q.Name] = $qid }
+          }
+        } catch { }
+      }
+
+      # List remaining routing profiles (after deletion attempt)
+      $ErrorActionPreference = "SilentlyContinue"
+      if ($AwsProfile) {
+        $rpLeftJson = aws connect list-routing-profiles --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+      } else {
+        $rpLeftJson = aws connect list-routing-profiles --instance-id $instanceId --region $Region --output json 2>&1
+      }
+      $ErrorActionPreference = $oldErrorAction
+
+      if ($LASTEXITCODE -eq 0 -and $rpLeftJson) {
+        try {
+          $rpLeft = $rpLeftJson | ConvertFrom-Json
+          foreach ($rp in $rpLeft.RoutingProfileSummaryList) {
+            $rpId = $rp.Id
+            if (-not $rpId -and $rp.RoutingProfileId) { $rpId = $rp.RoutingProfileId }
+            if (-not $rpId) { continue }
+
+            # Get queues associated with this routing profile
+            $ErrorActionPreference = "SilentlyContinue"
+            if ($AwsProfile) {
+              $rpQueuesJson = aws connect list-routing-profile-queues --instance-id $instanceId --routing-profile-id $rpId --region $Region --profile $AwsProfile --output json 2>&1
+            } else {
+              $rpQueuesJson = aws connect list-routing-profile-queues --instance-id $instanceId --routing-profile-id $rpId --region $Region --output json 2>&1
+            }
+            $ErrorActionPreference = $oldErrorAction
+
+            $toDisassociate = @()
+            if ($LASTEXITCODE -eq 0 -and $rpQueuesJson) {
+              try {
+                $rpQueues = $rpQueuesJson | ConvertFrom-Json
+                foreach ($cfg in $rpQueues.RoutingProfileQueueConfigSummaryList) {
+                  $cfgQueueId = $null
+                  if ($cfg.QueueReference) {
+                    $cfgQueueId = $cfg.QueueReference.Id
+                    if (-not $cfgQueueId -and $cfg.QueueReference.QueueId) { $cfgQueueId = $cfg.QueueReference.QueueId }
+                  }
+                  if (-not $cfgQueueId -and $cfg.QueueId) { $cfgQueueId = $cfg.QueueId }
+                  if ($cfgQueueId -and ($allQueueIds -contains $cfgQueueId)) {
+                    # Prepare queue reference with channel for disassociation
+                    $chan = $cfg.Channel
+                    if (-not $chan) { $chan = "VOICE" }
+                    $toDisassociate += @{ QueueId = $cfgQueueId; Channel = $chan }
+                  }
+                }
+              } catch { }
+            }
+
+            if ($toDisassociate.Count -gt 0) {
+              Write-Host "    Disassociating $($toDisassociate.Count) queue assignment(s) from routing profile: $rpId" -ForegroundColor Gray
+              $tmpFile = New-TempJsonFile -Object $toDisassociate
+              try {
+                $ErrorActionPreference = "SilentlyContinue"
+                $args = @("connect","disassociate-routing-profile-queues","--instance-id",$instanceId,"--routing-profile-id",$rpId,"--queue-references","file://$tmpFile","--region",$Region)
+                if ($AwsProfile) { $args += @("--profile", $AwsProfile) }
+                & aws $args 2>&1 | Out-Null
+              } finally {
+                if (Test-Path $tmpFile) { Remove-Item $tmpFile -Force -ErrorAction SilentlyContinue }
+                $ErrorActionPreference = $oldErrorAction
+              }
+            }
+
+            # Ensure default outbound queue doesn't point to a soon-to-be-deleted queue
+            $ErrorActionPreference = "SilentlyContinue"
+            if ($AwsProfile) {
+              $rpDescJson = aws connect describe-routing-profile --instance-id $instanceId --routing-profile-id $rpId --region $Region --profile $AwsProfile --output json 2>&1
+            } else {
+              $rpDescJson = aws connect describe-routing-profile --instance-id $instanceId --routing-profile-id $rpId --region $Region --output json 2>&1
+            }
+            $ErrorActionPreference = $oldErrorAction
+
+            if ($LASTEXITCODE -eq 0 -and $rpDescJson) {
+              try {
+                $rpDesc = $rpDescJson | ConvertFrom-Json
+                $defQ = $rpDesc.RoutingProfile.DefaultOutboundQueueId
+                if ($defQ -and ($allQueueIds -contains $defQ)) {
+                  # Pick an alternate queue id (one not in deletion list)
+                  $altQueueId = $null
+                  if ($LASTEXITCODE -eq 0 -and $allQueuesJson) {
+                    try {
+                      $aqObj = $allQueuesJson | ConvertFrom-Json
+                      foreach ($q in $aqObj.QueueSummaryList) {
+                        $qid = $q.Id; if (-not $qid -and $q.QueueId) { $qid = $q.QueueId }
+                        if ($qid -and ($allQueueIds -notcontains $qid)) { $altQueueId = $qid; break }
+                      }
+                    } catch { }
+                  }
+                  if (-not $altQueueId) {
+                    # Choose a safe HoursOfOperation not in CFN-managed set; else create a temp hours
+                    $safeHoursId = $null
+                    $ErrorActionPreference = "SilentlyContinue"
+                    if ($AwsProfile) { $hoursJson = aws connect list-hours-of-operations --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1 } else { $hoursJson = aws connect list-hours-of-operations --instance-id $instanceId --region $Region --output json 2>&1 }
+                    $ErrorActionPreference = $oldErrorAction
+                    if ($LASTEXITCODE -eq 0 -and $hoursJson) {
+                      try { $hObj = $hoursJson | ConvertFrom-Json; foreach ($h in $hObj.HoursOfOperationSummaryList) { $hid = $h.Id; if ($hid -and ($targetHoursIds -notcontains $hid)) { $safeHoursId = $hid; break } } } catch { }
+                    }
+                    if (-not $safeHoursId) { $safeHoursId = Ensure-TempHoursId -InstanceId $instanceId -Region $Region }
+                    if ($safeHoursId) { $altQueueId = Ensure-TempQueueId -InstanceId $instanceId -Region $Region -HoursId $safeHoursId }
+                  }
+                  if ($altQueueId) {
+                    Write-Host "    Updating default outbound queue for routing profile $rpId" -ForegroundColor Gray
+                    $ErrorActionPreference = "SilentlyContinue"
+                    if ($AwsProfile) {
+                      aws connect update-routing-profile-default-outbound-queue --instance-id $instanceId --routing-profile-id $rpId --default-outbound-queue-id $altQueueId --region $Region --profile $AwsProfile 2>&1 | Out-Null
+                    } else {
+                      aws connect update-routing-profile-default-outbound-queue --instance-id $instanceId --routing-profile-id $rpId --default-outbound-queue-id $altQueueId --region $Region 2>&1 | Out-Null
+                    }
+                    $ErrorActionPreference = $oldErrorAction
+                  } else {
+                    Write-Host "    No alternate/default queue available; queue deletion may still be blocked." -ForegroundColor Yellow
+                  }
+                }
+              } catch { }
+            }
+          }
+        } catch { }
+      }
+    } catch {
+      Write-Host "    Warning: Failed Step 4.5 disassociation: $_" -ForegroundColor Yellow
+    }
+    
+    # 5. Queues (can now be deleted since routing profiles and quick connects are gone)
+    Write-Host "  Step 5: Deleting Queues..." -ForegroundColor Cyan
+    Write-Host "  Note: Queues will only delete successfully if all routing profiles and quick connects are removed." -ForegroundColor Gray
+    
+    # Delete queues with retry logic
+    $maxQueueRetries = 3
+    $queueRetryCount = 0
+    $queuesDeleted = $false
+    
+    while (-not $queuesDeleted -and $queueRetryCount -lt $maxQueueRetries) {
+      $queueRetryCount++
+      Write-Host "  Queue deletion attempt $queueRetryCount of $maxQueueRetries..." -ForegroundColor Gray
+      
+      # Fetch current queues and delete only CFN-managed ones (targetQueueIds)
+      $ErrorActionPreference = "SilentlyContinue"
+      if ($AwsProfile) { $currQueuesJson = aws connect list-queues --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1 } else { $currQueuesJson = aws connect list-queues --instance-id $instanceId --region $Region --output json 2>&1 }
+      $ErrorActionPreference = $oldErrorAction
+      $currManaged = @()
+      if ($LASTEXITCODE -eq 0 -and $currQueuesJson) {
+        try {
+          $cObj = $currQueuesJson | ConvertFrom-Json
+          foreach ($q in $cObj.QueueSummaryList) {
+            $qid = $q.Id; if (-not $qid -and $q.QueueId) { $qid = $q.QueueId }
+            if ($qid -and (($targetQueueIds.Count -gt 0 -and ($targetQueueIds -contains $qid)) -or $targetQueueIds.Count -eq 0)) { $currManaged += $qid }
+          }
+        } catch { }
+      }
+      foreach ($qid in $currManaged) {
+        Write-Host "    Deleting queue: $qid" -ForegroundColor Gray
+        $ErrorActionPreference = "SilentlyContinue"
+        if ($AwsProfile) { aws connect delete-queue --instance-id $instanceId --queue-id $qid --region $Region --profile $AwsProfile 2>&1 | Out-Null } else { aws connect delete-queue --instance-id $instanceId --queue-id $qid --region $Region 2>&1 | Out-Null }
+        $ErrorActionPreference = $oldErrorAction
+      }
+      
+      # Wait for deletion to propagate
+      Start-Sleep -Seconds 5
+      
+      # Verify queues are deleted
+      $ErrorActionPreference = "SilentlyContinue"
+      if ($AwsProfile) { $verifyQueues = aws connect list-queues --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1 } else { $verifyQueues = aws connect list-queues --instance-id $instanceId --region $Region --output json 2>&1 }
+      $ErrorActionPreference = $oldErrorAction
+      
+      if ($LASTEXITCODE -eq 0 -and $verifyQueues) {
+        $queuesObj = $verifyQueues | ConvertFrom-Json
+        # Consider deletion successful if none of the CFN-managed queues remain
+        $remainingManaged = @()
+        foreach ($q in $queuesObj.QueueSummaryList) {
+          $qid = $q.Id; if (-not $qid -and $q.QueueId) { $qid = $q.QueueId }
+          if ($qid -and ($targetQueueIds -contains $qid)) { $remainingManaged += $qid }
+        }
+        if ($remainingManaged.Count -eq 0) {
+          $queuesDeleted = $true
+          Write-Host "  [OK] All queues successfully deleted" -ForegroundColor Green
+        } else {
+          Write-Host "  Warning: Still found $($remainingManaged.Count) CFN-managed queue(s) remaining" -ForegroundColor Yellow
+          if ($queueRetryCount -lt $maxQueueRetries) {
+            Write-Host "  Waiting 10 seconds before retry..." -ForegroundColor Gray
+            Start-Sleep -Seconds 10
+            # Re-check routing profiles and quick connects before retrying
+            Write-Host "  Re-checking routing profiles and quick connects..." -ForegroundColor Gray
+            $ErrorActionPreference = "SilentlyContinue"
+            if ($AwsProfile) {
+              $checkRP = aws connect list-routing-profiles --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+              $checkQC = aws connect list-quick-connects --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+            } else {
+              $checkRP = aws connect list-routing-profiles --instance-id $instanceId --region $Region --output json 2>&1
+              $checkQC = aws connect list-quick-connects --instance-id $instanceId --region $Region --output json 2>&1
+            }
+            $ErrorActionPreference = $oldErrorAction
+            if ($LASTEXITCODE -eq 0 -and $checkRP) {
+              $rpObj = $checkRP | ConvertFrom-Json
+              if ($rpObj.RoutingProfileSummaryList -and $rpObj.RoutingProfileSummaryList.Count -gt 0) {
+                Write-Host "  Found remaining routing profiles. Deleting again..." -ForegroundColor Yellow
+                Remove-ConnectResources -ResourceType "Routing Profile" -ListArgs @("connect","list-routing-profiles") -DeleteArgsTemplate @("connect","delete-routing-profile") -IdProperty "Id" -CliIdParam "--routing-profile-id" -NameField "Name" -ListResponseField "RoutingProfileSummaryList"
+                Start-Sleep -Seconds 5
+              }
+            }
+            if ($LASTEXITCODE -eq 0 -and $checkQC) {
+              $qcObj = $checkQC | ConvertFrom-Json
+              if ($qcObj.QuickConnectSummaryList -and $qcObj.QuickConnectSummaryList.Count -gt 0) {
+                Write-Host "  Found remaining quick connects. Deleting again..." -ForegroundColor Yellow
+                Remove-ConnectResources -ResourceType "Quick Connect" -ListArgs @("connect","list-quick-connects") -DeleteArgsTemplate @("connect","delete-quick-connect") -IdProperty "Id" -CliIdParam "--quick-connect-id" -NameField "Name" -ListResponseField "QuickConnectSummaryList"
+                Start-Sleep -Seconds 5
+              }
+            }
+          }
+        }
+      } else {
+        # If we can't list queues, assume they're deleted
+        $queuesDeleted = $true
+        Write-Host "  [OK] Unable to list queues (may be deleted or instance not accessible)" -ForegroundColor Green
+      }
+    }
+    
+    if (-not $queuesDeleted) {
+      Write-Host "  [WARNING] Some queues may still exist after $maxQueueRetries attempts" -ForegroundColor Yellow
+      Write-Host "  This may cause CloudFormation stack deletion to fail." -ForegroundColor Yellow
+      Write-Host "  You may need to manually delete remaining queues via AWS Console." -ForegroundColor Yellow
+    }
+    
+    # 6. Hours of Operation
+    Write-Host "  Step 6: Deleting Hours of Operation..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Hours of Operation" -ListArgs @("connect","list-hours-of-operations") -DeleteArgsTemplate @("connect","delete-hours-of-operation") -IdProperty "Id" -CliIdParam "--hours-of-operation-id" -NameField "Name" -ListResponseField "HoursOfOperationSummaryList"
+    
+    # 7. Prompts
+    Write-Host "  Step 7: Deleting Prompts..." -ForegroundColor Cyan
+    Remove-ConnectResources -ResourceType "Prompt" -ListArgs @("connect","list-prompts") -DeleteArgsTemplate @("connect","delete-prompt") -IdProperty "Id" -CliIdParam "--prompt-id" -NameField "Name" -ListResponseField "PromptSummaryList"
+    
+    # 8. Wisdom Assistants (Amazon Q in Connect)
+    Write-Host "  Step 8: Deleting Wisdom Assistants..." -ForegroundColor Cyan
+    $ErrorActionPreference = "SilentlyContinue"
+    if ($AwsProfile) {
+      $assistantsJson = aws connect list-assistants --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+    } else {
+      $assistantsJson = aws connect list-assistants --instance-id $instanceId --region $Region --output json 2>&1
+    }
+    $ErrorActionPreference = $oldErrorAction
+    
+    if ($LASTEXITCODE -eq 0 -and $assistantsJson) {
+      try {
+        $assistantsObj = $assistantsJson | ConvertFrom-Json
+        if ($assistantsObj.AssistantSummaryList) {
+          foreach ($assistant in $assistantsObj.AssistantSummaryList) {
+            $assistantId = $assistant.AssistantId
+            $assistantName = if ($assistant.Name) { $assistant.Name } else { $assistantId }
+            Write-Host "      Deleting Wisdom Assistant: $assistantName ($assistantId)..." -ForegroundColor Gray
+            
+            $ErrorActionPreference = "SilentlyContinue"
+            if ($AwsProfile) {
+              $deleteResult = aws connect delete-assistant --instance-id $instanceId --assistant-id $assistantId --region $Region --profile $AwsProfile 2>&1
+            } else {
+              $deleteResult = aws connect delete-assistant --instance-id $instanceId --assistant-id $assistantId --region $Region 2>&1
+            }
+            $ErrorActionPreference = $oldErrorAction
+            
+            if ($LASTEXITCODE -ne 0 -and $deleteResult -notmatch "NotFound|does not exist") {
+              Write-Host "        Warning: Failed to delete Wisdom Assistant $assistantName : $deleteResult" -ForegroundColor DarkYellow
+            }
+          }
+        }
+      } catch {
+        Write-Host "    Warning: Error processing Wisdom Assistants : $_" -ForegroundColor DarkYellow
+      }
+    }
+    
+    Write-Host "  Connect resource pre-cleanup completed. Stacks can now be safely deleted." -ForegroundColor Green
+  } else {
+    Write-Host "  No Connect instance found with alias: $instanceAlias. Skipping Connect resource pre-cleanup." -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning: Error during Connect resource pre-cleanup: $_" -ForegroundColor Yellow
+  Write-Host "  Continuing with stack deletion (may fail if queues are still assigned to routing profiles)..." -ForegroundColor Yellow
+}
 
 # 4) Destroy all discovered stacks via CloudFormation
 Write-Host "Destroying all discovered stacks (CloudFormation)" -ForegroundColor Cyan
@@ -740,6 +1488,8 @@ try {
   if ($discoveredPolicyNames) { $policyNamesToDelete += $discoveredPolicyNames }
   if ($discoveredManagedPolicyNames) { $policyNamesToDelete += $discoveredManagedPolicyNames }
   if ($discoveredSlrNames) { $slrNamesToDelete += $discoveredSlrNames }
+  $expectedConnectSlr = Get-ConnectServiceLinkedRoleName -Project $Project -Environment $Environment -AccountId $Account
+  if ($expectedConnectSlr) { $slrNamesToDelete += $expectedConnectSlr }
 
   if ($AwsProfile) { $rolesJson = aws iam list-roles --output json --profile $AwsProfile 2>&1 } else { $rolesJson = aws iam list-roles --output json 2>&1 }
   if ($LASTEXITCODE -eq 0 -and $rolesJson) {
@@ -851,8 +1601,9 @@ if ($__doRemoveBootstrap) {
       }
     }
   } catch { }
+  # Use comprehensive remover for the assets bucket (handles versions/delete markers/Object Lock)
   Write-Host "  Emptying CDK assets bucket (if exists): $assetsBucket" -ForegroundColor Gray
-  Invoke-Quiet { aws s3 rm "s3://$assetsBucket" --recursive --region $Region }
+  try { Remove-S3BucketCompletely -BucketName $assetsBucket | Out-Null } catch { }
   # Initiate CDKToolkit stack deletion and wait
   Invoke-Quiet { aws cloudformation delete-stack --stack-name CDKToolkit --region $Region }
   Write-Host "  Waiting for CDKToolkit stack deletion to complete (if present)..." -ForegroundColor Gray
@@ -864,7 +1615,7 @@ if ($__doRemoveBootstrap) {
   $ErrorActionPreference = $oldEA_boot
   if ($exists) {
     Write-Host "  Deleting CDK assets bucket directly: $assetsBucket" -ForegroundColor Yellow
-    Invoke-Quiet { aws s3api delete-bucket --bucket $assetsBucket --region $Region }
+    try { Remove-S3BucketCompletely -BucketName $assetsBucket | Out-Null } catch { }
   }
 }
 
@@ -873,6 +1624,76 @@ Write-Host "===========================================" -ForegroundColor Cyan
 Write-Host "Post-destruction resource checks" -ForegroundColor Cyan
 Write-Host "===========================================" -ForegroundColor Cyan
 Write-Host ""
+
+# 5.5) Final cleanup of any remaining Amazon Connect resources before instance deletion
+# Note: Most resources should have been deleted in step 3.6, but we check again here
+# in case some were created after the pre-cleanup or weren't caught the first time.
+Write-Host "Final cleanup of any remaining Amazon Connect resources (before instance deletion)" -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  
+  # Find the Connect instance ID
+  $instanceId = $null
+  if ($AwsProfile) {
+    $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+  } else {
+    $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+  }
+  
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+    $instancesObj = $instancesJson | ConvertFrom-Json
+    foreach ($instance in $instancesObj.InstanceSummaryList) {
+      if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+        $instanceId = $instance.Id
+        break
+      }
+    }
+  }
+  
+  if ($instanceId) {
+    Write-Host "  Found Connect instance: $instanceId. Checking for any remaining resources..." -ForegroundColor Yellow
+    
+    # Quick check for remaining queues (most common blocker)
+    $ErrorActionPreference = "SilentlyContinue"
+    if ($AwsProfile) {
+      $queuesJson = aws connect list-queues --instance-id $instanceId --region $Region --profile $AwsProfile --output json 2>&1
+    } else {
+      $queuesJson = aws connect list-queues --instance-id $instanceId --region $Region --output json 2>&1
+    }
+    $ErrorActionPreference = $oldErrorAction
+    
+    if ($LASTEXITCODE -eq 0 -and $queuesJson) {
+      $queuesObj = $queuesJson | ConvertFrom-Json
+      if ($queuesObj.QueueSummaryList -and $queuesObj.QueueSummaryList.Count -gt 0) {
+        Write-Host "  Warning: Found $($queuesObj.QueueSummaryList.Count) remaining queue(s). These should have been deleted in pre-cleanup." -ForegroundColor Yellow
+        Write-Host "  Attempting to delete remaining queues..." -ForegroundColor Yellow
+        foreach ($queue in $queuesObj.QueueSummaryList) {
+          $queueId = $queue.QueueId
+          if ($queueId -match "^arn:") {
+            $parts = $queueId -split '/'
+            $queueId = $parts[-1]
+          }
+          $ErrorActionPreference = "SilentlyContinue"
+          if ($AwsProfile) {
+            aws connect delete-queue --instance-id $instanceId --queue-id $queueId --region $Region --profile $AwsProfile 2>&1 | Out-Null
+          } else {
+            aws connect delete-queue --instance-id $instanceId --queue-id $queueId --region $Region 2>&1 | Out-Null
+          }
+          $ErrorActionPreference = $oldErrorAction
+        }
+      }
+    }
+    
+    Write-Host "  Final Connect resource check completed." -ForegroundColor Green
+  } else {
+    Write-Host "  No Connect instance found. Skipping final cleanup." -ForegroundColor Gray
+  }
+} catch {
+  Write-Host "  Warning: Error during final Connect resource cleanup: $_" -ForegroundColor Yellow
+}
 
 # 6) Delete Amazon Connect instances
 Write-Host "Checking for Amazon Connect instances with alias: $instanceAlias" -ForegroundColor Cyan
@@ -894,7 +1715,7 @@ try {
     $matchingInstances = @()
     
     foreach ($instance in $instancesObj.InstanceSummaryList) {
-      if ($instance.InstanceAlias -eq $instanceAlias) {
+      if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
         $matchingInstances += $instance
       }
     }
@@ -994,9 +1815,13 @@ try {
         # 1. Contains stack prefix anywhere (e.g., "connect-project-cdk-dev")
         # 2. Matches /aws/connect/{project}/{environment}/* (e.g., "/aws/connect/connect-project-cdk/dev/flows")
         # 3. Matches /aws/connect/{project}-{environment}/* (e.g., "/aws/connect/connect-project-cdk-dev/flows")
+        # 4. Matches /aws/lambda/{project}-{environment}-* (Lambda function log groups)
+        # 5. Matches /aws/lambda/{project}-{environment}-*/* (nested Lambda log groups)
         if ($logGroupName -like "*$stackPrefix*" -or
             $logGroupName -like "/aws/connect/$projectEnvSlash/*" -or
-            $logGroupName -like "/aws/connect/$projectEnvDash/*") {
+            $logGroupName -like "/aws/connect/$projectEnvDash/*" -or
+            $logGroupName -like "/aws/lambda/$projectEnvDash-*" -or
+            $logGroupName -like "/aws/lambda/$projectEnvDash-*/*") {
           $shouldMatch = $true
         }
         
@@ -1031,21 +1856,28 @@ try {
       Write-Host "    - $($logGroup.logGroupName)" -ForegroundColor Yellow
       Write-Host "      Retention: $retentionInfo" -ForegroundColor Gray
       
+      # First, try to delete log streams if they exist (some log groups may have retention policies preventing deletion)
+      Write-Host "    Checking for log streams in $($logGroup.logGroupName)..." -ForegroundColor Gray
+      $oldErrorAction = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      $streamsCmd = @("logs","describe-log-streams","--log-group-name",$logGroup.logGroupName,"--region",$Region,"--max-items","1","--output","json")
+      if ($AwsProfile) { $streamsCmd += @("--profile", $AwsProfile) }
+      $streamsCheck = & aws $streamsCmd 2>&1
+      $ErrorActionPreference = $oldErrorAction
+      
       # Delete the log group with retry logic
       Write-Host "    Deleting log group $($logGroup.logGroupName)..." -ForegroundColor Yellow
       $deleteSuccess = $false
-      $maxRetries = 3
+      $maxRetries = 5
       $retryCount = 0
       
       while (-not $deleteSuccess -and $retryCount -lt $maxRetries) {
         $oldErrorAction = $ErrorActionPreference
         $ErrorActionPreference = "SilentlyContinue"
         
-        if ($AwsProfile) {
-          $deleteLogResult = aws logs delete-log-group --log-group-name $logGroup.logGroupName --region $Region --profile $AwsProfile 2>&1
-        } else {
-          $deleteLogResult = aws logs delete-log-group --log-group-name $logGroup.logGroupName --region $Region 2>&1
-        }
+        $deleteCmd = @("logs","delete-log-group","--log-group-name",$logGroup.logGroupName,"--region",$Region)
+        if ($AwsProfile) { $deleteCmd += @("--profile", $AwsProfile) }
+        $deleteLogResult = & aws $deleteCmd 2>&1
         
         $ErrorActionPreference = $oldErrorAction
         
@@ -1053,16 +1885,22 @@ try {
           Write-Host "    [OK] Log group $($logGroup.logGroupName) deleted successfully" -ForegroundColor Green
           $deleteSuccess = $true
         } else {
+          # Check if error is because log group doesn't exist (already deleted)
+          if ($deleteLogResult -match "ResourceNotFoundException|does not exist") {
+            Write-Host "    [OK] Log group $($logGroup.logGroupName) already deleted" -ForegroundColor Green
+          $deleteSuccess = $true
+        } else {
           $retryCount++
           if ($retryCount -lt $maxRetries) {
-            Write-Host "    [RETRY $retryCount/$maxRetries] Retrying deletion..." -ForegroundColor Yellow
-            Start-Sleep -Seconds 2
+              Write-Host "    [RETRY $retryCount/$maxRetries] Retrying deletion in 3 seconds..." -ForegroundColor Yellow
+              Start-Sleep -Seconds 3
           } else {
             Write-Host "    [FAIL] Failed to delete log group $($logGroup.logGroupName) after $maxRetries attempts" -ForegroundColor Red
             Write-Host "    Error: $deleteLogResult" -ForegroundColor Red
             Write-Host "    You may need to delete it manually with:" -ForegroundColor Yellow
             $__profilePart = if ([string]::IsNullOrWhiteSpace($AwsProfile)) { "" } else { " --profile $AwsProfile" }
             Write-Host "    Command: aws logs delete-log-group --log-group-name $($logGroup.logGroupName) --region $Region$__profilePart" -ForegroundColor Gray
+            }
           }
         }
       }
@@ -1266,41 +2104,12 @@ try {
 
 Write-Host ""
 
-# 9) Check and cleanup any remaining S3 buckets
-Write-Host "Checking for remaining S3 buckets with prefix: $stackPrefix" -ForegroundColor Cyan
+# 9) Comprehensive S3 bucket cleanup - Find, Empty, and Delete ALL buckets
+Write-Host "Comprehensive S3 bucket cleanup (find, empty, and delete all matching buckets)" -ForegroundColor Cyan
 try {
-  $cleanupScript = Join-Path $PSScriptRoot "cleanup-pipeline-buckets.ps1"
-  if (Test-Path $cleanupScript) {
-    Write-Host "Running bucket cleanup script..." -ForegroundColor Yellow
-    $oldErrorAction = $ErrorActionPreference
-    $ErrorActionPreference = "Continue"
-    
-    try {
-      & $cleanupScript -Project $Project -Environment $Environment -AwsProfile $AwsProfile -Region $Region -Force
-      if ($LASTEXITCODE -eq 0) {
-        Write-Host "Bucket cleanup completed successfully." -ForegroundColor Green
-      } else {
-        Write-Host "Bucket cleanup script exited with code $LASTEXITCODE (some buckets may have failed to delete)" -ForegroundColor Yellow
-        Write-Host "Check the output above for details on which buckets failed." -ForegroundColor Yellow
-        Write-Host "Note: Bucket deletion failures won't stop the overall cleanup process." -ForegroundColor Gray
-        Write-Host "You can manually retry bucket cleanup later if needed." -ForegroundColor Gray
-      }
-    } catch {
-      Write-Host "Error running bucket cleanup script: $_" -ForegroundColor Red
-      Write-Host "Continuing with cleanup of other resources..." -ForegroundColor Yellow
-      Write-Host "You can manually run the cleanup script later:" -ForegroundColor Yellow
-      Write-Host "  .\scripts\cleanup-pipeline-buckets.ps1 -Project $Project -Environment $Environment -AwsProfile $AwsProfile -Region $Region -Force" -ForegroundColor Gray
-    } finally {
-      $ErrorActionPreference = $oldErrorAction
-    }
-  } else {
-    Write-Host "  Warning: cleanup-pipeline-buckets.ps1 not found at $cleanupScript" -ForegroundColor Yellow
-    Write-Host "  Skipping bucket cleanup check." -ForegroundColor Gray
-  }
-  
-  # Delete explicit faqs buckets: 'faqs' and "$Project-$Environment-faqs"
+  # Helper function to delete objects in batches
   function Invoke-DeleteBatch {
-    param([string]$BucketName,[array]$Batch)
+    param([string]$BucketName,[array]$Batch,[string]$RegionForBucket)
     $deleteRequest = @{ Objects = $Batch }
     $json = $deleteRequest | ConvertTo-Json -Compress -Depth 10
     $tmp = [System.IO.Path]::GetTempFileName()
@@ -1308,48 +2117,412 @@ try {
       $utf8NoBom = New-Object System.Text.UTF8Encoding $false
       [System.IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
       $fileUri = "file://$tmp"
-      & aws s3api delete-objects --bucket $BucketName --delete $fileUri --region $Region 2>&1 | Out-Null
+      $awsCmd = @("s3api","delete-objects","--bucket",$BucketName,"--delete",$fileUri,"--region",$RegionForBucket,"--output","json")
+      if ($AwsProfile) { $awsCmd += @("--profile", $AwsProfile) }
+      $result = & aws $awsCmd 2>&1
+      return $result
     } finally { if (Test-Path $tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue } }
   }
 
-  function Remove-BucketByName {
+  # Comprehensive function to empty and delete a bucket
+  function Remove-S3BucketCompletely {
     param([string]$BucketName)
-    Write-Host "Checking bucket: $BucketName" -ForegroundColor Yellow
-    $oldEA = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
-    aws s3api head-bucket --bucket $BucketName --region $Region 2>&1 | Out-Null
-    $ErrorActionPreference = $oldEA
-    if ($LASTEXITCODE -ne 0) { Write-Host "  Not found." -ForegroundColor Gray; return }
+    Write-Host "  Processing bucket: $BucketName" -ForegroundColor Yellow
+    Write-Host "  --------------------" -ForegroundColor Yellow
+    
+    # Resolve bucket region (do not fail early; proceed with best-effort region)
+    $bucketRegion = $Region
+    try {
+      $oldEA = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      $locCmd = @("s3api","get-bucket-location","--bucket",$BucketName)
+      if ($AwsProfile) { $locCmd += @("--profile",$AwsProfile) }
+      $locJson = & aws $locCmd 2>&1
+      $ErrorActionPreference = $oldEA
+      if ($LASTEXITCODE -eq 0 -and $locJson) {
+        $locObj = $locJson | ConvertFrom-Json
+        $lc = $locObj.LocationConstraint
+        if ([string]::IsNullOrWhiteSpace($lc)) { $lc = "us-east-1" }
+        $bucketRegion = $lc
+        Write-Host "    Detected bucket region: $bucketRegion" -ForegroundColor Gray
+      }
+    } catch { }
 
-    Write-Host "  Emptying bucket versions and delete markers..." -ForegroundColor Yellow
-    $hasMore = $true; $keyMarker = $null; $verMarker = $null
-    while ($hasMore) {
-      $awsCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$Region,"--output","json")
-      if ($AwsProfile) { $awsCmd += @("--profile", $AwsProfile) }
-      if ($keyMarker) { $awsCmd += @("--key-marker", $keyMarker) }
-      if ($verMarker) { $awsCmd += @("--version-id-marker", $verMarker) }
-      $resp = & aws $awsCmd 2>&1; if ($LASTEXITCODE -ne 0) { break }
-      $obj = $resp | ConvertFrom-Json
-      $batch = @()
-      if ($obj.DeleteMarkers) { foreach ($m in $obj.DeleteMarkers) { $batch += @{ Key=$m.Key; VersionId=$m.VersionId } } }
-      if ($obj.Versions) { foreach ($v in $obj.Versions) { $batch += @{ Key=$v.Key; VersionId=$v.VersionId } } }
-      for ($i=0; $i -lt $batch.Count; $i+=1000) { Invoke-DeleteBatch -BucketName $BucketName -Batch $batch[$i..([Math]::Min($i+999,$batch.Count-1))] }
-      $hasMore = $obj.IsTruncated
-      if ($hasMore) { $keyMarker = $obj.NextKeyMarker; $verMarker = $obj.NextVersionIdMarker }
+    # Best-effort: disable versioning and remove configs that can interfere with deletion
+    try {
+      $ErrorActionPreference = "SilentlyContinue"
+      $cfgCmds = @(
+        @("s3api","put-bucket-versioning","--bucket",$BucketName,"--versioning-configuration","Status=Suspended","--region",$bucketRegion),
+        @("s3api","delete-bucket-replication","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-bucket-policy","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-bucket-lifecycle","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-public-access-block","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-bucket-encryption","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-bucket-ownership-controls","--bucket",$BucketName,"--region",$bucketRegion),
+        @("s3api","delete-bucket-website","--bucket",$BucketName,"--region",$bucketRegion)
+      )
+      foreach ($c in $cfgCmds) {
+        $cmd = $c
+        if ($AwsProfile) { $cmd += @("--profile",$AwsProfile) }
+        & aws $cmd 2>&1 | Out-Null
+      }
+      $ErrorActionPreference = $oldEA
+    } catch { $ErrorActionPreference = $oldEA }
+
+    # Abort multipart uploads which block bucket deletions
+    try {
+      $oldEA = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      $listMpu = @("s3api","list-multipart-uploads","--bucket",$BucketName,"--region",$bucketRegion,"--output","json")
+      if ($AwsProfile) { $listMpu += @("--profile",$AwsProfile) }
+      $mpuResp = & aws $listMpu 2>&1
+      $ErrorActionPreference = $oldEA
+      if ($LASTEXITCODE -eq 0 -and $mpuResp) {
+        $mpuObj = $mpuResp | ConvertFrom-Json
+        if ($mpuObj.Uploads) {
+          foreach ($up in $mpuObj.Uploads) {
+            $k = $up.Key; $uid = $up.UploadId
+            $ErrorActionPreference = "SilentlyContinue"
+            $abort = @("s3api","abort-multipart-upload","--bucket",$BucketName,"--key",$k,"--upload-id",$uid,"--region",$bucketRegion)
+            if ($AwsProfile) { $abort += @("--profile",$AwsProfile) }
+            & aws $abort 2>&1 | Out-Null
+            $ErrorActionPreference = $oldEA
+          }
+        }
+      }
+    } catch { }
+
+    # Step 1: Delete all object versions and delete markers (with retry loop until truly empty)
+    Write-Host "    Step 1: Deleting all object versions and delete markers..." -ForegroundColor Cyan
+    $maxRetries = 5
+    $retryCount = 0
+    $totalVersionCount = 0
+    $totalMarkerCount = 0
+    
+    while ($retryCount -lt $maxRetries) {
+      $versionCount = 0
+      $markerCount = 0
+      $hasMoreVersions = $true
+      $keyMarker = $null
+      $versionIdMarker = $null
+      
+      while ($hasMoreVersions) {
+        $listCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$bucketRegion,"--output","json")
+        if ($AwsProfile) { $listCmd += @("--profile", $AwsProfile) }
+        if ($keyMarker) { $listCmd += @("--key-marker", $keyMarker) }
+        if ($versionIdMarker) { $listCmd += @("--version-id-marker", $versionIdMarker) }
+        
+        $ErrorActionPreference = "SilentlyContinue"
+        $versionsResp = & aws $listCmd 2>&1
+        $ErrorActionPreference = $oldEA
+        
+        if ($LASTEXITCODE -ne 0) { break }
+        
+        try {
+          $versionsObj = $versionsResp | ConvertFrom-Json
+          
+          # Process delete markers
+          if ($versionsObj.DeleteMarkers -and $versionsObj.DeleteMarkers.Count -gt 0) {
+            $markerCount += $versionsObj.DeleteMarkers.Count
+            $deleteMarkers = @()
+            foreach ($marker in $versionsObj.DeleteMarkers) {
+              $deleteMarkers += @{Key = $marker.Key; VersionId = $marker.VersionId}
+            }
+            # Delete in batches of 1000
+            for ($i = 0; $i -lt $deleteMarkers.Count; $i += 1000) {
+              $batch = $deleteMarkers[$i..([Math]::Min($i + 999, $deleteMarkers.Count - 1))]
+              Invoke-DeleteBatch -BucketName $BucketName -Batch $batch -RegionForBucket $bucketRegion | Out-Null
+            }
+          }
+          
+          # Process object versions
+          if ($versionsObj.Versions -and $versionsObj.Versions.Count -gt 0) {
+            $versionCount += $versionsObj.Versions.Count
+            $deleteVersions = @()
+            foreach ($version in $versionsObj.Versions) {
+              $deleteVersions += @{Key = $version.Key; VersionId = $version.VersionId}
+            }
+            # Delete in batches of 1000
+            for ($i = 0; $i -lt $deleteVersions.Count; $i += 1000) {
+              $batch = $deleteVersions[$i..([Math]::Min($i + 999, $deleteVersions.Count - 1))]
+              Invoke-DeleteBatch -BucketName $BucketName -Batch $batch -RegionForBucket $bucketRegion | Out-Null
+            }
+          }
+          
+          $hasMoreVersions = $versionsObj.IsTruncated
+          if ($hasMoreVersions) {
+            $keyMarker = $versionsObj.NextKeyMarker
+            $versionIdMarker = $versionsObj.NextVersionIdMarker
+          } else {
+            # No more pages, but check if we actually deleted anything
+            if ($versionCount -eq 0 -and $markerCount -eq 0) {
+              break
+            }
+          }
+        } catch {
+          Write-Host "      Warning: Error processing versions: $_" -ForegroundColor Yellow
+          break
+        }
+      }
+      
+      $totalVersionCount += $versionCount
+      $totalMarkerCount += $markerCount
+      
+      if ($versionCount -gt 0 -or $markerCount -gt 0) {
+        Write-Host "      Deleted $versionCount version(s) and $markerCount delete marker(s) (attempt $($retryCount + 1))" -ForegroundColor Green
+        Start-Sleep -Seconds 2
+        $retryCount++
+      } else {
+        # No versions/markers found, verify bucket is truly empty
+        $ErrorActionPreference = "SilentlyContinue"
+        $verifyCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$bucketRegion,"--max-items","1","--output","json")
+        if ($AwsProfile) { $verifyCmd += @("--profile", $AwsProfile) }
+        $verifyResp = & aws $verifyCmd 2>&1
+        $ErrorActionPreference = $oldEA
+        if ($LASTEXITCODE -eq 0 -and $verifyResp) {
+          try {
+            $verifyObj = $verifyResp | ConvertFrom-Json
+            if ((!$verifyObj.Versions -or $verifyObj.Versions.Count -eq 0) -and 
+                (!$verifyObj.DeleteMarkers -or $verifyObj.DeleteMarkers.Count -eq 0)) {
+              break
+            }
+          } catch { }
+        } else {
+          # Can't verify, assume empty
+          break
+        }
+        $retryCount++
+      }
+    }
+    
+    if ($totalVersionCount -gt 0 -or $totalMarkerCount -gt 0) {
+      Write-Host "      Total deleted: $totalVersionCount version(s) and $totalMarkerCount delete marker(s)" -ForegroundColor Green
     }
 
-    Write-Host "  Deleting bucket $BucketName..." -ForegroundColor Yellow
-    & aws s3api delete-bucket --bucket $BucketName --region $Region 2>&1 | Out-Null
-    if ($LASTEXITCODE -eq 0) { Write-Host "  [OK] Deleted $BucketName" -ForegroundColor Green } else { Write-Host "  [FAIL] Could not delete $BucketName" -ForegroundColor Red }
+    # Step 2: Delete all current objects (for non-versioned buckets)
+    Write-Host "    Step 2: Deleting all current objects..." -ForegroundColor Cyan
+    $objectCount = 0
+    $hasMoreObjects = $true
+    $continuationToken = $null
+    
+    while ($hasMoreObjects) {
+      $listCmd = @("s3api","list-objects-v2","--bucket",$BucketName,"--region",$bucketRegion,"--output","json")
+      if ($AwsProfile) { $listCmd += @("--profile", $AwsProfile) }
+      if ($continuationToken) { $listCmd += @("--continuation-token", $continuationToken) }
+      
+      $ErrorActionPreference = "SilentlyContinue"
+      $objectsResp = & aws $listCmd 2>&1
+      $ErrorActionPreference = $oldEA
+      
+      if ($LASTEXITCODE -ne 0) { break }
+      
+      try {
+        $objectsObj = $objectsResp | ConvertFrom-Json
+        if ($objectsObj.Contents -and $objectsObj.Contents.Count -gt 0) {
+          $objectCount += $objectsObj.Contents.Count
+          $deleteObjects = @()
+          foreach ($obj in $objectsObj.Contents) {
+            $deleteObjects += @{Key = $obj.Key}
+          }
+          # Delete in batches of 1000
+          for ($i = 0; $i -lt $deleteObjects.Count; $i += 1000) {
+            $batch = $deleteObjects[$i..([Math]::Min($i + 999, $deleteObjects.Count - 1))]
+            Invoke-DeleteBatch -BucketName $BucketName -Batch $batch -RegionForBucket $bucketRegion | Out-Null
+          }
+        }
+        $hasMoreObjects = $objectsObj.IsTruncated
+        if ($hasMoreObjects) {
+          $continuationToken = $objectsObj.NextContinuationToken
+        }
+      } catch {
+        Write-Host "      Warning: Error processing objects: $_" -ForegroundColor Yellow
+        break
+      }
+    }
+    
+    if ($objectCount -gt 0) {
+      Write-Host "      Deleted $objectCount current object(s)" -ForegroundColor Green
+    }
+
+    # Step 3: Use s3 rm as final cleanup
+    Write-Host "    Step 3: Final cleanup with s3 rm..." -ForegroundColor Cyan
+    $ErrorActionPreference = "SilentlyContinue"
+    $rmCmd = @("s3","rm","s3://$BucketName","--recursive","--region",$bucketRegion)
+    if ($AwsProfile) { $rmCmd += @("--profile", $AwsProfile) }
+    & aws $rmCmd 2>&1 | Out-Null
+    $ErrorActionPreference = $oldEA
+
+    # Give AWS time to propagate deletions
+    Start-Sleep -Seconds 3
+
+    # Step 4: Verify bucket is empty and delete it
+    Write-Host "    Step 4: Verifying bucket is empty and deleting..." -ForegroundColor Cyan
+    $ErrorActionPreference = "SilentlyContinue"
+    $verifyCmd = @("s3api","list-objects-v2","--bucket",$BucketName,"--region",$bucketRegion,"--max-items","1","--output","json")
+    if ($AwsProfile) { $verifyCmd += @("--profile", $AwsProfile) }
+    $verifyResp = & aws $verifyCmd 2>&1
+    $ErrorActionPreference = $oldEA
+    
+    if ($LASTEXITCODE -eq 0 -and $verifyResp) {
+      try {
+        $verifyObj = $verifyResp | ConvertFrom-Json
+        if ($verifyObj.Contents -and $verifyObj.Contents.Count -gt 0) {
+          Write-Host "      Warning: Bucket still contains objects. Retrying deletion..." -ForegroundColor Yellow
+          Start-Sleep -Seconds 5
+        }
+      } catch { }
+    }
+
+    # Final verification: check for any remaining versions/objects before deletion
+    Write-Host "    Final check: Verifying bucket is truly empty..." -ForegroundColor Cyan
+    $finalCheckPassed = $true
+    $ErrorActionPreference = "SilentlyContinue"
+    
+    # Check for remaining versions
+    $finalVersionsCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$bucketRegion,"--max-items","1","--output","json")
+    if ($AwsProfile) { $finalVersionsCmd += @("--profile", $AwsProfile) }
+    $finalVersionsResp = & aws $finalVersionsCmd 2>&1
+    if ($LASTEXITCODE -eq 0 -and $finalVersionsResp) {
+      try {
+        $finalVersionsObj = $finalVersionsResp | ConvertFrom-Json
+        if (($finalVersionsObj.Versions -and $finalVersionsObj.Versions.Count -gt 0) -or 
+            ($finalVersionsObj.DeleteMarkers -and $finalVersionsObj.DeleteMarkers.Count -gt 0)) {
+          Write-Host "      Warning: Bucket still has versions/markers. Retrying version deletion..." -ForegroundColor Yellow
+          # Retry version deletion one more time
+          $retryVersionsCmd = @("s3api","list-object-versions","--bucket",$BucketName,"--region",$bucketRegion,"--output","json")
+          if ($AwsProfile) { $retryVersionsCmd += @("--profile", $AwsProfile) }
+          $retryVersionsResp = & aws $retryVersionsCmd 2>&1
+          if ($LASTEXITCODE -eq 0 -and $retryVersionsResp) {
+            $retryVersionsObj = $retryVersionsResp | ConvertFrom-Json
+            $retryDeleteMarkers = @()
+            if ($retryVersionsObj.DeleteMarkers) {
+              foreach ($marker in $retryVersionsObj.DeleteMarkers) {
+                $retryDeleteMarkers += @{Key = $marker.Key; VersionId = $marker.VersionId}
+              }
+            }
+            $retryDeleteVersions = @()
+            if ($retryVersionsObj.Versions) {
+              foreach ($version in $retryVersionsObj.Versions) {
+                $retryDeleteVersions += @{Key = $version.Key; VersionId = $version.VersionId}
+              }
+            }
+            if ($retryDeleteMarkers.Count -gt 0) {
+              Invoke-DeleteBatch -BucketName $BucketName -Batch $retryDeleteMarkers -RegionForBucket $bucketRegion | Out-Null
+            }
+            if ($retryDeleteVersions.Count -gt 0) {
+              Invoke-DeleteBatch -BucketName $BucketName -Batch $retryDeleteVersions -RegionForBucket $bucketRegion | Out-Null
+            }
+          }
+          Start-Sleep -Seconds 2
+        }
+      } catch { }
+    }
+    
+    # Check for remaining objects
+    $finalObjectsCmd = @("s3api","list-objects-v2","--bucket",$BucketName,"--region",$bucketRegion,"--max-items","1","--output","json")
+    if ($AwsProfile) { $finalObjectsCmd += @("--profile", $AwsProfile) }
+    $finalObjectsResp = & aws $finalObjectsCmd 2>&1
+    if ($LASTEXITCODE -eq 0 -and $finalObjectsResp) {
+      try {
+        $finalObjectsObj = $finalObjectsResp | ConvertFrom-Json
+        if ($finalObjectsObj.Contents -and $finalObjectsObj.Contents.Count -gt 0) {
+          Write-Host "      Warning: Bucket still has objects. Retrying object deletion..." -ForegroundColor Yellow
+          $finalCheckPassed = $false
+        }
+      } catch { }
+    }
+    
+    $ErrorActionPreference = $oldEA
+    
+    if (-not $finalCheckPassed) {
+      Write-Host "      Bucket verification failed - objects still present. Attempting aggressive cleanup..." -ForegroundColor Yellow
+      $ErrorActionPreference = "SilentlyContinue"
+      $aggressiveCmd = @("s3","rm","s3://$BucketName","--recursive","--region",$bucketRegion)
+      if ($AwsProfile) { $aggressiveCmd += @("--profile", $AwsProfile) }
+      & aws $aggressiveCmd 2>&1 | Out-Null
+      Start-Sleep -Seconds 3
+      $ErrorActionPreference = $oldEA
+    }
+
+    # Delete the bucket
+    Write-Host "    Attempting bucket deletion..." -ForegroundColor Cyan
+    $ErrorActionPreference = "SilentlyContinue"
+    $deleteCmd = @("s3api","delete-bucket","--bucket",$BucketName,"--region",$bucketRegion)
+    if ($AwsProfile) { $deleteCmd += @("--profile", $AwsProfile) }
+    $deleteResult = & aws $deleteCmd 2>&1
+    $deleteExitCode = $LASTEXITCODE
+    $ErrorActionPreference = $oldEA
+    
+    if ($deleteExitCode -eq 0) {
+      Write-Host "    [OK] Successfully deleted bucket: $BucketName" -ForegroundColor Green
+      return $true
+    } else {
+      Write-Host "    [FAIL] Failed to delete bucket: $BucketName" -ForegroundColor Red
+      $errorText = if ($deleteResult) { $deleteResult | Out-String -Width 200 } else { "No error output captured" }
+      Write-Host "      AWS CLI exit code: $deleteExitCode" -ForegroundColor Red
+      Write-Host "      Error output:" -ForegroundColor Red
+      Write-Host "      $errorText" -ForegroundColor Red
+      
+      # Fallback: try 'aws s3 rb --force' which sometimes succeeds when s3api delete-bucket does not emit details
+      Write-Host "      Attempting fallback deletion with 'aws s3 rb --force'..." -ForegroundColor Yellow
+      $oldEA2 = $ErrorActionPreference
+      $ErrorActionPreference = "SilentlyContinue"
+      $rbCmd = @("s3","rb","s3://$BucketName","--force","--region",$bucketRegion)
+      if ($AwsProfile) { $rbCmd += @("--profile",$AwsProfile) }
+      $rbOut = & aws $rbCmd 2>&1
+      $rbExitCode = $LASTEXITCODE
+      $ErrorActionPreference = $oldEA2
+      if ($rbExitCode -eq 0) {
+        Write-Host "    [OK] Fallback 's3 rb --force' removed bucket: $BucketName" -ForegroundColor Green
+        return $true
+      } else {
+        Write-Host "    [FAIL] Fallback deletion also failed (exit code: $rbExitCode)." -ForegroundColor Red
+        $rbErrorText = if ($rbOut) { $rbOut | Out-String -Width 200 } else { "No error output captured" }
+        Write-Host "      Fallback error output:" -ForegroundColor Red
+        Write-Host "      $rbErrorText" -ForegroundColor Red
+        return $false
+      }
+    }
   }
 
-  # Explicit project buckets
-  $explicitBuckets = @("$Project-$Environment-faqs")
-  foreach ($b in $explicitBuckets) { Remove-BucketByName -BucketName $b }
+  # Discover all buckets matching our patterns
+  Write-Host "  Discovering S3 buckets with prefix: $stackPrefix" -ForegroundColor Cyan
+  $allBuckets = @()
+  
+  try {
+    $oldEA = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
+    $listCmd = @("s3api","list-buckets","--output","json")
+    if ($AwsProfile) { $listCmd += @("--profile", $AwsProfile) }
+    $bucketsJson = & aws $listCmd 2>&1
+    $ErrorActionPreference = $oldEA
+    
+    if ($LASTEXITCODE -eq 0 -and $bucketsJson) {
+      $bucketsObj = $bucketsJson | ConvertFrom-Json
+      foreach ($bucket in $bucketsObj.Buckets) {
+        $bucketName = $bucket.Name
+        # Match buckets that start with our prefix
+        if ($bucketName -like "$stackPrefix*") {
+          $allBuckets += $bucketName
+        }
+      }
+    }
+  } catch {
+    Write-Host "  Warning: Could not list all buckets: $_" -ForegroundColor Yellow
+  }
 
-  # Attempt to delete artifacts bucket created by Core stack (name stored in SSM)
+  # Also check for specific known buckets
+  $knownBuckets = @(
+    "$Project-$Environment-faqs",
+    "$Project-$Environment-artifacts-$Account-$Region",
+    "cdk-hnb659fds-assets-$Account-$Region"
+  )
+  
+  # Try to get artifacts bucket from SSM
   try {
     $paramName = "/connect/$Project/$Environment/artifacts/bucket"
-    $oldEA = $ErrorActionPreference; $ErrorActionPreference = "SilentlyContinue"
+    $oldEA = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
     if ($AwsProfile) {
       $paramJson = aws ssm get-parameter --name $paramName --with-decryption --region $Region --profile $AwsProfile --output json 2>&1
     } else {
@@ -1358,15 +2531,65 @@ try {
     $ErrorActionPreference = $oldEA
     if ($LASTEXITCODE -eq 0 -and $paramJson) {
       $paramObj = Safe-FromJson -Json $paramJson
+      if ($paramObj -and $paramObj.Parameter -and $paramObj.Parameter.Value) {
       $artifactsBucketName = $paramObj.Parameter.Value
-      if ($artifactsBucketName -and $artifactsBucketName -like "$Project-$Environment-artifacts-*") {
-        Write-Host "Attempting to remove artifacts bucket: $artifactsBucketName" -ForegroundColor Yellow
-        Remove-BucketByName -BucketName $artifactsBucketName
+        if ($artifactsBucketName -and $allBuckets -notcontains $artifactsBucketName) {
+          $allBuckets += $artifactsBucketName
+        }
       }
     }
-  } catch { Write-Host "  Warning: Could not resolve artifacts bucket from SSM: $_" -ForegroundColor Yellow }
+  } catch { }
+
+  # Add known buckets if not already in list
+  foreach ($kb in $knownBuckets) {
+    if ($allBuckets -notcontains $kb) {
+      $allBuckets += $kb
+    }
+  }
+
+  # Also run the pipeline buckets cleanup script for pipeline-specific buckets
+  $cleanupScript = Join-Path $PSScriptRoot "cleanup-pipeline-buckets.ps1"
+  if (Test-Path $cleanupScript) {
+    Write-Host "  Running pipeline bucket cleanup script..." -ForegroundColor Yellow
+    $oldErrorAction = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+      & $cleanupScript -Project $Project -Environment $Environment -AwsProfile $AwsProfile -Region $Region -Force 2>&1 | Out-Null
+    } catch { }
+    $ErrorActionPreference = $oldErrorAction
+  }
+
+  # Remove duplicates and process all buckets
+  $allBuckets = $allBuckets | Select-Object -Unique
+  
+  if ($allBuckets.Count -gt 0) {
+    Write-Host "  Found $($allBuckets.Count) S3 bucket(s) to delete:" -ForegroundColor Yellow
+    foreach ($bucket in $allBuckets) {
+      Write-Host "    - $bucket" -ForegroundColor Gray
+    }
+    Write-Host ""
+    
+    $successCount = 0
+    $failCount = 0
+    
+    foreach ($bucket in $allBuckets) {
+      $success = Remove-S3BucketCompletely -BucketName $bucket
+      if ($success) {
+        $successCount++
+      } else {
+        $failCount++
+      }
+      Write-Host ""
+    }
+    
+    Write-Host "  S3 Bucket Cleanup Summary:" -ForegroundColor Cyan
+    Write-Host "    Successfully deleted: $successCount" -ForegroundColor Green
+    Write-Host "    Failed: $failCount" -ForegroundColor $(if ($failCount -gt 0) { "Red" } else { "Green" })
+  } else {
+    Write-Host "  [OK] No S3 buckets found with prefix: $stackPrefix" -ForegroundColor Green
+  }
 } catch {
-  Write-Host "  Error running bucket cleanup script: $_" -ForegroundColor Red
+  Write-Host "  Error during S3 bucket cleanup: $_" -ForegroundColor Red
   Write-Host "  Continuing with cleanup of other resources..." -ForegroundColor Yellow
 }
 
@@ -1445,6 +2668,173 @@ try {
   Write-Host "Warning: Final cleanup encountered an error: $_" -ForegroundColor Yellow
 }
 
+# Final verification: Check for any remaining resources that could block a clean deploy
+Write-Host ""
+Write-Host "===========================================" -ForegroundColor Cyan
+Write-Host "Final Verification" -ForegroundColor Cyan
+Write-Host "===========================================" -ForegroundColor Cyan
+Write-Host ""
+
+# Check for remaining Connect instances
+Write-Host "Verifying Connect instance deletion..." -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  
+  if ($AwsProfile) {
+    $instancesJson = aws connect list-instances --region $Region --profile $AwsProfile --output json 2>&1
+  } else {
+    $instancesJson = aws connect list-instances --region $Region --output json 2>&1
+  }
+  
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $instancesJson) {
+    $instancesObj = $instancesJson | ConvertFrom-Json
+    $remainingInstances = @()
+    foreach ($instance in $instancesObj.InstanceSummaryList) {
+      if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+        $remainingInstances += $instance
+      }
+    }
+    
+    if ($remainingInstances.Count -gt 0) {
+      Write-Host "  [WARNING] Found $($remainingInstances.Count) Connect instance(s) still remaining:" -ForegroundColor Yellow
+      foreach ($instance in $remainingInstances) {
+        Write-Host "    - Instance ID: $($instance.Id), Status: $($instance.InstanceStatus)" -ForegroundColor Yellow
+        Write-Host "      This may block a clean deploy. Instance deletion is asynchronous and may take time." -ForegroundColor Yellow
+      }
+    } else {
+      Write-Host "  [OK] No Connect instances found with alias: $instanceAlias" -ForegroundColor Green
+    }
+  }
+} catch {
+  Write-Host "  Warning: Could not verify Connect instance deletion: $_" -ForegroundColor Yellow
+}
+
+# Check for remaining stacks
+Write-Host "Verifying stack deletion..." -ForegroundColor Cyan
+$finalStacks = Get-CloudFormationStacksByPrefix -Prefix $stackPrefix
+if ($finalStacks.Count -gt 0) {
+  Write-Host "  [WARNING] Found $($finalStacks.Count) stack(s) still remaining:" -ForegroundColor Yellow
+  foreach ($stackName in $finalStacks) {
+    Write-Host "    - $stackName" -ForegroundColor Yellow
+  }
+  Write-Host "  These stacks may block a clean deploy. Check CloudFormation console for details." -ForegroundColor Yellow
+} else {
+  Write-Host "  [OK] No stacks found with prefix: $stackPrefix" -ForegroundColor Green
+}
+
+# Check for remaining SSM parameters
+Write-Host "Verifying SSM parameter cleanup..." -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  $pathPrefix = "/connect/$Project/$Environment"
+  $args = @("ssm","get-parameters-by-path","--path",$pathPrefix,"--recursive","--max-results","10","--region",$Region,"--output","json")
+  if ($AwsProfile) { $args += @("--profile",$AwsProfile) }
+  $resp = & aws $args 2>&1
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $resp) {
+    $obj = $resp | ConvertFrom-Json
+    if ($obj.Parameters -and $obj.Parameters.Count -gt 0) {
+      Write-Host "  [WARNING] Found $($obj.Parameters.Count) remaining SSM parameter(s) under $pathPrefix" -ForegroundColor Yellow
+      Write-Host "  These may not block deployment but should be cleaned up manually if needed." -ForegroundColor Yellow
+    } else {
+      Write-Host "  [OK] No SSM parameters found under: $pathPrefix" -ForegroundColor Green
+    }
+  } else {
+    Write-Host "  [OK] No SSM parameters found or path does not exist" -ForegroundColor Green
+  }
+} catch {
+  Write-Host "  Warning: Could not verify SSM parameter cleanup: $_" -ForegroundColor Yellow
+}
+
+# Check for remaining S3 buckets
+Write-Host "Verifying S3 bucket cleanup..." -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  $listCmd = @("s3api","list-buckets","--output","json")
+  if ($AwsProfile) { $listCmd += @("--profile", $AwsProfile) }
+  $bucketsJson = & aws $listCmd 2>&1
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $bucketsJson) {
+    $bucketsObj = $bucketsJson | ConvertFrom-Json
+    $remainingBuckets = @()
+    foreach ($bucket in $bucketsObj.Buckets) {
+      if ($bucket.Name -like "$stackPrefix*") {
+        $remainingBuckets += $bucket.Name
+      }
+    }
+    
+    if ($remainingBuckets.Count -gt 0) {
+      Write-Host "  [WARNING] Found $($remainingBuckets.Count) remaining S3 bucket(s):" -ForegroundColor Yellow
+      foreach ($bucket in $remainingBuckets) {
+        Write-Host "    - $bucket" -ForegroundColor Yellow
+      }
+      Write-Host "  These may block deployment. You may need to manually empty and delete them." -ForegroundColor Yellow
+    } else {
+      Write-Host "  [OK] No S3 buckets found with prefix: $stackPrefix" -ForegroundColor Green
+    }
+  }
+} catch {
+  Write-Host "  Warning: Could not verify S3 bucket cleanup: $_" -ForegroundColor Yellow
+}
+
+# Check for remaining CloudWatch Log Groups
+Write-Host "Verifying CloudWatch Log Groups cleanup..." -ForegroundColor Cyan
+try {
+  $oldErrorAction = $ErrorActionPreference
+  $ErrorActionPreference = "SilentlyContinue"
+  $projectEnvSlash = "$Project/$Environment"
+  $projectEnvDash = "$Project-$Environment"
+  $verifyCmd = @("logs","describe-log-groups","--region",$Region,"--output","json","--max-items","10")
+  if ($AwsProfile) { $verifyCmd += @("--profile", $AwsProfile) }
+  $logGroupsJson = & aws $verifyCmd 2>&1
+  $ErrorActionPreference = $oldErrorAction
+  
+  if ($LASTEXITCODE -eq 0 -and $logGroupsJson) {
+    try {
+      $logGroupsObj = $logGroupsJson | ConvertFrom-Json
+      $remainingLogGroups = @()
+      foreach ($lg in $logGroupsObj.logGroups) {
+        $lgName = $lg.logGroupName
+        if ($lgName -like "*$stackPrefix*" -or
+            $lgName -like "/aws/connect/$projectEnvSlash/*" -or
+            $lgName -like "/aws/connect/$projectEnvDash/*" -or
+            $lgName -like "/aws/lambda/$projectEnvDash-*" -or
+            $lgName -like "/aws/lambda/$projectEnvDash-*/*") {
+          $remainingLogGroups += $lgName
+        }
+      }
+      
+      if ($remainingLogGroups.Count -gt 0) {
+        Write-Host "  [WARNING] Found $($remainingLogGroups.Count) remaining CloudWatch Log Group(s):" -ForegroundColor Yellow
+        foreach ($lg in $remainingLogGroups) {
+          Write-Host "    - $lg" -ForegroundColor Yellow
+        }
+        Write-Host "  These may not block deployment but consume storage. Delete manually if needed." -ForegroundColor Yellow
+      } else {
+        Write-Host "  [OK] No CloudWatch Log Groups found matching patterns for: $stackPrefix" -ForegroundColor Green
+      }
+    } catch {
+      Write-Host "  Warning: Could not parse log groups response: $_" -ForegroundColor Yellow
+    }
+  }
+} catch {
+  Write-Host "  Warning: Could not verify CloudWatch Log Groups cleanup: $_" -ForegroundColor Yellow
+}
+
+Write-Host ""
 Write-Host "===========================================" -ForegroundColor Cyan
 Write-Host "Teardown completed." -ForegroundColor Green
 Write-Host "===========================================" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Next steps:" -ForegroundColor Cyan
+Write-Host "  1. Wait a few minutes for asynchronous deletions (Connect instances, etc.) to complete" -ForegroundColor Gray
+Write-Host "  2. Run deploy.ps1 to perform a clean deployment" -ForegroundColor Gray
+Write-Host "  3. If any resources remain, check the warnings above and clean them up manually" -ForegroundColor Gray
+Write-Host ""

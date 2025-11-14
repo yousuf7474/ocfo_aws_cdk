@@ -63,14 +63,6 @@
         },
         "useDynamic": true
       },
-      "Prompts": {
-        "position": {
-          "x": 117.6,
-          "y": 483.2
-        },
-        "isFriendlyName": true,
-        "dynamicParams": []
-      },
       "e46f3398-841b-4bb6-920d-6262d983a38f": {
         "position": {
           "x": 840,
@@ -84,6 +76,45 @@
           "x": 913.6,
           "y": 884.8
         }
+      },
+      "713e3693-ba34-489a-a627-0e3bc4baed16": {
+        "position": {
+          "x": 589.6,
+          "y": 432.8
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "eafb6b1d-e36a-430b-b19c-ab56724e034f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          },
+          {
+            "id": "b09c958a-406a-4af9-b8a4-42cd04fc2c42",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option2"
+          }
+        ]
       },
       "FAQs Hold Music": {
         "position": {
@@ -147,44 +178,13 @@
           "value": "min"
         }
       },
-      "713e3693-ba34-489a-a627-0e3bc4baed16": {
+      "Prompts": {
         "position": {
-          "x": 589.6,
-          "y": 432.8
+          "x": 117.6,
+          "y": 483.2
         },
-        "parameters": {
-          "LexV2Bot": {
-            "AliasArn": {
-              "useDynamic": true
-            }
-          }
-        },
-        "dynamicMetadata": {
-          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
-          "x-amz-lex:audio:end-timeout-ms:*:*": false
-        },
-        "useDynamicLexBotArn": true,
-        "lexV2BotName": "",
-        "conditionMetadata": [
-          {
-            "id": "4ece3459-72b1-4a6e-8af5-f79dedc3a7d3",
-            "operator": {
-              "name": "Equals",
-              "value": "Equals",
-              "shortDisplay": "="
-            },
-            "value": "option1"
-          },
-          {
-            "id": "01210d37-bf92-4f90-a35d-6045c881c2be",
-            "operator": {
-              "name": "Equals",
-              "value": "Equals",
-              "shortDisplay": "="
-            },
-            "value": "option2"
-          }
-        ]
+        "isFriendlyName": true,
+        "dynamicParams": []
       }
     },
     "Annotations": [],
@@ -290,28 +290,6 @@
     },
     {
       "Parameters": {
-        "Attributes": {
-          "prmCallbackConfrm": "<speak>\n<prosody rate=\"95%\">\n<p> You will be called back when the next agent is available. </p>\n</prosody>\n</speak>",
-          "prmInvalidNum": "<speak>\n<prosody rate=\"95%\">\n<p> The number entered is invalid. Please try again. </p>\n</prosody>\n</speak>",
-          "prmError": "<speak>\n<prosody rate=\"95%\">\n<p> Something went wrong. Goodbye. </p>\n</prosody>\n</speak>",
-          "prmCallback": "<speak>\n<prosody rate=\"95%\">\n<p> Press or say 1, if you want to receieve a callback when an agent is available. Press or say 2, to remain in queue. </p> \n</prosody>\n</speak>"
-        },
-        "TargetContact": "Current"
-      },
-      "Identifier": "Prompts",
-      "Type": "UpdateContactAttributes",
-      "Transitions": {
-        "NextAction": "FAQs Hold Music",
-        "Errors": [
-          {
-            "NextAction": "FAQs Hold Music",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
         "StoreInput": "True",
         "InputTimeLimitSeconds": "5",
         "Text": "Enter the number you would like to be called back at.",
@@ -346,6 +324,53 @@
       "Identifier": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
       "Type": "EndFlowExecution",
       "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "prmCallback",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+        "Conditions": [
+          {
+            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          },
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
     },
     {
       "Parameters": {
@@ -403,46 +428,22 @@
     },
     {
       "Parameters": {
-        "SSML": "prmCallback",
-        "LexV2Bot": {
-          "AliasArn": "$.Attributes.CallbackLexBot"
+        "Attributes": {
+          "prmCallbackConfrm": "<speak>\n<prosody rate=\"95%\">\n<p> You will be called back when the next agent is available. </p>\n</prosody>\n</speak>",
+          "prmInvalidNum": "<speak>\n<prosody rate=\"95%\">\n<p> The number entered is invalid. Please try again. </p>\n</prosody>\n</speak>",
+          "prmError": "<speak>\n<prosody rate=\"95%\">\n<p> Something went wrong. Goodbye. </p>\n</prosody>\n</speak>",
+          "prmCallback": "<speak>\n<prosody rate=\"95%\">\n<p> Press or say 1, if you want to receieve a callback when an agent is available. Press or say 2, to remain in queue. </p> \n</prosody>\n</speak>",
+          "CallbackLexBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS"
         },
-        "LexSessionAttributes": {
-          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
-          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
-        }
+        "TargetContact": "Current"
       },
-      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
-      "Type": "ConnectParticipantWithLexBot",
+      "Identifier": "Prompts",
+      "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-        "Conditions": [
-          {
-            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "option1"
-              ]
-            }
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "option2"
-              ]
-            }
-          }
-        ],
+        "NextAction": "FAQs Hold Music",
         "Errors": [
           {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "ErrorType": "NoMatchingCondition"
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "NextAction": "FAQs Hold Music",
             "ErrorType": "NoMatchingError"
           }
         ]

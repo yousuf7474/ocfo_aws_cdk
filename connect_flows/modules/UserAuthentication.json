@@ -1,0 +1,288 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "c10c472f-dc63-40a0-8c37-85b8a18cf11c",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -116.8,
+      "y": 19.2
+    },
+    "ActionMetadata": {
+      "c10c472f-dc63-40a0-8c37-85b8a18cf11c": {
+        "position": {
+          "x": -15.2,
+          "y": 32.8
+        }
+      },
+      "7c8b3324-570d-4f27-bbf0-31884c4550d9": {
+        "position": {
+          "x": 4.8,
+          "y": 264
+        }
+      },
+      "Send SMS": {
+        "position": {
+          "x": 289.6,
+          "y": 265.6
+        },
+        "isFriendlyName": true
+      },
+      "7247bd70-f00e-463b-b3b2-d1d9cd43a0ea": {
+        "position": {
+          "x": 1403.2,
+          "y": 69.6
+        }
+      },
+      "3ebf7cd6-a15e-449e-9e6c-12e96972ed1c": {
+        "position": {
+          "x": 1800,
+          "y": 548.8
+        }
+      },
+      "Found Number?": {
+        "position": {
+          "x": 603.2,
+          "y": 260.8
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "64e76048-4b5b-4b7d-8de1-c1f2622ae615",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "ab8c21f2-dc92-40d7-a883-5408a15d2ca4": {
+        "position": {
+          "x": 1492,
+          "y": 524.8
+        }
+      },
+      "9f9e1df6-322e-4974-a00a-e1fff45a999f": {
+        "position": {
+          "x": 1246.4,
+          "y": 548.8
+        },
+        "parameters": {
+          "QueueId": {
+            "displayName": "BasicQueue"
+          }
+        },
+        "queue": {
+          "text": "BasicQueue"
+        }
+      },
+      "CodeVerified?": {
+        "position": {
+          "x": 936.8,
+          "y": 66.4
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "645b5ee5-ac4d-4552-8963-0aaf4912280a",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "a776ed18-4bb0-48a3-a50a-20a7198b34a6": {
+        "position": {
+          "x": 1245.6,
+          "y": 248
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "UserAuthentication",
+    "description": "",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "c10c472f-dc63-40a0-8c37-85b8a18cf11c",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "7c8b3324-570d-4f27-bbf0-31884c4550d9"
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "Before we proceed, we need to verify your identity. We’ll send a 4-digit code to your government-issued cell phone. Please enter the code when you receive it."
+      },
+      "Identifier": "7c8b3324-570d-4f27-bbf0-31884c4550d9",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Send SMS",
+        "Errors": [
+          {
+            "NextAction": "Send SMS",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "Send SMS to the gov provided cell number"
+      },
+      "Identifier": "Send SMS",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Found Number?",
+        "Errors": [
+          {
+            "NextAction": "Found Number?",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "7247bd70-f00e-463b-b3b2-d1d9cd43a0ea",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {},
+      "Identifier": "3ebf7cd6-a15e-449e-9e6c-12e96972ed1c",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.isFound"
+      },
+      "Identifier": "Found Number?",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "9f9e1df6-322e-4974-a00a-e1fff45a999f",
+        "Conditions": [
+          {
+            "NextAction": "CodeVerified?",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "9f9e1df6-322e-4974-a00a-e1fff45a999f",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "ab8c21f2-dc92-40d7-a883-5408a15d2ca4",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "3ebf7cd6-a15e-449e-9e6c-12e96972ed1c",
+        "Errors": [
+          {
+            "NextAction": "3ebf7cd6-a15e-449e-9e6c-12e96972ed1c",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "3ebf7cd6-a15e-449e-9e6c-12e96972ed1c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/1f3b66e0-dcb3-4240-81b8-21a3d67cf0e3"
+      },
+      "Identifier": "9f9e1df6-322e-4974-a00a-e1fff45a999f",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "ab8c21f2-dc92-40d7-a883-5408a15d2ca4",
+        "Errors": [
+          {
+            "NextAction": "ab8c21f2-dc92-40d7-a883-5408a15d2ca4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.isCodeVerified"
+      },
+      "Identifier": "CodeVerified?",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "a776ed18-4bb0-48a3-a50a-20a7198b34a6",
+        "Conditions": [
+          {
+            "NextAction": "7247bd70-f00e-463b-b3b2-d1d9cd43a0ea",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "a776ed18-4bb0-48a3-a50a-20a7198b34a6",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "The code you entered is wrong, please wait in queue for the next available  agent"
+      },
+      "Identifier": "a776ed18-4bb0-48a3-a50a-20a7198b34a6",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "9f9e1df6-322e-4974-a00a-e1fff45a999f",
+        "Errors": [
+          {
+            "NextAction": "9f9e1df6-322e-4974-a00a-e1fff45a999f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

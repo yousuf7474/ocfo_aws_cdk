@@ -1,6 +1,6 @@
 {
   "Version": "2019-10-30",
-  "StartAction": "Prompts",
+  "StartAction": "LexBot and Prompts",
   "Metadata": {
     "entryPointPosition": {
       "x": 52,
@@ -63,20 +63,6 @@
         },
         "useDynamic": true
       },
-      "Prompts": {
-        "position": {
-          "x": 102.4,
-          "y": 470.4
-        },
-        "isFriendlyName": true,
-        "dynamicParams": []
-      },
-      "acc503ef-f01b-47f9-ae22-7c7fd71700ae": {
-        "position": {
-          "x": 913.6,
-          "y": 884.8
-        }
-      },
       "e46f3398-841b-4bb6-920d-6262d983a38f": {
         "position": {
           "x": 840,
@@ -84,6 +70,59 @@
         },
         "conditionMetadata": [],
         "countryCodePrefix": "+1"
+      },
+      "acc503ef-f01b-47f9-ae22-7c7fd71700ae": {
+        "position": {
+          "x": 913.6,
+          "y": 884.8
+        }
+      },
+      "713e3693-ba34-489a-a627-0e3bc4baed16": {
+        "position": {
+          "x": 589.6,
+          "y": 432.8
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "1a2ed593-2892-4806-9c48-17bb5405d763",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          },
+          {
+            "id": "c2dde2cd-a1e9-4687-8662-b4a2fbabc756",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option2"
+          }
+        ]
+      },
+      "LexBot and Prompts": {
+        "position": {
+          "x": 102.4,
+          "y": 470.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
       },
       "FAQs Hold Music": {
         "position": {
@@ -93,15 +132,16 @@
         "isFriendlyName": true,
         "parameters": {
           "Messages": [
+            null,
             {
               "PromptId": {
-                "displayName": "ShortMusic.wav"
+                "displayName": "shortmusic15.wav"
               }
             },
             null,
             {
               "PromptId": {
-                "displayName": "ShortMusic.wav"
+                "displayName": "shortmusic15.wav"
               }
             }
           ],
@@ -111,35 +151,19 @@
         },
         "audio": [
           {
-            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf",
-            "text": "ShortMusic.wav",
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
             "type": "Prompt"
           },
           {
-            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf",
-            "text": "ShortMusic.wav",
+            "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402",
+            "text": "shortmusic15.wav",
             "type": "Prompt"
           }
         ],
         "timeoutUnit": {
           "value": "min"
         }
-      },
-      "713e3693-ba34-489a-a627-0e3bc4baed16": {
-        "position": {
-          "x": 589.6,
-          "y": 432.8
-        },
-        "conditionMetadata": [
-          {
-            "id": "0cc2d3dd-37f8-44ed-b340-5dffa2b605d2",
-            "value": "1"
-          },
-          {
-            "id": "9c761e90-4804-4613-bc25-cb14d1816086",
-            "value": "2"
-          }
-        ]
       }
     },
     "Annotations": [],
@@ -245,33 +269,6 @@
     },
     {
       "Parameters": {
-        "Attributes": {
-          "prmCallbackConfrm": "<speak>\n<prosody rate=\"95%\">\n<p> You will be called back when the next agent is available. </p>\n</prosody>\n</speak>",
-          "prmInvalidNum": "<speak>\n<prosody rate=\"95%\">\n<p> The number entered is invalid. Please try again. </p>\n</prosody>\n</speak>",
-          "prmError": "<speak>\n<prosody rate=\"95%\">\n<p> Something went wrong. Goodbye. </p>\n</prosody>\n</speak>"
-        },
-        "TargetContact": "Current"
-      },
-      "Identifier": "Prompts",
-      "Type": "UpdateContactAttributes",
-      "Transitions": {
-        "NextAction": "FAQs Hold Music",
-        "Errors": [
-          {
-            "NextAction": "FAQs Hold Music",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {},
-      "Identifier": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-      "Type": "EndFlowExecution",
-      "Transitions": {}
-    },
-    {
-      "Parameters": {
         "StoreInput": "True",
         "InputTimeLimitSeconds": "5",
         "Text": "Enter the number you would like to be called back at.",
@@ -302,16 +299,95 @@
       }
     },
     {
+      "Parameters": {},
+      "Identifier": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+      "Type": "EndFlowExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "prmCallback",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+        "Conditions": [
+          {
+            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          },
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmCallbackConfrm": "<speak>\n<prosody rate=\"95%\">\n<p> You will be called back when the next agent is available. </p>\n</prosody>\n</speak>",
+          "prmInvalidNum": "<speak>\n<prosody rate=\"95%\">\n<p> The number entered is invalid. Please try again. </p>\n</prosody>\n</speak>",
+          "prmError": "<speak>\n<prosody rate=\"95%\">\n<p> Something went wrong. Goodbye. </p>\n</prosody>\n</speak>",
+          "CallbackLexBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS",
+          "prmCallback": "<speak>\n<prosody rate=\"95%\">\n<p> Press or say 1, if you want to receieve a callback when an agent is available. Press or say 2, to remain in queue. </p> \n</prosody>\n</speak>"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "LexBot and Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "FAQs Hold Music",
+        "Errors": [
+          {
+            "NextAction": "FAQs Hold Music",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
       "Parameters": {
         "Messages": [
           {
-            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf"
+            "Text": "The current wait time is {{$.Metrics.Queue.OldestContactAge}} seconds."
+          },
+          {
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
           },
           {
             "SSML": "<speak>\n<prosody rate=\"90%\">\n<p> Debt related to DPW boot, towing, and impound is governed by the provisions of the \"DMV Immobilization Act of 2013.\" </p>\n<p> All DMV fines and penalties must be resolved before a vehicle can be released from boot or impound. </p>\n</prosody>\n</speak>"
           },
           {
-            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/4b363246-983d-43b0-a9f0-3164c3898abf"
+            "PromptId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/prompt/6655b5ac-bae7-4312-87a5-0e3aa5c4d402"
           },
           {
             "SSML": "<speak>\n<prosody rate=\"95%\">\n<p> When considering a payment arrangement, CCU requires a minimum balance due of $350 and a minimum down payment of 25 percent. </p>\n<p> Additional payment options may be discussed with CCU Collection Representatives or Management. </p>\n</prosody>\n</speak>"
@@ -338,52 +414,6 @@
         "Errors": [
           {
             "NextAction": "713e3693-ba34-489a-a627-0e3bc4baed16",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "Text": "Press 1 if you want to receieve a callback when an agent is available. Press 2 to remain in queue",
-        "StoreInput": "False",
-        "InputTimeLimitSeconds": "5"
-      },
-      "Identifier": "713e3693-ba34-489a-a627-0e3bc4baed16",
-      "Type": "GetParticipantInput",
-      "Transitions": {
-        "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-        "Conditions": [
-          {
-            "NextAction": "e46f3398-841b-4bb6-920d-6262d983a38f",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "1"
-              ]
-            }
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "2"
-              ]
-            }
-          }
-        ],
-        "Errors": [
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "ErrorType": "InputTimeLimitExceeded"
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
-            "ErrorType": "NoMatchingCondition"
-          },
-          {
-            "NextAction": "acc503ef-f01b-47f9-ae22-7c7fd71700ae",
             "ErrorType": "NoMatchingError"
           }
         ]

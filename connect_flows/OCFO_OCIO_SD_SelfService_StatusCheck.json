@@ -121,7 +121,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "c03e16e2-7716-43d0-86db-2731a84c20bf",
+            "id": "56cb6e8d-06ae-42d8-8d6c-a2f9d67347cd",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -140,7 +140,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "6f126fcc-0fc1-4162-8b85-8838eed7aa3e",
+            "id": "4e251753-152b-49ae-b459-b86b8675689f",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -173,7 +173,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "915fb5a4-f5d7-426c-80de-843ede6a71fd",
+            "id": "313dfb85-7b83-4a57-8498-77e2a7e79631",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -192,7 +192,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "858640fb-c6f5-439c-92c0-6d18e3b2823e",
+            "id": "14448a10-ca2d-4b85-8d2d-7d9331530a2c",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -231,7 +231,7 @@
         "isFriendlyName": true,
         "conditionMetadata": [
           {
-            "id": "07c948f5-fbdd-405c-8cbc-7e8a977b2e19",
+            "id": "9ac95ef3-71a9-4163-9ec8-c5013e5fd293",
             "value": "1"
           }
         ]
@@ -251,7 +251,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "9a08ca50-893a-430f-9bc5-5e3c47219976",
+            "id": "e85b5c98-cabd-4da3-a89b-cf64d6426cce",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -329,7 +329,7 @@
         "isFriendlyName": true,
         "conditionMetadata": [
           {
-            "id": "62f158e4-8cb3-47f7-a18c-81ae6c7128fb",
+            "id": "1791206d-0a18-426a-bf87-75fe1e46ecd7",
             "value": "1"
           }
         ]
@@ -368,7 +368,7 @@
         "conditions": [],
         "conditionMetadata": [
           {
-            "id": "02a1ea3e-108c-4bbd-9baa-ad9d27760dd0",
+            "id": "3a0f8234-7321-4171-95f5-4c93289ccf5b",
             "operator": {
               "name": "Equals",
               "value": "Equals",
@@ -403,7 +403,7 @@
     "name": "OCFO_OCIO_SD_SelfService_StatusCheck",
     "description": "",
     "type": "contactFlow",
-    "status": "published",
+    "status": "PUBLISHED",
     "hash": {}
   },
   "Actions": [
