@@ -177,6 +177,7 @@ $env:VpcId = 'vpc-xxxxx'                     # Alternative parameter name for de
 $env:DDB_ENDPOINT = 'https://dynamodb.region.amazonaws.com'  # DynamoDB VPC endpoint (if using VPC)
 $env:S3_ENDPOINT = 'https://s3.region.amazonaws.com'        # S3 VPC endpoint (if using VPC)
 $env:SubnetType = 'PRIVATE_WITH_EGRESS'      # Subnet type for Lambda VPC deployment (PRIVATE_WITH_EGRESS, PRIVATE_ISOLATED, ISOLATED)
+$env:RETAIN_CONNECT_INSTANCE = 'true'        # Retain Connect instance/SLR on stack deletion (default 'false')
 ```
 
 **CDK context** (set automatically by scripts, or manually for direct CDK commands):
@@ -190,6 +191,7 @@ $env:CDK_DEFAULT_REGION  = 'us-east-1'
 The app uses CDK context for configuration:
 - `-c project=dc-ocfo` - Project identifier used for resource naming
 - `-c environment=dev` - Environment name (dev, staging, prod, etc.)
+- `-c retain_connect_instance=true|false` - Mirrors `RETAIN_CONNECT_INSTANCE` env var
 
 ### SSM Parameter Organization
 

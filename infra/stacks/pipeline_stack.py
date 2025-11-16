@@ -28,6 +28,7 @@ class PipelineStack(Stack):
         repository_full_name: str,
         branch_name: str,
         use_kms: bool,
+        retain_connect_instance: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
         **kwargs,
@@ -84,6 +85,7 @@ class PipelineStack(Stack):
             "AWS_ACCOUNT_ID": os.getenv("AWS_ACCOUNT_ID", ""),
             # Our toggle for conditional KMS usage
             "USE_KMS": "true" if use_kms else "false",
+            "RETAIN_CONNECT_INSTANCE": "true" if retain_connect_instance else "false",
         }
         if use_kms:
             # Propagate KMS ARNs to the synth environment only when enabled
@@ -102,7 +104,13 @@ class PipelineStack(Stack):
                 "pip install -r requirements.txt",
                 "npm install -g aws-cdk@2",
                 # Pass use_kms also via context for robustness (in addition to env)
-                "cdk synth -c project=%s -c environment=%s -c use_kms=%s" % (project, environment_name, "true" if use_kms else "false"),
+                "cdk synth -c project=%s -c environment=%s -c use_kms=%s -c retain_connect_instance=%s"
+                % (
+                    project,
+                    environment_name,
+                    "true" if use_kms else "false",
+                    "true" if retain_connect_instance else "false",
+                ),
             ],
             primary_output_directory="infra/cdk.out",
             env=synth_env,
@@ -179,6 +187,7 @@ class PipelineStack(Stack):
             environment_name=environment_name,
             env=cdk.Environment(account=self.account, region=self.region),
             use_kms=use_kms,
+            retain_connect_instance=retain_connect_instance,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )

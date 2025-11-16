@@ -26,6 +26,7 @@ class DeployStage(Stage):
         project: str,
         environment_name: str,
         use_kms: bool,
+        retain_connect_instance: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
         **kwargs,
@@ -43,6 +44,7 @@ class DeployStage(Stage):
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
+            retain_connect_instance=retain_connect_instance,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )

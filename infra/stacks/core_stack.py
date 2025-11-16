@@ -22,6 +22,7 @@ class CoreStack(Stack):
         project: str,
         environment_name: str,
         use_kms: bool = True,
+        retain_connect_instance: bool = False,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
         **kwargs,
@@ -93,6 +94,8 @@ class CoreStack(Stack):
             trimmed = sanitized[:max_suffix_length] if max_suffix_length > 0 else sanitized
             return trimmed or self.account
 
+        retention_policy = cdk.CfnDeletionPolicy.RETAIN if retain_connect_instance else cdk.CfnDeletionPolicy.DELETE
+
         connect_service_linked_role = iam.CfnServiceLinkedRole(
             self,
             "AmazonConnectServiceLinkedRole",
@@ -100,7 +103,8 @@ class CoreStack(Stack):
             description="Service-linked role required for Amazon Connect to access AWS resources",
             custom_suffix=build_connect_slr_suffix(project, environment_name),
         )
-        connect_service_linked_role.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+        connect_service_linked_role.cfn_options.deletion_policy = retention_policy
+        connect_service_linked_role.cfn_options.update_replace_policy = retention_policy
 
         # Amazon Connect instance
         # Note: If an instance already exists, import via SSM/Context instead. Here we create a new one.
@@ -120,7 +124,8 @@ class CoreStack(Stack):
             instance_alias=f"{project}-{environment_name}",
         )
         # Prevent accidental deletion - Connect instances must be manually cleaned up
-        self.connect_instance.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+        self.connect_instance.cfn_options.deletion_policy = retention_policy
+        self.connect_instance.cfn_options.update_replace_policy = retention_policy
         self.connect_instance.node.add_dependency(connect_service_linked_role)
 
         # Log group for flows

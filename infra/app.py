@@ -44,6 +44,12 @@ use_kms = _parse_bool(
     os.getenv("USE_KMS", None) if os.getenv("USE_KMS", None) is not None else app.node.try_get_context("use_kms"),
     default=True,
 )
+retain_connect_instance = _parse_bool(
+    os.getenv("RETAIN_CONNECT_INSTANCE", None)
+    if os.getenv("RETAIN_CONNECT_INSTANCE", None) is not None
+    else app.node.try_get_context("retain_connect_instance"),
+    default=False,
+)
 
 # KMS key ARNs are only required when USE_KMS=true
 s3_kms_key_arn = ""
@@ -63,6 +69,7 @@ PipelineStack(
     repository_full_name=require_env("REPOSITORY_FULL_NAME"),
     branch_name=require_env("REPOSITORY_BRANCH"),
     use_kms=use_kms,
+    retain_connect_instance=retain_connect_instance,
     # KMS key ARNs (only used when use_kms=True)
     s3_kms_key_arn=s3_kms_key_arn,
     default_kms_key_arn=default_kms_key_arn,
