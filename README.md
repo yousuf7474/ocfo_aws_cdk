@@ -331,3 +331,21 @@ To remove all stacks and resources:
 ```
 
 The destroy script handles stack deletion in reverse dependency order and includes cleanup verification. Use the `-RemoveBootstrap` switch to also remove CDK bootstrap resources (use with caution).
+
+
+
+$env:AWS_REGION = 'us-east-1'
+$env:AWS_DEFAULT_REGION = 'us-east-1'
+$env:AWS_SDK_LOAD_CONFIG = '1'
+$env:PROJECT        = 'ocio-cdk'
+$env:ENVIRONMENT    = 'dev'
+$env:AWS_ACCOUNT_ID = '538393771272'
+$env:AWS_PROFILE    = 'ocfo_dev'
+$env:CODESTAR_CONNECTION_ARN = 'arn:aws:codeconnections:us-east-1:538393771272:connection/e647389d-8150-4330-8ac1-bffb81753db8'
+$env:VpcId = 'vpc-0c61a173fa86ac820' 
+$env:DEFAULT_KMS_KEY_ARN = 'arn:aws:kms:us-east-1:061051261798:key/dc117711-354c-4db6-96d3-dccb4673220c'
+$env:S3_KMS_KEY_ARN = 'arn:aws:kms:us-east-1:061051261798:key/5f8df121-c8bd-4c0a-9a77-ccfce821433e'
+$env:REPOSITORY_FULL_NAME = 'OCFO/Ocio_Aws_Connect'
+$env:REPOSITORY_BRANCH = 'main'
+$env:ENABLE_CDK_NAG = '0'
+$env:SKIP_DOCKER_BUNDLING = '0'

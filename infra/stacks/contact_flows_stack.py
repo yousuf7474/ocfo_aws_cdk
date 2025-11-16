@@ -1,6 +1,6 @@
 import copy
 import json
-from typing import Any, Dict
+from typing import Any, Dict, Set
 
 import aws_cdk as cdk
 from aws_cdk import Stack, aws_connect as connect, aws_ssm as ssm
@@ -17,9 +17,11 @@ def replace_values(obj: Any, mapping: Dict[str, str]) -> Any:
         if "{{resolve:ssm:" in obj:
             return obj
         for key, param_name in mapping.items():
-            # Replace literal ARN occurrences with SSM dynamic token
-            if key in obj:
-                obj = obj.replace(key, f"{{{{resolve:ssm:{param_name}}}}}")
+            if not param_name:
+                continue
+            # Replace only when the entire string matches the known ARN/label
+            if obj == key:
+                return f"{{{{resolve:ssm:{param_name}}}}}"
         return obj
     return obj
 
@@ -234,25 +236,31 @@ class ContactFlowsStack(Stack):
             return obj
 
         def _normalize_actions(data: Dict[str, Any], *, allow_input_timeout_error: bool) -> Dict[str, Any]:
-            import re
+            _ = allow_input_timeout_error
             actions = data.get("Actions")
             if not isinstance(actions, list):
                 return data
 
             # First pass: sanitize identifiers and build mapping
             id_map: Dict[str, str] = {}
+            used_ids: Set[str] = set()
             for idx, action in enumerate(actions):
                 if not isinstance(action, dict):
                     continue
                 raw_id = action.get("Identifier")
-                if not isinstance(raw_id, str):
-                    sanitized = f"Action{idx}"
+                if isinstance(raw_id, str) and raw_id.strip():
+                    sanitized = raw_id
                 else:
-                    # Valid identifiers: letters, numbers, dash, underscore
-                    if re.match(r"^[A-Za-z0-9_-]+$", raw_id):
-                        sanitized = raw_id
-                    else:
-                        sanitized = f"Action{idx}"
+                    sanitized = f"Action{idx}"
+                if sanitized in used_ids:
+                    base_id = sanitized or f"Action{idx}"
+                    counter = 1
+                    candidate = f"{base_id}_{counter}"
+                    while candidate in used_ids:
+                        counter += 1
+                        candidate = f"{base_id}_{counter}"
+                    sanitized = candidate
+                used_ids.add(sanitized)
                 id_map[str(raw_id)] = sanitized
                 action["Identifier"] = sanitized
 
@@ -262,99 +270,14 @@ class ContactFlowsStack(Stack):
                     continue
                 params = action.get("Parameters")
                 if isinstance(params, dict):
-                    # Replace any literal QueueId ARN with dynamic attribute reference
-                    qid = params.get("QueueId")
-                    if isinstance(qid, str) and qid.startswith("arn:aws:connect:"):
-                        params["QueueId"] = "$.Attributes.SearchQueue"
-
-                    # Replace FlowModuleId with SSM ID parameters
-                    fmid = params.get("FlowModuleId")
-                    if isinstance(fmid, str):
-                        identifier = action.get("Identifier", "")
-                        # Map to correct module ID param based on identifier hint
-                        ident_lower = identifier.lower()
-                        if "broadcast" in ident_lower:
-                            params["FlowModuleId"] = f"{{{{resolve:ssm:{module_params['broadcast']}/id}}}}"
-                        elif "sms" in ident_lower and "sms" in module_params:
-                            params["FlowModuleId"] = f"{{{{resolve:ssm:{module_params['sms']}/id}}}}"
-                        else:
-                            params["FlowModuleId"] = f"{{{{resolve:ssm:{module_params['emergency']}/id}}}}"
-
-                    # Replace LambdaFunctionARN with per-function SSM param if available, otherwise fallback to single param
-                    if "LambdaFunctionARN" in params:
-                        val = params.get("LambdaFunctionARN")
-                        # Try to parse a function name from ARN
-                        fn_name: str | None = None
-                        if isinstance(val, str) and val.startswith("arn:aws:lambda:"):
-                            m = re.search(r"arn:aws:lambda:[^:]+:\d+:function:([A-Za-z0-9-_]+)", val)
-                            if m:
-                                fn_name = m.group(1)
-                        # If not ARN, keep existing unless we have a generic single param to inject
-                        if fn_name and lambda_params_by_name:
-                            # Normalize by stripping project-environment prefix when present; the flows may contain fully-qualified names
-                            pe_prefix = f"{project}-{environment_name}-"
-                            if fn_name.startswith(pe_prefix):
-                                base = fn_name[len(pe_prefix) :]
-                            else:
-                                base = fn_name
-                            target_param = lambda_params_by_name.get(base)
-                            if target_param:
-                                params["LambdaFunctionARN"] = f"{{{{resolve:ssm:{target_param}}}}}"
-                        elif lambda_arn_param:
-                            params["LambdaFunctionARN"] = f"{{{{resolve:ssm:{lambda_arn_param}}}}}"
-
-                    # Event hooks mapping: preserve other hooks and replace only keys present
-                    ev = params.get("EventHooks")
-                    if isinstance(ev, dict):
-                        # CustomerQueue → in-queue flow param (only if present)
-                        if "CustomerQueue" in ev:
-                            target_param_name = (
-                                ccu_customer_queue_param.parameter_name if ccu_customer_queue_param is not None else inqueue_param
-                            )
-                            ev["CustomerQueue"] = f"{{{{resolve:ssm:{target_param_name}}}}}"
-                        # Preserve and parametrize survey hook if present (only if present)
-                        if survey_flow_param and "CustomerRemaining" in ev:
-                            ev["CustomerRemaining"] = f"{{{{resolve:ssm:{survey_flow_param}}}}}"
-                        # Remove any unsupported keys (if any)
-                        for k in list(ev.keys()):
-                            if k not in ("CustomerQueue", "CustomerRemaining"):
-                                del ev[k]
-
-                    # Wisdom Assistant override
-                    # Check if WisdomAssistantArn exists and contains hardcoded ARN from wrong region/account
                     wisdom_arn = params.get("WisdomAssistantArn")
                     if isinstance(wisdom_arn, str):
-                        # Check if it's the hardcoded ARN from us-west-2 that needs to be replaced
-                        if "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d" in wisdom_arn:
-                            if wisdom_assistant_param:
-                                # Replace with SSM parameter reference
+                        if wisdom_assistant_param:
+                            if "arn:aws:wisdom:" in wisdom_arn and not wisdom_arn.startswith("{{resolve:ssm:"):
                                 params["WisdomAssistantArn"] = f"{{{{resolve:ssm:{wisdom_assistant_param}}}}}"
-                            else:
-                                # No Wisdom configured: convert action to a simple message so the flow remains valid
-                                action["Type"] = "MessageParticipant"
-                                action["Parameters"] = {"Text": "Knowledge assistant is not configured in this environment."}
-                        elif wisdom_assistant_param and not wisdom_arn.startswith("{{resolve:ssm:"):
-                            # If it's not already an SSM reference and we have a param, replace it
-                            params["WisdomAssistantArn"] = f"{{{{resolve:ssm:{wisdom_assistant_param}}}}}"
-                        elif not wisdom_assistant_param:
-                            # If no Wisdom available, convert to a harmless message action
+                        else:
                             action["Type"] = "MessageParticipant"
                             action["Parameters"] = {"Text": "Knowledge assistant is not configured in this environment."}
-
-                    # Lex alias override inside LexV2Bot
-                    lex_cfg = params.get("LexV2Bot")
-                    if isinstance(lex_cfg, dict):
-                        alias_arn = lex_cfg.get("AliasArn")
-                        if isinstance(alias_arn, str):
-                            # Detect which alias and replace with SSM
-                            if "GMDZOTMTJI" in alias_arn and lex_params and "lex_oft_menu_alias" in lex_params:
-                                lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['lex_oft_menu_alias']}}}}}"
-                            if "47RGPFICWG" in alias_arn and lex_params:
-                                # Prefer friendly key; fall back to legacy full-ARN key for backwards compatibility
-                                if "lex_ccu_faq_alias" in lex_params:
-                                    lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['lex_ccu_faq_alias']}}}}}"
-                                elif "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV" in lex_params:
-                                    lex_cfg["AliasArn"] = f"{{{{resolve:ssm:{lex_params['arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV']}}}}}"
 
                 # Fix transitions to point to sanitized identifiers
                 trans = action.get("Transitions")
@@ -403,75 +326,6 @@ class ContactFlowsStack(Stack):
                                     }
                             remapped_meta[new_key] = meta
                         metadata["ActionMetadata"] = remapped_meta
-            # Third pass: enforce required properties and missing errors
-            for action in actions:
-                if not isinstance(action, dict):
-                    continue
-                params = action.get("Parameters")
-                trans = action.get("Transitions")
-                if not isinstance(trans, dict):
-                    continue
-                # Helper to add an error entry when absent
-                def _ensure_error(err_type: str) -> None:
-                    errs = trans.get("Errors")
-                    if not isinstance(errs, list):
-                        errs = []
-                    exists = any(isinstance(e, dict) and e.get("ErrorType") == err_type for e in errs)
-                    if not exists:
-                        fallback: str | None = None
-                        na = trans.get("NextAction")
-                        if isinstance(na, str):
-                            fallback = na
-                        if fallback is None:
-                            conds = trans.get("Conditions")
-                            if isinstance(conds, list) and conds:
-                                first = conds[0]
-                                if isinstance(first, dict) and isinstance(first.get("NextAction"), str):
-                                    fallback = first["NextAction"]
-                        if fallback:
-                            errs.append({"NextAction": fallback, "ErrorType": err_type})
-                    trans["Errors"] = errs
-                a_type = action.get("Type")
-                # Participant input blocks must include a prompt/text.
-                # Only add InputValidation when StoreInput is True (menus with StoreInput False don't allow it).
-                if a_type in ("GetParticipantInput", "GetCustomerInput"):
-                    if isinstance(params, dict):
-                        # Minimal prompt text if missing
-                        if not any(k in params for k in ("PromptId", "Text", "SSML", "Media")):
-                            params["Text"] = "Please enter or say your selection."
-                        # Add minimal validation only when StoreInput is True
-                        store_input = params.get("StoreInput")
-                        if str(store_input).lower() == "true" and (
-                            "InputValidation" not in params or not isinstance(params["InputValidation"], dict)
-                        ):
-                            params["InputValidation"] = {"CustomValidation": {"MaximumLength": "20"}}
-                    # Ensure required errors for input actions (regardless of StoreInput)
-                    _ensure_error("NoMatchingError")
-                    has_time_limit = isinstance(params, dict) and params.get("InputTimeLimitSeconds") not in (None, "")
-                    store_allows_timeout = str(store_input).lower() != "true"
-                    supports_timeout_error = allow_input_timeout_error and store_allows_timeout and has_time_limit
-                    if supports_timeout_error:
-                        _ensure_error("InputTimeLimitExceeded")
-                    else:
-                        errs = trans.get("Errors")
-                        if isinstance(errs, list):
-                            errs = [
-                                e
-                                for e in errs
-                                if not (isinstance(e, dict) and e.get("ErrorType") == "InputTimeLimitExceeded")
-                            ]
-                            trans["Errors"] = errs
-                # Transfer to queue must include specific errors
-                if a_type in ("TransferContactToQueue",):
-                    _ensure_error("QueueAtCapacity")
-                    _ensure_error("NoMatchingError")
-                # Any Invoke flow with hardcoded external ARN should be redirected to a safe local flow
-                if isinstance(params, dict) and "ContactFlowId" in params:
-                    cfid = params.get("ContactFlowId")
-                    if isinstance(cfid, str) and cfid.startswith("arn:aws:connect:") and not cfid.startswith("{{resolve:ssm:"):
-                        # Default to in-queue flow as a safe local target
-                        params["ContactFlowId"] = f"{{{{resolve:ssm:{inqueue_param}}}}}"
-                # For any action type other than the legacy GetCustomerInput, prune InputTimeLimitExceeded (unsupported)
             return data
 
         def _strip_metadata_audio(obj: Any) -> Any:

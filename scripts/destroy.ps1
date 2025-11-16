@@ -139,7 +139,8 @@ function Get-ConnectServiceLinkedRoleName {
   param(
     [string]$Project,
     [string]$Environment,
-    [string]$AccountId
+    [string]$AccountId,
+    [string]$Suffix
   )
   $baseName = "AWSServiceRoleForAmazonConnect"
   $delimiter = "_"
@@ -147,7 +148,13 @@ function Get-ConnectServiceLinkedRoleName {
   $suffixLimit = $maxRoleLength - $baseName.Length - $delimiter.Length
   if ($suffixLimit -lt 1) { return $baseName }
 
-  $candidate = ("{0}-{1}" -f $Project, $Environment).Trim("-_")
+  $rawCandidate = if (-not [string]::IsNullOrWhiteSpace($Suffix)) {
+    $Suffix
+  } else {
+    ("{0}-{1}" -f $Project, $Environment)
+  }
+  $candidate = if ($rawCandidate) { $rawCandidate.Trim() } else { "" }
+  $candidate = $candidate.Trim("-_")
   $sanitized = [System.Text.RegularExpressions.Regex]::Replace($candidate, "[^A-Za-z0-9-_]", "")
   if ([string]::IsNullOrWhiteSpace($sanitized)) { $sanitized = $AccountId }
   if ($suffixLimit -gt 0 -and $sanitized.Length -gt $suffixLimit) {
@@ -1488,8 +1495,15 @@ try {
   if ($discoveredPolicyNames) { $policyNamesToDelete += $discoveredPolicyNames }
   if ($discoveredManagedPolicyNames) { $policyNamesToDelete += $discoveredManagedPolicyNames }
   if ($discoveredSlrNames) { $slrNamesToDelete += $discoveredSlrNames }
+  $connectSlrCandidates = @()
   $expectedConnectSlr = Get-ConnectServiceLinkedRoleName -Project $Project -Environment $Environment -AccountId $Account
-  if ($expectedConnectSlr) { $slrNamesToDelete += $expectedConnectSlr }
+  if ($expectedConnectSlr) { $connectSlrCandidates += $expectedConnectSlr }
+  $legacyConnectSlrSuffixes = @("project-dev")
+  foreach ($legacySuffix in $legacyConnectSlrSuffixes) {
+    $legacySlrName = Get-ConnectServiceLinkedRoleName -Project $Project -Environment $Environment -AccountId $Account -Suffix $legacySuffix
+    if ($legacySlrName) { $connectSlrCandidates += $legacySlrName }
+  }
+  if ($connectSlrCandidates.Count -gt 0) { $slrNamesToDelete += $connectSlrCandidates }
 
   if ($AwsProfile) { $rolesJson = aws iam list-roles --output json --profile $AwsProfile 2>&1 } else { $rolesJson = aws iam list-roles --output json 2>&1 }
   if ($LASTEXITCODE -eq 0 -and $rolesJson) {
