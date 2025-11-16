@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 from typing import Any, Dict, Set
 
 import aws_cdk as cdk
@@ -248,10 +249,12 @@ class ContactFlowsStack(Stack):
                 if not isinstance(action, dict):
                     continue
                 raw_id = action.get("Identifier")
+                fallback = f"Action{idx}"
+                sanitized = fallback
                 if isinstance(raw_id, str) and raw_id.strip():
-                    sanitized = raw_id
-                else:
-                    sanitized = f"Action{idx}"
+                    candidate = raw_id.strip()
+                    slug = re.sub(r"[^A-Za-z0-9_-]", "-", candidate)
+                    sanitized = slug or fallback
                 if sanitized in used_ids:
                     base_id = sanitized or f"Action{idx}"
                     counter = 1
