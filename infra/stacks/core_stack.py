@@ -295,9 +295,12 @@ class CoreStack(Stack):
                         ],
                         resources=[default_kms_key_arn],
                         conditions={
-                            "StringEquals": {
+                            # Use multi-value condition operator so that IAM treats
+                            # the list of services as "any of these" instead of
+                            # requiring legacy single-string parsing.
+                            "ForAnyValue:StringEquals": {
                                 "kms:ViaService": via_services_fqdn,
-                            }
+                            },
                         },
                     )
                 ],
