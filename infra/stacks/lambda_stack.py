@@ -38,10 +38,30 @@ class LambdaStack(Stack):
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        # Import KMS key for Lambda environment variables only when enabled
-        kms_key = None
+        # Import/create KMS key for Lambda environment variables only when enabled.
+        # The default KMS key ARN provided by the deployment (Account A) cannot be
+        # used by this account's CloudFormation execution role to call kms:Encrypt
+        # (Lambda encrypts environment variables during creation). Since we cannot
+        # modify Account A's key policy, provision a local CMK when the provided
+        # ARN points to a different account.
+        kms_key: kms.IKey | None = None
         if use_kms:
-            kms_key = kms.Key.from_key_arn(self, "LambdaEnvKmsKey", default_kms_key_arn)
+            def _arn_account(arn: str) -> str:
+                try:
+                    return arn.split(":")[4]
+                except Exception:
+                    return ""
+
+            if default_kms_key_arn and _arn_account(default_kms_key_arn) == self.account:
+                kms_key = kms.Key.from_key_arn(self, "LambdaEnvKmsKey", default_kms_key_arn)
+            else:
+                kms_key = kms.Key(
+                    self,
+                    "LambdaEnvLocalKmsKey",
+                    description="Local CMK for Lambda environment variable encryption",
+                    enable_key_rotation=True,
+                    removal_policy=RemovalPolicy.RETAIN,
+                )
 
         # Resolve Connect instance ARN for permission scoping
         connect_instance_arn = ssm.StringParameter.from_string_parameter_attributes(

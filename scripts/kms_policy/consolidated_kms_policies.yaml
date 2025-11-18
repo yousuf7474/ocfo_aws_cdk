@@ -57,6 +57,23 @@ Resources:
                 'kms:GrantIsForAWSResource': 'true'
               ArnLike:
                 'aws:PrincipalArn': !Sub 'arn:aws:iam::${AccountBId}:role/cdk-*-cfn-exec-role-${AccountBId}-${AWS::Region}'
+          - Sid: Allow Cfn Exec Role Direct Key Usage
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
+            Action:
+              - 'kms:Encrypt'
+              - 'kms:Decrypt'
+              - 'kms:ReEncrypt*'
+              - 'kms:GenerateDataKey*'
+              - 'kms:DescribeKey'
+              - 'kms:CreateGrant'
+              - 'kms:ListGrants'
+              - 'kms:RevokeGrant'
+            Resource: '*'
+            Condition:
+              ArnLike:
+                'aws:PrincipalArn': !Sub 'arn:aws:iam::${AccountBId}:role/cdk-*-cfn-exec-role-${AccountBId}-${AWS::Region}'
           - Sid: Allow App Integrations Use Key
             Effect: Allow
             Principal:
@@ -162,6 +179,23 @@ Resources:
             Principal:
               AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
             Action:
+              - 'kms:ListGrants'
+              - 'kms:RevokeGrant'
+            Resource: '*'
+            Condition:
+              ArnLike:
+                'aws:PrincipalArn': !Sub 'arn:aws:iam::${AccountBId}:role/cdk-*-cfn-exec-role-${AccountBId}-${AWS::Region}'
+          - Sid: Allow Cfn Exec Role Direct Key Usage
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
+            Action:
+              - 'kms:Encrypt'
+              - 'kms:Decrypt'
+              - 'kms:ReEncrypt*'
+              - 'kms:GenerateDataKey*'
+              - 'kms:DescribeKey'
+              - 'kms:CreateGrant'
               - 'kms:ListGrants'
               - 'kms:RevokeGrant'
             Resource: '*'
