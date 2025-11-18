@@ -302,9 +302,15 @@ class ExternalRefsStack(Stack):
                 data_integration_kwargs: dict[str, Any] = {
                     "name": f"{project}-{environment_name}-faqs-s3",
                     "source_uri": f"s3://{faqs_bucket.bucket_name}",
+                    # Do NOT set kms_key here when using a cross-account CMK.
+                    # When kms_key is provided, CloudFormation's execution role
+                    # must be allowed to call kms:CreateGrant on that key, which
+                    # requires changes to the key policy in Account A. By omitting
+                    # kms_key, the AppIntegrations service instead relies on the
+                    # existing key policy statement that grants it access via
+                    # kms:ViaService, avoiding the need for CloudFormation to
+                    # create a grant on the CMK.
                 }
-                # For S3 sources, when bucket is KMS encrypted, the same key must be set here
-                data_integration_kwargs["kms_key"] = s3_kms_key_arn
                 data_integration = appintegrations.CfnDataIntegration(
                     self,
                     "FaqsS3DataIntegration",
