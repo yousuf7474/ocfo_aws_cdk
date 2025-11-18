@@ -214,20 +214,34 @@ class ExternalRefsStack(Stack):
         if wisdom is not None:
             # S3 bucket for FAQs content
             # Bucket name uses project-environment prefix (S3 bucket names are globally unique)
+            #
+            # IMPORTANT: For the FAQs/AppIntegrations path we cannot rely on the
+            # cross-account CMK in Account A because we do not control its key
+            # policy (and CloudFormation needs kms:CreateGrant on that key).
+            # Instead, when use_kms=True we create a local CMK in this account
+            # dedicated to the FAQs bucket and AppIntegrations.
             if use_kms:
+                faqs_kms_key = kms.Key(
+                    self,
+                    "FaqsLocalKmsKey",
+                    description="Local KMS key for FAQs S3 bucket and AppIntegrations DataIntegration",
+                    enable_key_rotation=True,
+                    removal_policy=cdk.RemovalPolicy.RETAIN,
+                )
                 faqs_bucket = s3.Bucket(
                     self,
                     "FaqsBucket",
                     bucket_name=f"{project}-{environment_name}-faqs",
                     block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
                     encryption=s3.BucketEncryption.KMS,
-                    encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
+                    encryption_key=faqs_kms_key,
                     enforce_ssl=True,
                     versioned=True,
                     removal_policy=cdk.RemovalPolicy.RETAIN,
                 )
             else:
                 # Use AWS-managed KMS for S3 so AppIntegrations can reference alias/aws/s3
+                faqs_kms_key = None
                 faqs_bucket = s3.Bucket(
                     self,
                     "FaqsBucket",
@@ -265,7 +279,7 @@ class ExternalRefsStack(Stack):
                     destination_key_prefix="",
                     sources=[s3deploy.Source.asset(faqs_asset_path)],
                     server_side_encryption=s3deploy.ServerSideEncryption.AWS_KMS,
-                    server_side_encryption_aws_kms_key_id=s3_kms_key_arn,
+                    server_side_encryption_aws_kms_key_id=faqs_kms_key.key_arn,
                     memory_limit=512,
                     retain_on_delete=True,
                 )
@@ -289,9 +303,8 @@ class ExternalRefsStack(Stack):
             except Exception:
                 pass
             # Allow the deployment Lambda to use the KMS key for uploads when enabled
-            if use_kms:
-                faqs_kms_key_for_deploy = kms.Key.from_key_arn(self, "FaqsBucketKmsKeyForDeploy", s3_kms_key_arn)
-                faqs_kms_key_for_deploy.grant_encrypt_decrypt(faqs_deployment.handler_role)
+            if use_kms and faqs_kms_key is not None:
+                faqs_kms_key.grant_encrypt_decrypt(faqs_deployment.handler_role)
             faqs_bucket.grant_read(faqs_deployment.handler_role, "*")
             # Deletion permissions not required since the CR is retained on delete
 
@@ -302,14 +315,10 @@ class ExternalRefsStack(Stack):
                 data_integration_kwargs: dict[str, Any] = {
                     "name": f"{project}-{environment_name}-faqs-s3",
                     "source_uri": f"s3://{faqs_bucket.bucket_name}",
-                    # Do NOT set kms_key here when using a cross-account CMK.
-                    # When kms_key is provided, CloudFormation's execution role
-                    # must be allowed to call kms:CreateGrant on that key, which
-                    # requires changes to the key policy in Account A. By omitting
-                    # kms_key, the AppIntegrations service instead relies on the
-                    # existing key policy statement that grants it access via
-                    # kms:ViaService, avoiding the need for CloudFormation to
-                    # create a grant on the CMK.
+                    # For AppIntegrations, kms_key is required. We now use the
+                    # local FAQs CMK in this account so that CloudFormation can
+                    # call kms:CreateGrant without needing changes in Account A.
+                    "kms_key": faqs_kms_key.key_arn if faqs_kms_key is not None else None,
                 }
                 data_integration = appintegrations.CfnDataIntegration(
                     self,
