@@ -32,11 +32,10 @@
 			"Sid": "AllowCrossAccountAccessForAWSResources",
 			"Effect": "Allow",
 			"Principal": {
-				"AWS": "arn:aws:iam::704400751539:root"
+				"AWS": "arn:aws:iam::739275482231:root"
 			},
 			"Action": [
 				"kms:Decrypt",
-				"kms:DescribeKey",
 				"kms:GenerateDataKey",
 				"kms:Encrypt",
 				"kms:ReEncrypt*",
@@ -81,13 +80,13 @@
 			"Sid": "AllowCfnExecRoleDescribeKey",
 			"Effect": "Allow",
 			"Principal": {
-				"AWS": "arn:aws:iam::704400751539:root"
+				"AWS": "arn:aws:iam::739275482231:root"
 			},
 			"Action": "kms:DescribeKey",
 			"Resource": "*",
 			"Condition": {
 				"ArnLike": {
-					"aws:PrincipalArn": "arn:aws:iam::704400751539:role/cdk-*-cfn-exec-role-704400751539-us-east-1"
+					"aws:PrincipalArn": "arn:aws:iam::739275482231:role/cdk-*-cfn-exec-role-739275482231-us-east-1"
 				}
 			}
 		},
@@ -95,7 +94,7 @@
 			"Sid": "AllowCfnExecRoleCreateGrant",
 			"Effect": "Allow",
 			"Principal": {
-				"AWS": "arn:aws:iam::704400751539:root"
+				"AWS": "arn:aws:iam::739275482231:root"
 			},
 			"Action": "kms:CreateGrant",
 			"Resource": "*",
@@ -104,7 +103,7 @@
 					"kms:GrantIsForAWSResource": "true"
 				},
 				"ArnLike": {
-					"aws:PrincipalArn": "arn:aws:iam::704400751539:role/cdk-*-cfn-exec-role-704400751539-us-east-1"
+					"aws:PrincipalArn": "arn:aws:iam::739275482231:role/cdk-*-cfn-exec-role-739275482231-us-east-1"
 				}
 			}
 		},
@@ -112,7 +111,7 @@
 			"Sid": "AllowCfnExecRoleGrantMaintenance",
 			"Effect": "Allow",
 			"Principal": {
-				"AWS": "arn:aws:iam::704400751539:root"
+				"AWS": "arn:aws:iam::739275482231:root"
 			},
 			"Action": [
 				"kms:ListGrants",
@@ -121,7 +120,30 @@
 			"Resource": "*",
 			"Condition": {
 				"ArnLike": {
-					"aws:PrincipalArn": "arn:aws:iam::704400751539:role/cdk-*-cfn-exec-role-704400751539-us-east-1"
+					"aws:PrincipalArn": "arn:aws:iam::739275482231:role/cdk-*-cfn-exec-role-739275482231-us-east-1"
+				}
+			}
+		},
+		{
+			"Sid": "AllowCfnExecRoleDirectKeyUsage",
+			"Effect": "Allow",
+			"Principal": {
+				"AWS": "arn:aws:iam::739275482231:root"
+			},
+			"Action": [
+				"kms:Encrypt",
+				"kms:Decrypt",
+				"kms:ReEncrypt*",
+				"kms:GenerateDataKey*",
+				"kms:DescribeKey",
+				"kms:CreateGrant",
+				"kms:ListGrants",
+				"kms:RevokeGrant"
+			],
+			"Resource": "*",
+			"Condition": {
+				"ArnLike": {
+					"aws:PrincipalArn": "arn:aws:iam::739275482231:role/cdk-*-cfn-exec-role-739275482231-us-east-1"
 				}
 			}
 		}

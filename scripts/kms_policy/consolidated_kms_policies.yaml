@@ -48,7 +48,6 @@ Resources:
               AWS: !Sub 'arn:aws:iam::${AccountBId}:root'
             Action:
               - 'kms:CreateGrant'
-              - 'kms:DescribeKey'
               - 'kms:ListGrants'
               - 'kms:RevokeGrant'
             Resource: '*'
