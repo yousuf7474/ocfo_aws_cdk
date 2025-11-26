@@ -1,7 +1,99 @@
-from typing import Dict
+from __future__ import annotations
+
+from dataclasses import dataclass
+import re
+from typing import Dict, Iterable, List, Sequence
 
 import aws_cdk as cdk
 from aws_cdk import Stack, aws_connect as connect, aws_ssm as ssm
+
+
+@dataclass(frozen=True)
+class QueueDefinition:
+    key: str
+    connect_name: str
+    ssm_suffix: str
+    hours_keys: Sequence[str]
+    description: str = ""
+
+
+QUEUE_DEFINITIONS: Dict[str, QueueDefinition] = {
+    "SearchQueue": QueueDefinition("SearchQueue", "OCFO_UP_SearchQueue", "queue/search", ("oft",)),
+    "ClaimsPropertyQueue": QueueDefinition("ClaimsPropertyQueue", "OCFO_UP_ClaimsPropertyQueue", "queue/claims-property", ("oft",)),
+    "HolderReportQueue": QueueDefinition("HolderReportQueue", "OCFO_UP_HolderReportQueue", "queue/holder-report", ("oft",)),
+    "AuditLetterQueue": QueueDefinition("AuditLetterQueue", "OCFO_UP_AuditLetterQueue", "queue/audit-letter", ("oft",)),
+    "OtherLettersQueue": QueueDefinition("OtherLettersQueue", "OCFO_UP_OtherLettersQueue", "queue/other-letters", ("oft",)),
+    "OFT_UnclaimedProperty_CallbackQueue": QueueDefinition(
+        "OFT_UnclaimedProperty_CallbackQueue",
+        "OFT_UnclaimedProperty_CallbackQueue",
+        "queue/oft-callback",
+        ("oft_callback", "oft", "ocio_callback", "ocio"),
+    ),
+    "CarBootQueue": QueueDefinition("CarBootQueue", "CarBootQueue", "queue/car-boot", ("ccu",)),
+    "DMVQueue": QueueDefinition("DMVQueue", "DMVQueue", "queue/dmv", ("ccu",)),
+    "OtherQueue": QueueDefinition("OtherQueue", "OtherQueue", "queue/other", ("ccu",)),
+    "OCFO_SD_ApplicationRequest": QueueDefinition(
+        "OCFO_SD_ApplicationRequest",
+        "OCFO_SD_ApplicationRequest",
+        "queue/sd/application-request",
+        ("ocio",),
+    ),
+    "OCFO_SD_EquipmentRequest": QueueDefinition(
+        "OCFO_SD_EquipmentRequest",
+        "OCFO_SD_EquipmentRequest",
+        "queue/sd/equipment-request",
+        ("ocio",),
+    ),
+    "OCFO_SD_OtherRequests": QueueDefinition(
+        "OCFO_SD_OtherRequests",
+        "OCFO_SD_OtherRequests",
+        "queue/sd/other-requests",
+        ("ocio",),
+    ),
+    "OCFO_SD_VIPQueue": QueueDefinition(
+        "OCFO_SD_VIPQueue",
+        "OCFO_SD_VIPQueue",
+        "queue/sd/vip",
+        ("ocio",),
+    ),
+    "OCFO_SD_VPNQuery": QueueDefinition(
+        "OCFO_SD_VPNQuery",
+        "OCFO_SD_VPNQuery",
+        "queue/sd/vpn",
+        ("ocio",),
+    ),
+    "OCFO_SD_StatusCheck": QueueDefinition(
+        "OCFO_SD_StatusCheck",
+        "OCFO_SD_StatusCheck",
+        "queue/sd/status-check",
+        ("ocio",),
+    ),
+    "ServiceDeskDefaultQueue": QueueDefinition(
+        "ServiceDeskDefaultQueue",
+        "OCFO_SD_DefaultQueue",
+        "queue/sd/default",
+        ("ocio",),
+    ),
+    "BasicQueue": QueueDefinition(
+        "BasicQueue",
+        "BasicQueue",
+        "queue/basic",
+        ("ocio", "ccu", "oft"),
+        "General purpose queue used by shared modules",
+    ),
+    "DIFSGeneralQueue": QueueDefinition(
+        "DIFSGeneralQueue",
+        "OCFO_DIFS_GeneralQueue",
+        "queue/difs/general",
+        ("ccu",),
+    ),
+    "DIFS_CallbackQueue": QueueDefinition(
+        "DIFS_CallbackQueue",
+        "OCFO_DIFS_CallbackQueue",
+        "queue/difs/callback",
+        ("ccu", "ccu_callback"),
+    ),
+}
 
 
 class QueuesStack(Stack):
@@ -13,10 +105,8 @@ class QueuesStack(Stack):
         project: str,
         environment_name: str,
         connect_instance_arn_ssm_param: str,
-        ccu_hours_of_operation_arn: str,
-        oft_hours_of_operation_arn: str,
-        ocio_hours_of_operation_arn: str,
-        oft_callback_hours_of_operation_arn: str | None = None,
+        hours_arn_lookup: Dict[str, str],
+        queue_whitelist: Iterable[str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -28,171 +118,79 @@ class QueuesStack(Stack):
             simple_name=False,
         ).string_value
 
-        # Hours of operation ARN is passed directly from the Hours stack to
-        # avoid any SSM lookups during the Prepare phase
+        def _queue_name(base: str) -> str:
+            raw = f"{project}-{environment_name}-{base}"
+            sanitized = re.sub(r"[^A-Za-z0-9-]", "-", raw).strip("-")
+            sanitized = re.sub(r"-{2,}", "-", sanitized)
+            if len(sanitized) > 100:
+                sanitized = sanitized[:100]
+            return sanitized
 
-        def queue(name: str, hours_arn: str) -> connect.CfnQueue:
-            return connect.CfnQueue(
-                self,
-                name.replace(" ", "") + "Queue",
-                hours_of_operation_arn=hours_arn,
-                instance_arn=instance_arn,
-                name=f"{project}-{environment_name}-{name}",
-                description=f"Queue for {name}",
-            )
+        requested = sorted(queue_whitelist or QUEUE_DEFINITIONS.keys())
+        missing_defs = [name for name in requested if name not in QUEUE_DEFINITIONS]
+        if missing_defs:
+            raise ValueError(f"Unknown queue keys requested: {', '.join(sorted(missing_defs))}")
 
-        # Queues inferred from flows
-        search_q = queue("OCFO_UP_SearchQueue", oft_hours_of_operation_arn)
-        claims_property_q = queue("OCFO_UP_ClaimsPropertyQueue", oft_hours_of_operation_arn)
-        holder_report_q = queue("OCFO_UP_HolderReportQueue", oft_hours_of_operation_arn)
-        audit_letter_q = queue("OCFO_UP_AuditLetterQueue", oft_hours_of_operation_arn)
-        other_letters_q = queue("OCFO_UP_OtherLettersQueue", oft_hours_of_operation_arn)
-
-        # OFT Callback Queue (uses callback hours if provided, otherwise uses regular OFT hours)
-        oft_callback_hours_arn = oft_callback_hours_of_operation_arn or oft_hours_of_operation_arn
-        oft_callback_q = queue("OFT_UnclaimedProperty_CallbackQueue", oft_callback_hours_arn)
-
-        car_boot_q = queue("CarBootQueue", ccu_hours_of_operation_arn)
-        dmv_q = queue("DMVQueue", ccu_hours_of_operation_arn)
-        harris_q = queue("HarrisQueue", ccu_hours_of_operation_arn)
-        other_q = queue("OtherQueue", ccu_hours_of_operation_arn)
-
-        # Service Desk queues (OCIO)
-        sd_application_q = queue("OCFO_SD_ApplicationRequest", ocio_hours_of_operation_arn)
-        sd_equipment_q = queue("OCFO_SD_EquipmentRequest", ocio_hours_of_operation_arn)
-        sd_other_q = queue("OCFO_SD_OtherRequests", ocio_hours_of_operation_arn)
-        sd_vip_q = queue("OCFO_SD_VIPQueue", ocio_hours_of_operation_arn)
-        sd_vpn_q = queue("OCFO_SD_VPNQuery", ocio_hours_of_operation_arn)
-        sd_status_q = queue("OCFO_SD_StatusCheck", ocio_hours_of_operation_arn)
-
-        # BasicQueue (used by UserAuthentication module)
-        basic_q = queue("BasicQueue", ocio_hours_of_operation_arn)
-
-        # Routing profile (basic default) — set a queue as default outbound
-        # Note: Routing profiles must be deleted before queues to prevent deletion hangs
-        # Set deletion policy to RETAIN to prevent accidental deletion
-        routing_profile = connect.CfnRoutingProfile(
-            self,
-            "DefaultRoutingProfile",
-            default_outbound_queue_arn=search_q.attr_queue_arn,
-            description="Default routing profile",
-            instance_arn=instance_arn,
-            media_concurrencies=[
-                connect.CfnRoutingProfile.MediaConcurrencyProperty(channel="VOICE", concurrency=1)
-            ],
-            name=f"{project}-{environment_name}-routing",
-        )
-        # Prevent deletion hangs - routing profiles must be manually cleaned up before queues
-        routing_profile.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
-
-        # Publish SSM parameter names mapping used by contact flows
         self.queue_param_names: Dict[str, str] = {
-            "SearchQueue": ssm.StringParameter(
-                self,
-                "SearchQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/search",
-                string_value=search_q.attr_queue_arn,
-            ).parameter_name,
-            "ClaimsPropertyQueue": ssm.StringParameter(
-                self,
-                "ClaimsPropertyQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/claims-property",
-                string_value=claims_property_q.attr_queue_arn,
-            ).parameter_name,
-            "HolderReportQueue": ssm.StringParameter(
-                self,
-                "HolderReportQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/holder-report",
-                string_value=holder_report_q.attr_queue_arn,
-            ).parameter_name,
-            "AuditLetterQueue": ssm.StringParameter(
-                self,
-                "AuditLetterQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/audit-letter",
-                string_value=audit_letter_q.attr_queue_arn,
-            ).parameter_name,
-            "OtherLettersQueue": ssm.StringParameter(
-                self,
-                "OtherLettersQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/other-letters",
-                string_value=other_letters_q.attr_queue_arn,
-            ).parameter_name,
-            "CarBootQueue": ssm.StringParameter(
-                self,
-                "CarBootQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/car-boot",
-                string_value=car_boot_q.attr_queue_arn,
-            ).parameter_name,
-            "DMVQueue": ssm.StringParameter(
-                self,
-                "DMVQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/dmv",
-                string_value=dmv_q.attr_queue_arn,
-            ).parameter_name,
-            "HarrisQueue": ssm.StringParameter(
-                self,
-                "HarrisQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/harris",
-                string_value=harris_q.attr_queue_arn,
-            ).parameter_name,
-            "OtherQueue": ssm.StringParameter(
-                self,
-                "OtherQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/other",
-                string_value=other_q.attr_queue_arn,
-            ).parameter_name,
-            # In-queue flow target for event hooks — reference the parameter name
-            # only; the actual parameter is created in the InQueue stack
+            # In-queue flow reference (always available)
             "OCFOCustomerQueue": f"/connect/{project}/{environment_name}/flow/inqueue",
-            # Service Desk queue params (used by OCFO_OCIO_Service Desk_Flow)
-            "OCFO_SD_ApplicationRequest": ssm.StringParameter(
-                self,
-                "SdApplicationQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/application-request",
-                string_value=sd_application_q.attr_queue_arn,
-            ).parameter_name,
-            "OCFO_SD_EquipmentRequest": ssm.StringParameter(
-                self,
-                "SdEquipmentQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/equipment-request",
-                string_value=sd_equipment_q.attr_queue_arn,
-            ).parameter_name,
-            "OCFO_SD_OtherRequests": ssm.StringParameter(
-                self,
-                "SdOtherRequestsQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/other-requests",
-                string_value=sd_other_q.attr_queue_arn,
-            ).parameter_name,
-            "OCFO_SD_VIPQueue": ssm.StringParameter(
-                self,
-                "SdVipQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/vip",
-                string_value=sd_vip_q.attr_queue_arn,
-            ).parameter_name,
-            "OCFO_SD_VPNQuery": ssm.StringParameter(
-                self,
-                "SdVpnQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/vpn",
-                string_value=sd_vpn_q.attr_queue_arn,
-            ).parameter_name,
-            "OCFO_SD_StatusCheck": ssm.StringParameter(
-                self,
-                "SdStatusCheckQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/sd/status-check",
-                string_value=sd_status_q.attr_queue_arn,
-            ).parameter_name,
-            "BasicQueue": ssm.StringParameter(
-                self,
-                "BasicQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/basic",
-                string_value=basic_q.attr_queue_arn,
-            ).parameter_name,
-            "OFT_UnclaimedProperty_CallbackQueue": ssm.StringParameter(
-                self,
-                "OftCallbackQueueParam",
-                parameter_name=f"/connect/{project}/{environment_name}/queue/oft-callback",
-                string_value=oft_callback_q.attr_queue_arn,
-            ).parameter_name,
         }
 
+        created_queue_arns: List[str] = []
+
+        def _resolve_hours(defn: QueueDefinition) -> str:
+            for hours_key in defn.hours_keys:
+                arn = hours_arn_lookup.get(hours_key)
+                if arn:
+                    return arn
+            raise ValueError(
+                f"Queue '{defn.key}' requires one of the hours {defn.hours_keys}, "
+                f"but none were provisioned for project '{project}'."
+            )
+
+        for queue_key in requested:
+            defn = QUEUE_DEFINITIONS[queue_key]
+            hours_arn = _resolve_hours(defn)
+            queue_name = _queue_name(defn.connect_name)
+            queue_resource = connect.CfnQueue(
+                self,
+                f"{defn.key.replace(' ', '')}Resource",
+                hours_of_operation_arn=hours_arn,
+                instance_arn=instance_arn,
+                name=queue_name,
+                description=defn.description or f"Queue for {defn.connect_name}",
+            )
+            created_queue_arns.append(queue_resource.attr_queue_arn)
+            param = ssm.StringParameter(
+                self,
+                f"{defn.key.replace(' ', '')}Param",
+                parameter_name=f"/connect/{project}/{environment_name}/{defn.ssm_suffix}",
+                string_value=queue_resource.attr_queue_arn,
+            )
+            self.queue_param_names[defn.key] = param.parameter_name
+
+        if created_queue_arns:
+            routing_profile_name = _queue_name("default-routing")
+            routing_profile = connect.CfnRoutingProfile(
+                self,
+                "DefaultRoutingProfile",
+                default_outbound_queue_arn=created_queue_arns[0],
+                description="Default routing profile",
+                instance_arn=instance_arn,
+                media_concurrencies=[
+                    connect.CfnRoutingProfile.MediaConcurrencyProperty(channel="VOICE", concurrency=1)
+                ],
+                name=routing_profile_name,
+            )
+            routing_profile.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+
+        # Backwards-compatible aliases
+        if "OFT_UnclaimedProperty_CallbackQueue" in self.queue_param_names:
+            self.queue_param_names.setdefault(
+                "OFT_CCU_CallbackQueue", self.queue_param_names["OFT_UnclaimedProperty_CallbackQueue"]
+            )
+        if "ServiceDeskDefaultQueue" in self.queue_param_names:
+            self.queue_param_names["Service Desk Default Queue"] = self.queue_param_names["ServiceDeskDefaultQueue"]
+        if "BasicQueue" in self.queue_param_names:
+            self.queue_param_names["User Authentication Queue"] = self.queue_param_names["BasicQueue"]
 

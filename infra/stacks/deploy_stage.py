@@ -5,6 +5,8 @@ from typing import Any, Dict
 import aws_cdk as cdk
 from aws_cdk import Stage, Environment
 
+from config.project_profiles import ProjectProfile
+
 from .core_stack import CoreStack
 from .hours_stack import HoursStack
 from .queues_stack import QueuesStack
@@ -14,7 +16,18 @@ from .contact_flows_stack import ContactFlowsStack
 from .dynamodb_stack import DynamoDbStack
 from .lambda_stack import LambdaStack
 from .external_refs_stack import ExternalRefsStack
-from utils.flow_inventory import find_lambda_function_names_in_flows
+try:
+    from ..utils.flow_inventory import find_lambda_function_names_in_flows
+except ImportError:
+    from utils.flow_inventory import find_lambda_function_names_in_flows  # type: ignore
+
+try:
+    from ..config.lex_specs import iter_alias_specs
+except ImportError:
+    try:
+        from infra.config.lex_specs import iter_alias_specs  # type: ignore
+    except ImportError:
+        from config.lex_specs import iter_alias_specs  # type: ignore
 
 
 class DeployStage(Stage):
@@ -25,22 +38,31 @@ class DeployStage(Stage):
         *,
         project: str,
         environment_name: str,
+        project_profile: ProjectProfile,
+        stack_name_prefix: str,
         use_kms: bool,
         retain_connect_instance: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
+        enable_wisdom_data_integration: bool,
+        wisdom_data_source_uri: str,
         **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
+
+        stack_prefix = stack_name_prefix
 
         def load_flow(path: str) -> Dict[str, Any]:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
 
+        profile = project_profile
+
         # Core
         core = CoreStack(
             self,
-            f"{project}-{environment_name}-core",
+            f"{stack_prefix}-core",
+            stack_name=f"{stack_prefix}-core",
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
@@ -52,25 +74,26 @@ class DeployStage(Stage):
         # Hours
         hours = HoursStack(
             self,
-            f"{project}-{environment_name}-hours",
+            f"{stack_prefix}-hours",
+            stack_name=f"{stack_prefix}-hours",
             project=project,
             environment_name=environment_name,
             # Use literal SSM parameter path to avoid CFN Parameter Default intrinsics
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            enabled_hours=profile.hours_whitelist,
         )
         hours.add_dependency(core)
 
         # Queues
         queues = QueuesStack(
             self,
-            f"{project}-{environment_name}-queues",
+            f"{stack_prefix}-queues",
+            stack_name=f"{stack_prefix}-queues",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
-            ccu_hours_of_operation_arn=hours.ccu_hours.attr_hours_of_operation_arn,
-            oft_hours_of_operation_arn=hours.oft_hours.attr_hours_of_operation_arn,
-            ocio_hours_of_operation_arn=hours.ocio_hours.attr_hours_of_operation_arn,
-            oft_callback_hours_of_operation_arn=hours.oft_callback_hours.attr_hours_of_operation_arn,
+            hours_arn_lookup=hours.hours_arn_by_key,
+            queue_whitelist=profile.queue_whitelist,
         )
         queues.add_dependency(core)
         # Ensure queues are created after hours so the SSM param exists
@@ -94,10 +117,26 @@ class DeployStage(Stage):
             except Exception:
                 pass
 
+        # Build lookup of hours ID parameters for contact flows
+        hours_param_lookup = dict(hours.hours_id_param_names)
+        hours_params_for_flows: Dict[str, str] = {}
+
+        def _maybe_map(src_key: str, dest_key: str | None = None) -> None:
+            value = hours_param_lookup.get(src_key)
+            if value:
+                hours_params_for_flows[dest_key or src_key] = value
+
+        _maybe_map("ccu")
+        _maybe_map("oft")
+        _maybe_map("oft_callback")
+        _maybe_map("ccu_callback")
+        _maybe_map("ocio_callback", "sd_callback")
+
         # In-queue
         inqueue = InQueueFlowStack(
             self,
-            f"{project}-{environment_name}-inqueue",
+            f"{stack_prefix}-inqueue",
+            stack_name=f"{stack_prefix}-inqueue",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
@@ -117,21 +156,27 @@ class DeployStage(Stage):
 
         external = ExternalRefsStack(
             self,
-            f"{project}-{environment_name}-external-refs",
+            f"{stack_prefix}-external-refs",
+            stack_name=f"{stack_prefix}-external-refs",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_id_ssm_param=f"/connect/{project}/{environment_name}/instance/id",
             survey_template=survey_template,
             use_kms=use_kms,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
+            enable_wisdom_data_integration=enable_wisdom_data_integration,
+            wisdom_data_source_uri=wisdom_data_source_uri,
+            lex_alias_whitelist=profile.lex_alias_whitelist,
         )
         external.add_dependency(core)
 
         # DynamoDB (for Lambda usage)
         ddb = DynamoDbStack(
             self,
-            f"{project}-{environment_name}-ddb",
+            f"{stack_prefix}-ddb",
+            stack_name=f"{stack_prefix}-ddb",
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
@@ -162,7 +207,8 @@ class DeployStage(Stage):
 
         lambda_stack = LambdaStack(
             self,
-            f"{project}-{environment_name}-lambda",
+            f"{stack_prefix}-lambda",
+            stack_name=f"{stack_prefix}-lambda",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
@@ -174,14 +220,37 @@ class DeployStage(Stage):
             use_kms=use_kms,
             default_kms_key_arn=default_kms_key_arn,
             additional_function_names=additional_function_names,
+            enabled_lambda_names=profile.lambda_whitelist,
         )
         lambda_stack.add_dependency(ddb)
         lambda_stack.add_dependency(core)
 
+        vip_lambda_param_name = (
+            lambda_stack.vip_lambda_param.parameter_name if lambda_stack.vip_lambda_param else None
+        )
+        zendesk_lambda_param_name = (
+            lambda_stack.zendesk_lambda_param.parameter_name if lambda_stack.zendesk_lambda_param else None
+        )
+
         # Modules (now that lambda params are known)
+        alias_params = external.lex_alias_params
+        lex_arn_params: Dict[str, str] = {}
+        lex_attribute_params: Dict[str, str] = {}
+        for _bot_spec, alias_spec in iter_alias_specs():
+            param_obj = alias_params.get(alias_spec.key)
+            if not param_obj:
+                continue
+            param_name = param_obj.parameter_name
+            for legacy in alias_spec.legacy_arns:
+                if legacy:
+                    lex_arn_params[legacy] = param_name
+            for attr in alias_spec.attribute_keys:
+                lex_attribute_params[attr] = param_name
+
         modules = ModulesStack(
             self,
-            f"{project}-{environment_name}-modules",
+            f"{stack_prefix}-modules",
+            stack_name=f"{stack_prefix}-modules",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
@@ -190,10 +259,19 @@ class DeployStage(Stage):
             lambda_params_by_name={k: v.parameter_name for k, v in lambda_stack.lambda_params_by_name.items()},
             queue_params=queues.queue_param_names,
             extra_modules=extra_modules,
+            lex_attribute_params=lex_attribute_params,
         )
         modules.add_dependency(core)
         modules.add_dependency(lambda_stack)
         modules.add_dependency(queues)
+
+        module_lookup = modules.module_param_paths
+
+        def _require_module(name: str) -> str:
+            path = module_lookup.get(name)
+            if not path:
+                raise ValueError(f"Missing module template '{name}' in modules stack output")
+            return path
 
         # Contact flows
         base_dir = os.path.join(os.path.dirname(__file__), "..", "..", "connect_flows")
@@ -216,7 +294,17 @@ class DeployStage(Stage):
             "OCFO_OCIO_SD_SelfService_StatusCheck.json",
             "OCFO-Service Desk-Customer-Queue.json",
         }
-        extra_flows: Dict[str, tuple[Dict[str, Any], str]] = {}
+        def _infer_hours_key(flow_name: str) -> str | None:
+            upper = flow_name.upper()
+            if "OFT" in upper:
+                return "oft"
+            if "SD" in upper or "SERVICE" in upper:
+                return "sd_callback"
+            if "DIFS" in upper or "CCU" in upper:
+                return "ccu"
+            return None
+
+        extra_flows: Dict[str, tuple[Dict[str, Any], str, str | None]] = {}
         for fname in all_flow_files:
             if fname in excluded:
                 continue
@@ -231,11 +319,13 @@ class DeployStage(Stage):
                 continue
             flow_name = os.path.splitext(fname)[0]
             flow_type = "CUSTOMER_QUEUE" if ("customer-queue" in fname.lower() or "inqueue" in fname.lower()) else "CONTACT_FLOW"
-            extra_flows[flow_name] = (tmpl, flow_type)
+            hours_key = _infer_hours_key(flow_name)
+            extra_flows[flow_name] = (tmpl, flow_type, hours_key)
 
         flows = ContactFlowsStack(
             self,
-            f"{project}-{environment_name}-flows",
+            f"{stack_prefix}-flows",
+            stack_name=f"{stack_prefix}-flows",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
@@ -243,39 +333,22 @@ class DeployStage(Stage):
             ccu_customer_queue_flow_template=ccu_cq_json,
             oft_flow_template=oft_json,
             oft_customer_queue_flow_template=oft_cq_json,
-            hours_params={
-                # Contact flow JSON expects HoursOfOperationId (resource ID), not ARN
-                # CCU main flow should use OCIO hours per requirement
-                "ccu": f"/connect/{project}/{environment_name}/hours/ocio/id",
-                "oft": f"/connect/{project}/{environment_name}/hours/oft/id",
-                "oft_callback": f"/connect/{project}/{environment_name}/hours/oft/callback/id",
-            },
+            flow_features=profile.flow_features,
+            hours_params=hours_params_for_flows,
             queue_params=queues.queue_param_names,
             module_params={
-                "broadcast": f"/connect/{project}/{environment_name}/module/broadcast",
-                "emergency": f"/connect/{project}/{environment_name}/module/emergency",
-                "sms": f"/connect/{project}/{environment_name}/module/sms",
+                "broadcast": _require_module("BroadcastModule"),
+                "broadcast_oft": _require_module("BroadcastModule-OFT-Unclaimed-Property"),
+                "emergency": _require_module("Emergency-Weather Module"),
+                "sms": _require_module("SMS-Module"),
+                "reference": _require_module("OFT-CCU-ReferenceNumberModule"),
+                "letter": _require_module("OFT-Unclaimed-Property-GetLetterID-Module"),
             },
             inqueue_param=f"/connect/{project}/{environment_name}/flow/inqueue",
             lambda_arn_param=lambda_stack.lambda_arn_param.parameter_name,
             lambda_params_by_name={k: v.parameter_name for k, v in lambda_stack.lambda_params_by_name.items()},
-            lex_params={
-                # Keys used for replacement cues in JSON or attributes
-                "arn:aws:lex:us-west-2:648867426675:bot-alias/GMDZOTMTJI/W2PGSZTMBW": external.lex_oft_menu_alias_param.parameter_name,
-                "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV": external.lex_ccu_faq_alias_param.parameter_name,
-                # Attribute override key for CCU main menu
-                "lex_ccu_main_menu": external.lex_ccu_main_menu_param.parameter_name,
-                # Attribute override key for CCU main menu (Spanish)
-                "lex_ccu_main_menu_es": external.lex_ccu_main_menu_es_param.parameter_name,
-                # Also expose param names for attribute injection
-                "lex_oft_menu_alias": external.lex_oft_menu_alias_param.parameter_name,
-                "lex_ccu_faq_alias": external.lex_ccu_faq_alias_param.parameter_name,
-                # Use same aliases for now (can be updated when separate bots are created)
-                "lex_ccu_faq_es_alias": external.lex_ccu_faq_alias_param.parameter_name,  # TODO: Create separate Spanish FAQ bot alias
-                "lex_language_selection": external.lex_ccu_main_menu_es_param.parameter_name,  # TODO: Create separate language selection bot alias
-                "lex_callback_alias": external.lex_sd_main_menu_param.parameter_name,  # TODO: Create separate callback bot alias
-                "lex_sd_vip_alias": external.lex_sd_main_menu_param.parameter_name,  # TODO: Create separate VIP bot alias
-            },
+            lex_arn_params=lex_arn_params,
+            lex_attribute_params=lex_attribute_params,
             prompt_shortmusic_param=external.prompt_shortmusic_param.parameter_name,
             # Always inject Wisdom assistant param; when USE_KMS=false we create a minimal Assistant without KB.
             wisdom_assistant_param=external.wisdom_assistant_param.parameter_name,
@@ -285,9 +358,8 @@ class DeployStage(Stage):
             sd_status_check_flow_template=load_flow(os.path.join(base_dir, "OCFO_OCIO_SD_SelfService_StatusCheck.json")),
             sd_customer_queue_flow_template=load_flow(os.path.join(base_dir, "OCFO-Service Desk-Customer-Queue.json")),
             ocio_hours_id_param=f"/connect/{project}/{environment_name}/hours/ocio/id",
-            vip_lambda_param=lambda_stack.vip_lambda_param.parameter_name,
-            zendesk_lambda_param=lambda_stack.zendesk_lambda_param.parameter_name,
-            lex_sd_main_menu_param=external.lex_sd_main_menu_param.parameter_name,
+            vip_lambda_param=vip_lambda_param_name,
+            zendesk_lambda_param=zendesk_lambda_param_name,
             extra_flows=extra_flows,
         )
         flows.add_dependency(hours)

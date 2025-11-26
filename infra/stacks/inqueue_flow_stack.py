@@ -37,7 +37,7 @@ class InQueueFlowStack(Stack):
             self,
             "InQueueFlow",
             instance_arn=instance_arn,
-            name=f"{project}-{environment_name}-InQueue",
+            name="OCFO-InQueue-Flow",
             description="In-Queue flow for event hooks",
             state="ACTIVE",
             type="CUSTOMER_QUEUE",

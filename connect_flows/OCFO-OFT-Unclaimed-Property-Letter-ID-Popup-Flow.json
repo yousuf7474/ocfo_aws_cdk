@@ -1,0 +1,106 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "7d0cd4e5-f481-4220-ae26-120dcf654c70": {
+        "position": {
+          "x": 776,
+          "y": 394.4
+        }
+      },
+      "f8884c81-dbcf-4531-be69-eb9cce78517c": {
+        "position": {
+          "x": 185.6,
+          "y": 128
+        }
+      },
+      "4c584121-9576-40bd-931b-a5c55fb52ae4": {
+        "position": {
+          "x": 467.2,
+          "y": 333.6
+        },
+        "parameters": {
+          "ViewResource": {
+            "Id": {
+              "displayName": "ClaimsID"
+            }
+          },
+          "InvocationTimeLimitSeconds": {
+            "unit": 1
+          },
+          "ViewData": {
+            "AttributeSection_1763413181945": {
+              "useJson": true
+            }
+          }
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "OCFO-OFT-Unclaimed-Property-Letter-ID-Popup-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {},
+      "Identifier": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "4c584121-9576-40bd-931b-a5c55fb52ae4"
+      }
+    },
+    {
+      "Parameters": {
+        "ViewResource": {
+          "Id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/view/3e6fc294-537e-44c9-bd25-cc03922aa134:$LATEST"
+        },
+        "InvocationTimeLimitSeconds": "500",
+        "ViewData": {
+          "AttributeSection_1763413181945": {
+            "Items": [
+              {
+                "Label": "Letter ID entered by Caller is",
+                "Value": "$.Attributes.LetterID"
+              }
+            ]
+          }
+        }
+      },
+      "Identifier": "4c584121-9576-40bd-931b-a5c55fb52ae4",
+      "Type": "ShowView",
+      "Transitions": {
+        "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+        "Errors": [
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "TimeLimitExceeded"
+          }
+        ]
+      }
+    }
+  ]
+}

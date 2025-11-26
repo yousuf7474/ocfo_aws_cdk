@@ -3,40 +3,162 @@
   "StartAction": "e60a0170-8aca-4b5d-a7dc-7a4f377e75ba",
   "Metadata": {
     "entryPointPosition": {
-      "x": -133.6,
-      "y": -76
+      "x": -541.6,
+      "y": -23.2
     },
     "ActionMetadata": {
+      "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb": {
+        "position": {
+          "x": 1116.8,
+          "y": -325.6
+        },
+        "parameters": {
+          "Attributes": {
+            "CustomerSMSNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "CustomerSMSNumber"
+        ]
+      },
+      "a31365b7-bd04-43c5-977e-0f3b98453986": {
+        "position": {
+          "x": 1797.6,
+          "y": -322.4
+        }
+      },
+      "1f0def38-c708-4859-b26d-b6f403a6bb33": {
+        "position": {
+          "x": 1970.4,
+          "y": 98.4
+        }
+      },
+      "7c9f50ea-cc84-45dd-ba9d-1b3a49fe48e2": {
+        "position": {
+          "x": 1517.6,
+          "y": -66.4
+        }
+      },
+      "5e34c3e6-8f4c-40af-b566-b16dba531bdd": {
+        "position": {
+          "x": 2656,
+          "y": -276.8
+        }
+      },
+      "6a1977c3-0260-4bfd-9575-794b5b82a366": {
+        "position": {
+          "x": 2304.8,
+          "y": -242.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "b5f7e141-3541-4c36-ab51-43e5f4fe97f2",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "SD"
+          }
+        ]
+      },
+      "f4b0fdc6-da6a-4e55-8856-5bd33cafc87c": {
+        "position": {
+          "x": 2672,
+          "y": -1.6
+        }
+      },
+      "Verify Number-copy-1": {
+        "position": {
+          "x": 1444,
+          "y": 118.4
+        },
+        "isFriendlyName": true
+      },
       "e60a0170-8aca-4b5d-a7dc-7a4f377e75ba": {
         "position": {
-          "x": 121.6,
-          "y": -15.2
+          "x": -396,
+          "y": -8.8
         }
       },
       "b9539f4d-7d06-446e-8838-d975cc0f12ac": {
         "position": {
-          "x": 120,
-          "y": 196.8
+          "x": -418.4,
+          "y": 226.4
         }
       },
       "Flow Variables": {
         "position": {
-          "x": 117.6,
-          "y": 424.8
+          "x": -442.4,
+          "y": 434.4
         },
         "isFriendlyName": true,
         "dynamicParams": []
       },
-      "59cea030-3b08-4be3-be60-898e74c2ac1a": {
+      "0735e485-6fde-44f6-89a6-2a7867b54a87": {
         "position": {
-          "x": 1826.4,
-          "y": -148
+          "x": 1736.8,
+          "y": 653.6
         }
+      },
+      "c653106b-aa71-4507-bf23-4952502e3861": {
+        "position": {
+          "x": 1112,
+          "y": 157.6
+        },
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "8639a7f9-2a3f-4c34-9798-a055559f3bbb": {
+        "position": {
+          "x": -443.2,
+          "y": 664
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "5abda374-6b9e-40e2-8c0e-7c41fbf9d340",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "SD"
+          }
+        ]
+      },
+      "a560fbcc-6513-4cad-a79a-5aaaa24f2f1a": {
+        "position": {
+          "x": 1002.4,
+          "y": 691.2
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "2746ef1b-0c65-4a87-bb7f-9fca8bba0411",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "SD"
+          }
+        ]
+      },
+      "Verify Number": {
+        "position": {
+          "x": 785.6,
+          "y": -249.6
+        },
+        "isFriendlyName": true
       },
       "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93": {
         "position": {
-          "x": 487.2,
-          "y": 288.8
+          "x": 109.6,
+          "y": 233.6
         },
         "parameters": {
           "SSML": {
@@ -46,64 +168,177 @@
         "useDynamic": true,
         "conditionMetadata": [
           {
-            "id": "16c08cbd-912e-453b-bc15-19189c664288",
+            "id": "9ebc7874-e116-43e7-b08e-87db96140ce2",
             "value": "1"
           },
           {
-            "id": "f2c1aa70-c7b9-41b3-ae66-87224e8c4a9f",
+            "id": "9e2e170e-fa18-481c-9b5a-b14149ae88bb",
             "value": "2"
           }
         ]
       },
-      "a31365b7-bd04-43c5-977e-0f3b98453986": {
+      "a157c0f9-2316-4904-b0b2-bcb451358d35": {
         "position": {
-          "x": 1401.6,
-          "y": -59.2
-        }
-      },
-      "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb": {
-        "position": {
-          "x": 696,
-          "y": -75.2
+          "x": 104,
+          "y": 908.8
         },
         "parameters": {
-          "Name": {
+          "SSML": {
             "useDynamic": true
           }
         },
-        "dynamicParams": [
-          "contactName"
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "4629fafc-c8ef-4453-8097-b7b62d0b77fa",
+            "value": "1"
+          },
+          {
+            "id": "84f71be0-18f6-46e5-a605-0c7001620018",
+            "value": "2"
+          }
         ]
       },
-      "0735e485-6fde-44f6-89a6-2a7867b54a87": {
+      "f07c840d-0c8a-4cfc-8620-36e12d100309": {
         "position": {
-          "x": 1363.2,
-          "y": 456
+          "x": 759.2,
+          "y": 679.2
         }
       },
-      "c653106b-aa71-4507-bf23-4952502e3861": {
+      "1468897b-d187-4341-b02f-bf77855f8291": {
         "position": {
-          "x": 844.8,
-          "y": 215.2
-        },
-        "conditionMetadata": [],
-        "countryCodePrefix": "+1"
-      },
-      "Verify Number": {
-        "position": {
-          "x": 1114.4,
-          "y": 108
-        },
-        "isFriendlyName": true
+          "x": 483.2,
+          "y": 686.4
+        }
       }
     },
     "Annotations": [],
     "name": "SMS-Module",
     "description": "",
-    "status": "saved",
+    "status": "published",
     "hash": {}
   },
   "Actions": [
+    {
+      "Parameters": {
+        "Attributes": {
+          "CustomerSMSNumber": "$.CustomerEndpoint.Address"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "a31365b7-bd04-43c5-977e-0f3b98453986",
+        "Errors": [
+          {
+            "NextAction": "a31365b7-bd04-43c5-977e-0f3b98453986",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "You will receive SMS to this number $.Attributes.CustomerSMSNumber"
+      },
+      "Identifier": "a31365b7-bd04-43c5-977e-0f3b98453986",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "6a1977c3-0260-4bfd-9575-794b5b82a366",
+        "Errors": [
+          {
+            "NextAction": "6a1977c3-0260-4bfd-9575-794b5b82a366",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "You will receive SMS to this number $.CustomerEndpoint.Address"
+      },
+      "Identifier": "1f0def38-c708-4859-b26d-b6f403a6bb33",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "6a1977c3-0260-4bfd-9575-794b5b82a366",
+        "Errors": [
+          {
+            "NextAction": "6a1977c3-0260-4bfd-9575-794b5b82a366",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "The number entered is invalid. Please try again."
+      },
+      "Identifier": "7c9f50ea-cc84-45dd-ba9d-1b3a49fe48e2",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "6a1977c3-0260-4bfd-9575-794b5b82a366"
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "5e34c3e6-8f4c-40af-b566-b16dba531bdd",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.LOB"
+      },
+      "Identifier": "6a1977c3-0260-4bfd-9575-794b5b82a366",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "f4b0fdc6-da6a-4e55-8856-5bd33cafc87c",
+        "Conditions": [
+          {
+            "NextAction": "5e34c3e6-8f4c-40af-b566-b16dba531bdd",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SD"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "f4b0fdc6-da6a-4e55-8856-5bd33cafc87c",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "f4b0fdc6-da6a-4e55-8856-5bd33cafc87c",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.CustomerEndpoint.Address"
+      },
+      "Identifier": "Verify Number-copy-1",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "1f0def38-c708-4859-b26d-b6f403a6bb33",
+        "Errors": [
+          {
+            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
     {
       "Parameters": {
         "FlowLoggingBehavior": "Enabled"
@@ -157,45 +392,155 @@
     {
       "Parameters": {
         "Attributes": {
-          "prmConfirmSMSNumber": "Would you like us to send the SMS to the number you’re calling from?\nIf yes, press 1.\nIf no, press 2.",
-          "prmRequestNewSMSNumber": "Please enter the number to which you want to receive the SMS",
-          "prmConfirmSMS": "Your SMS is sent",
-          "prmConfirmNewSMSNumber": "The number you entered is",
-          "prmNumberInvalid": "Sorry, please enter the valid number"
+          "prmConfirmSMSNumberSD": "<speak>\n<prosody rate=\"90%\"> Would you like us to send the Self-Service portal link as an SMS to the number you’re calling from?\nIf yes, press 1.\nIf no, press 2.\n</prosody>\n</speak>",
+          "prmRequestNewSMSNumber": "<speak>\n<prosody rate=\"90%\">\nPlease enter the number to which you want to receive the SMS.\n</prosody>\n</speak>",
+          "prmConfirmSMS": "<speak>\n<prosody rate=\"90%\">\nYour SMS is sent.\n</prosody>\n</speak>",
+          "prmConfirmNewSMSNumber": "<speak>\n<prosody rate=\"90%\">\nThe number you entered is: \n</prosody>\n</speak>",
+          "prmNumberInvalid": "<speak>\n<prosody rate=\"90%\">\nSorry, please enter the valid number.\n</prosody>\n</speak>",
+          "prmConfirmSMSNumberGeneral": "<speak>\n<prosody rate=\"90%\">\nWould you like us to send the SMS to the number you’re calling from?\nIf yes, press 1.\nIf no, press 2.\n</prosody>\n</speak>"
         },
         "TargetContact": "Current"
       },
       "Identifier": "Flow Variables",
       "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
+        "NextAction": "8639a7f9-2a3f-4c34-9798-a055559f3bbb",
         "Errors": [
           {
-            "NextAction": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
+            "NextAction": "8639a7f9-2a3f-4c34-9798-a055559f3bbb",
             "ErrorType": "NoMatchingError"
           }
         ]
       }
     },
     {
-      "Parameters": {},
-      "Identifier": "59cea030-3b08-4be3-be60-898e74c2ac1a",
-      "Type": "DisconnectParticipant",
-      "Transitions": {}
+      "Parameters": {
+        "Text": "The number entered is invalid. Please try again."
+      },
+      "Identifier": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "c653106b-aa71-4507-bf23-4952502e3861"
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "Text": "Enter the number you would like the SMS to be sent.",
+        "DTMFConfiguration": {
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "PhoneNumberValidation": {
+            "NumberFormat": "Local",
+            "CountryCode": "US"
+          }
+        }
+      },
+      "Identifier": "c653106b-aa71-4507-bf23-4952502e3861",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "Verify Number-copy-1",
+        "Errors": [
+          {
+            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "ErrorType": "InvalidPhoneNumber"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.LOB"
+      },
+      "Identifier": "8639a7f9-2a3f-4c34-9798-a055559f3bbb",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "a157c0f9-2316-4904-b0b2-bcb451358d35",
+        "Conditions": [
+          {
+            "NextAction": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SD"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "a157c0f9-2316-4904-b0b2-bcb451358d35",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.LOB"
+      },
+      "Identifier": "a560fbcc-6513-4cad-a79a-5aaaa24f2f1a",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
+        "Conditions": [
+          {
+            "NextAction": "a157c0f9-2316-4904-b0b2-bcb451358d35",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SD"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.CustomerEndpoint.Address"
+      },
+      "Identifier": "Verify Number",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb",
+        "Errors": [
+          {
+            "NextAction": "7c9f50ea-cc84-45dd-ba9d-1b3a49fe48e2",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "7c9f50ea-cc84-45dd-ba9d-1b3a49fe48e2",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
     },
     {
       "Parameters": {
         "StoreInput": "False",
         "InputTimeLimitSeconds": "5",
-        "SSML": "$.Attributes.prmConfirmSMSNumber"
+        "SSML": "$.Attributes.prmConfirmSMSNumberSD"
       },
       "Identifier": "0ffb7a0f-a49e-42da-b50d-05ed1d29dc93",
       "Type": "GetParticipantInput",
       "Transitions": {
-        "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+        "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
         "Conditions": [
           {
-            "NextAction": "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb",
+            "NextAction": "Verify Number",
             "Condition": {
               "Operator": "Equals",
               "Operands": [
@@ -219,11 +564,11 @@
             "ErrorType": "InputTimeLimitExceeded"
           },
           {
-            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
             "ErrorType": "NoMatchingCondition"
           },
           {
-            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
+            "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -231,94 +576,92 @@
     },
     {
       "Parameters": {
-        "Text": "SMS sent"
-      },
-      "Identifier": "a31365b7-bd04-43c5-977e-0f3b98453986",
-      "Type": "MessageParticipant",
-      "Transitions": {
-        "NextAction": "59cea030-3b08-4be3-be60-898e74c2ac1a",
-        "Errors": [
-          {
-            "NextAction": "59cea030-3b08-4be3-be60-898e74c2ac1a",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "TargetContact": "Current",
-        "Name": "$.CustomerEndpoint.Address"
-      },
-      "Identifier": "607f1c1a-1c50-441d-bcf6-503a0c1f5bcb",
-      "Type": "UpdateContactData",
-      "Transitions": {
-        "NextAction": "Verify Number",
-        "Errors": [
-          {
-            "NextAction": "Verify Number",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "Text": "The number entered is invalid. Please try again."
-      },
-      "Identifier": "0735e485-6fde-44f6-89a6-2a7867b54a87",
-      "Type": "MessageParticipant",
-      "Transitions": {
-        "NextAction": "c653106b-aa71-4507-bf23-4952502e3861"
-      }
-    },
-    {
-      "Parameters": {
-        "StoreInput": "True",
+        "StoreInput": "False",
         "InputTimeLimitSeconds": "5",
-        "SSML": "Enter the number you would like the SMS to be sent.",
-        "DTMFConfiguration": {
-          "InterdigitTimeLimitSeconds": "5"
-        },
-        "InputValidation": {
-          "PhoneNumberValidation": {
-            "NumberFormat": "Local",
-            "CountryCode": "US"
-          }
-        }
+        "SSML": "$.Attributes.prmConfirmSMSNumberSD"
       },
-      "Identifier": "c653106b-aa71-4507-bf23-4952502e3861",
+      "Identifier": "a157c0f9-2316-4904-b0b2-bcb451358d35",
       "Type": "GetParticipantInput",
       "Transitions": {
-        "NextAction": "Verify Number",
+        "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
+        "Conditions": [
+          {
+            "NextAction": "Verify Number",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "1"
+              ]
+            }
+          },
+          {
+            "NextAction": "c653106b-aa71-4507-bf23-4952502e3861",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "2"
+              ]
+            }
+          }
+        ],
         "Errors": [
           {
             "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
-            "ErrorType": "NoMatchingError"
+            "ErrorType": "InputTimeLimitExceeded"
           },
           {
-            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
-            "ErrorType": "InvalidPhoneNumber"
+            "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "1468897b-d187-4341-b02f-bf77855f8291",
+            "ErrorType": "NoMatchingError"
           }
         ]
       }
     },
     {
       "Parameters": {
-        "CallbackNumber": "$.StoredCustomerInput"
+        "Text": "Sorry, I have trouble capturing your input. Please try again"
       },
-      "Identifier": "Verify Number",
-      "Type": "UpdateContactCallbackNumber",
+      "Identifier": "f07c840d-0c8a-4cfc-8620-36e12d100309",
+      "Type": "MessageParticipant",
       "Transitions": {
-        "NextAction": "a31365b7-bd04-43c5-977e-0f3b98453986",
+        "NextAction": "a560fbcc-6513-4cad-a79a-5aaaa24f2f1a",
         "Errors": [
           {
-            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
-            "ErrorType": "InvalidCallbackNumber"
+            "NextAction": "a560fbcc-6513-4cad-a79a-5aaaa24f2f1a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "1468897b-d187-4341-b02f-bf77855f8291",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "Verify Number",
+        "Conditions": [
+          {
+            "NextAction": "f07c840d-0c8a-4cfc-8620-36e12d100309",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
           },
           {
-            "NextAction": "0735e485-6fde-44f6-89a6-2a7867b54a87",
-            "ErrorType": "CallbackNumberNotDialable"
+            "NextAction": "Verify Number",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
           }
         ]
       }

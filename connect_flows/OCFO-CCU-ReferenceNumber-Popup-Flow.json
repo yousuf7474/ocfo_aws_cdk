@@ -1,0 +1,106 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2": {
+        "position": {
+          "x": 193.6,
+          "y": 136
+        }
+      },
+      "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012": {
+        "position": {
+          "x": 784,
+          "y": 402.4
+        }
+      },
+      "126e8494-4a3a-4023-84a3-984482e87535": {
+        "position": {
+          "x": 474.4,
+          "y": 340.8
+        },
+        "parameters": {
+          "ViewResource": {
+            "Id": {
+              "displayName": "ReferenceNumber-AgentWorkspace"
+            }
+          },
+          "InvocationTimeLimitSeconds": {
+            "unit": 1
+          },
+          "ViewData": {
+            "AttributeSection_1763427413798": {
+              "useJson": true
+            }
+          }
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "OCFO-CCU-ReferenceNumber-Popup-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "126e8494-4a3a-4023-84a3-984482e87535"
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "ViewResource": {
+          "Id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/view/dae2dd79-9dfe-4ce8-95c8-9d29843f6326:$LATEST"
+        },
+        "InvocationTimeLimitSeconds": "500",
+        "ViewData": {
+          "AttributeSection_1763427413798": {
+            "Items": [
+              {
+                "Label": "Reference number entered by caller is",
+                "Value": "$.Attributes.referenceNumber"
+              }
+            ]
+          }
+        }
+      },
+      "Identifier": "126e8494-4a3a-4023-84a3-984482e87535",
+      "Type": "ShowView",
+      "Transitions": {
+        "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+        "Errors": [
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "TimeLimitExceeded"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,16 +1,34 @@
 from typing import Optional
 
+import os
+import re
+
 import aws_cdk as cdk
 from aws_cdk import (
+    Duration,
     RemovalPolicy,
     Stack,
     aws_connect as connect,
     aws_iam as iam,
     aws_kms as kms,
+    aws_lambda as _lambda,
     aws_logs as logs,
     aws_s3 as s3,
     aws_ssm as ssm,
+    custom_resources as cr,
 )
+
+
+def _sanitize_instance_alias(value: str) -> str:
+    """Amazon Connect aliases support letters, numbers, and hyphens only."""
+    sanitized = re.sub(r"[^A-Za-z0-9-]", "-", value or "")
+    sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
+    if not sanitized:
+        sanitized = "connect-instance"
+    # Alias must be <= 63 characters (per service doc); keep last 63 to preserve env suffix.
+    if len(sanitized) > 63:
+        sanitized = sanitized[-63:]
+    return sanitized.lower()
 
 
 class CoreStack(Stack):
@@ -74,42 +92,62 @@ class CoreStack(Stack):
                 removal_policy=RemovalPolicy.RETAIN,
             )
 
-        def build_connect_slr_suffix(project_name: str, env_name: str) -> str:
-            """
-            Amazon Connect allows only one default service-linked role name per account.
-            When another stack attempts to create the same role, it must provide a suffix.
-            IAM role names are limited to 64 characters and the final role name is
-            AWSServiceRoleForAmazonConnect_<suffix>.
-            """
-
-            base_role_name = "AWSServiceRoleForAmazonConnect"
-            max_role_length = 64
-            delimiter = "_"
-            max_suffix_length = max_role_length - len(base_role_name) - len(delimiter)
-
-            candidate = f"{project_name}-{env_name}".strip("-_")
-            sanitized = "".join(ch for ch in candidate if ch.isalnum() or ch in "-_")
-            if not sanitized:
-                sanitized = self.account
-            trimmed = sanitized[:max_suffix_length] if max_suffix_length > 0 else sanitized
-            return trimmed or self.account
-
         retention_policy = cdk.CfnDeletionPolicy.RETAIN if retain_connect_instance else cdk.CfnDeletionPolicy.DELETE
 
-        connect_service_linked_role = iam.CfnServiceLinkedRole(
+        connect_slr_name = "AWSServiceRoleForAmazonConnect"
+
+        slr_lambda = _lambda.Function(
+            self,
+            "ConnectSlrManagerFunction",
+            runtime=_lambda.Runtime.PYTHON_3_11,
+            handler="app.handler",
+            code=_lambda.Code.from_asset(
+                os.path.join(
+                    os.path.dirname(__file__),
+                    "..",
+                    "..",
+                    "lambda",
+                    "service_linked_role_manager",
+                )
+            ),
+            timeout=Duration.seconds(60),
+        )
+        slr_lambda.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=[
+                    "iam:CreateServiceLinkedRole",
+                    "iam:GetRole",
+                    "iam:UpdateRoleDescription",
+                ],
+                resources=["*"],
+            )
+        )
+
+        slr_provider = cr.Provider(
+            self,
+            "ConnectSlrProvider",
+            on_event_handler=slr_lambda,
+            log_retention=logs.RetentionDays.ONE_WEEK,
+        )
+
+        connect_service_linked_role = cdk.CustomResource(
             self,
             "AmazonConnectServiceLinkedRole",
-            aws_service_name="connect.amazonaws.com",
-            description="Service-linked role required for Amazon Connect to access AWS resources",
-            custom_suffix=build_connect_slr_suffix(project, environment_name),
+            service_token=slr_provider.service_token,
+            properties={
+                "RoleName": connect_slr_name,
+                "ServiceName": "connect.amazonaws.com",
+                "Description": "Service-linked role required for Amazon Connect to access AWS resources",
+            },
         )
-        connect_service_linked_role.cfn_options.deletion_policy = retention_policy
-        connect_service_linked_role.cfn_options.update_replace_policy = retention_policy
+        connect_service_linked_role.apply_removal_policy(cdk.RemovalPolicy.RETAIN)
 
         # Amazon Connect instance
         # Note: If an instance already exists, import via SSM/Context instead. Here we create a new one.
         # Set deletion policy to RETAIN to prevent deletion hangs when resources are still attached.
         # Connect instances cannot be deleted if they have active flows, queues, or other resources.
+        instance_alias = _sanitize_instance_alias(f"{project}-{environment_name}")
+
         self.connect_instance = connect.CfnInstance(
             self,
             "ConnectInstance",
@@ -121,7 +159,7 @@ class CoreStack(Stack):
                 early_media=True,
             ),
             identity_management_type="CONNECT_MANAGED",
-            instance_alias=f"{project}-{environment_name}",
+            instance_alias=instance_alias,
         )
         # Prevent accidental deletion - Connect instances must be manually cleaned up
         self.connect_instance.cfn_options.deletion_policy = retention_policy
@@ -129,13 +167,14 @@ class CoreStack(Stack):
         self.connect_instance.node.add_dependency(connect_service_linked_role)
 
         # Log group for flows
-        logs.LogGroup(
+        flow_logs = logs.LogGroup(
             self,
             "ConnectFlowLogs",
             log_group_name=f"/aws/connect/{project}/{environment_name}/flows",
             retention=logs.RetentionDays.ONE_YEAR,
             removal_policy=RemovalPolicy.RETAIN,
         )
+        flow_logs.node.add_dependency(connect_service_linked_role)
 
         connect_service_principal = iam.ServicePrincipal("connect.amazonaws.com")
         self.artifacts_bucket.add_to_resource_policy(
@@ -212,7 +251,10 @@ class CoreStack(Stack):
         #       * KMS use of Default key via an allow-list of services
         # ---------------------------------------------------------------------
         if use_kms:
-            role_name = f"AccountB-With-AccountA-KMSKey-Role-{environment_name}"
+            raw_role_name = f"{project}-{environment_name}-kms-access-role"
+            role_name = re.sub(r"[^A-Za-z0-9+=,.@_-]", "-", raw_role_name).strip("-") or "kms-access-role"
+            if len(role_name) > 64:
+                role_name = role_name[:64]
             kms_access_role = iam.Role(
                 self,
                 "AccountBKmsAccessRole",

@@ -1,0 +1,265 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "c9edbc97-665c-442d-93ce-4ec20237a98b",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -141.6,
+      "y": -58.4
+    },
+    "ActionMetadata": {
+      "c9edbc97-665c-442d-93ce-4ec20237a98b": {
+        "position": {
+          "x": 20,
+          "y": 20
+        }
+      },
+      "94ec51f2-77fe-4cf8-97ed-994e8a89b5f6": {
+        "position": {
+          "x": 1072.8,
+          "y": 50.4
+        },
+        "dynamicParams": []
+      },
+      "7688a2f5-bb23-4f3e-854d-3863f7192efb": {
+        "position": {
+          "x": 16,
+          "y": 241.6
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": true
+      },
+      "0355745d-7f96-46c5-91df-9ba3b53660c6": {
+        "position": {
+          "x": 799.2,
+          "y": 241.6
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "912a4665-9886-4bc2-b10a-9621b6153805",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "false"
+          },
+          {
+            "id": "832d2aec-8412-49b1-b2b4-544207e507f8",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "Breadcrumb": {
+        "position": {
+          "x": 392.8,
+          "y": 252
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "a18877e5-0169-4ea0-b903-8d7704e12908": {
+        "position": {
+          "x": 1141.6,
+          "y": 294.4
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "fdb145e2-8652-4e24-9b4d-412deaab18f1": {
+        "position": {
+          "x": 1565.6,
+          "y": 403.2
+        }
+      },
+      "76af1f67-cc04-4ecd-ac3e-9f02136d69f0": {
+        "position": {
+          "x": 1100.8,
+          "y": 599.2
+        },
+        "dynamicParams": []
+      }
+    },
+    "Annotations": [],
+    "name": "BroadcastModule-OFT-Unclaimed-Property",
+    "description": "",
+    "status": "published",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "c9edbc97-665c-442d-93ce-4ec20237a98b",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "7688a2f5-bb23-4f3e-854d-3863f7192efb"
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "MODULE_STATUS": "200"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "94ec51f2-77fe-4cf8-97ed-994e8a89b5f6",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+        "Errors": [
+          {
+            "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Matthew",
+        "TextToSpeechEngine": "Generative",
+        "TextToSpeechStyle": "None"
+      },
+      "Identifier": "7688a2f5-bb23-4f3e-854d-3863f7192efb",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "Breadcrumb",
+        "Errors": [
+          {
+            "NextAction": "Breadcrumb",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.IsBroadcastMessage"
+      },
+      "Identifier": "0355745d-7f96-46c5-91df-9ba3b53660c6",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "76af1f67-cc04-4ecd-ac3e-9f02136d69f0",
+        "Conditions": [
+          {
+            "NextAction": "94ec51f2-77fe-4cf8-97ed-994e8a89b5f6",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "false"
+              ]
+            }
+          },
+          {
+            "NextAction": "a18877e5-0169-4ea0-b903-8d7704e12908",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "76af1f67-cc04-4ecd-ac3e-9f02136d69f0",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "MODULE_STATUS": "000",
+          "prmBroadcastMessage": "<speak>This is a special announcement. As we are experiencing downtime the agents are busy assisting the callers so please we request you to be patient and be on the line for next available agent</speak>",
+          "ContactFlowName": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Breadcrumb",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "0355745d-7f96-46c5-91df-9ba3b53660c6",
+        "Errors": [
+          {
+            "NextAction": "0355745d-7f96-46c5-91df-9ba3b53660c6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmBroadcastMessage"
+      },
+      "Identifier": "a18877e5-0169-4ea0-b903-8d7704e12908",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+        "Errors": [
+          {
+            "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "IsNoMatch": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "76af1f67-cc04-4ecd-ac3e-9f02136d69f0",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+        "Errors": [
+          {
+            "NextAction": "fdb145e2-8652-4e24-9b4d-412deaab18f1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

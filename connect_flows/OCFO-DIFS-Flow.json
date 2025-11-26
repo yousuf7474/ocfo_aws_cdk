@@ -3,21 +3,51 @@
   "StartAction": "49f14ea4-538c-4f87-a203-33bef558ea3f",
   "Metadata": {
     "entryPointPosition": {
-      "x": -117.6,
-      "y": 44.8
+      "x": -244.8,
+      "y": 15.2
     },
     "ActionMetadata": {
+      "c4a865ee-f44b-423f-ade4-162b3d749271": {
+        "position": {
+          "x": 1428.8,
+          "y": 424
+        },
+        "children": [
+          "d38c7228-c950-4dd5-b9fa-82a885f6bf96"
+        ],
+        "parameters": {
+          "WisdomAssistantArn": {
+            "displayName": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+          }
+        },
+        "fragments": {
+          "SetContactData": "d38c7228-c950-4dd5-b9fa-82a885f6bf96"
+        }
+      },
+      "d38c7228-c950-4dd5-b9fa-82a885f6bf96": {
+        "position": {
+          "x": 1428.8,
+          "y": 424
+        },
+        "dynamicParams": []
+      },
+      "49f14ea4-538c-4f87-a203-33bef558ea3f": {
+        "position": {
+          "x": -79.2,
+          "y": -88
+        }
+      },
       "Greetings": {
         "position": {
-          "x": 562.4,
-          "y": 656.8
+          "x": 473.6,
+          "y": -270.4
         },
         "isFriendlyName": true
       },
       "BroadcastModule": {
         "position": {
-          "x": 795.2,
-          "y": 475.2
+          "x": 487.2,
+          "y": -32.8
         },
         "isFriendlyName": true,
         "parameters": {
@@ -29,8 +59,8 @@
       },
       "Survey": {
         "position": {
-          "x": 784,
-          "y": 177.6
+          "x": 738.4,
+          "y": -268
         },
         "isFriendlyName": true,
         "parameters": {
@@ -42,37 +72,26 @@
         },
         "useDynamic": true
       },
-      "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf": {
+      "Agent Whisper": {
         "position": {
-          "x": 1015.2,
-          "y": 173.6
+          "x": 752.8,
+          "y": -7.2
         },
+        "isFriendlyName": true,
         "parameters": {
-          "HoursOfOperationId": {
-            "displayName": "OFT-Unclaimed Property"
+          "EventHooks": {
+            "AgentWhisper": {
+              "useDynamic": true
+            }
           }
         },
-        "Hours": {
-          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/5833173c-bb16-4143-a250-48464d89120c",
-          "text": "OFT-Unclaimed Property"
-        }
-      },
-      "49f14ea4-538c-4f87-a203-33bef558ea3f": {
-        "position": {
-          "x": 16,
-          "y": 168
-        }
-      },
-      "337f0bf5-7570-4194-a90a-5a309dff54f7": {
-        "position": {
-          "x": 22.4,
-          "y": 354.4
-        }
+        "useDynamic": true,
+        "customerOrAgent": false
       },
       "ee2387d4-3224-4277-bab2-648d773b845f": {
         "position": {
-          "x": 321.6,
-          "y": 632
+          "x": 217.6,
+          "y": 299.2
         },
         "parameters": {
           "TextToSpeechVoice": {
@@ -81,46 +100,338 @@
         },
         "overrideConsoleVoice": true
       },
-      "Prompts": {
-        "position": {
-          "x": 283.2,
-          "y": 188.8
-        },
-        "isFriendlyName": true,
-        "dynamicParams": []
-      },
-      "Flow Variables": {
-        "position": {
-          "x": 298.4,
-          "y": 422.4
-        },
-        "isFriendlyName": true,
-        "dynamicParams": []
-      },
       "CC-Closed": {
         "position": {
-          "x": 1353.6,
-          "y": 353.6
+          "x": 1104.8,
+          "y": 160.8
         },
         "isFriendlyName": true
       },
       "19441d99-abd4-46a2-9d54-a22877c33e0f": {
         "position": {
-          "x": 1355.2,
-          "y": 576
+          "x": 1081.6,
+          "y": 396
         }
       },
-      "1e12fcb6-0a76-46bb-adca-17c9c22f40c6": {
+      "337f0bf5-7570-4194-a90a-5a309dff54f7": {
         "position": {
-          "x": 1731.2,
-          "y": 171.2
+          "x": -76.8,
+          "y": 117.6
         }
       },
-      "b0ff7a6c-cabd-482a-a1c7-953accea77de": {
+      "Flow Variables": {
         "position": {
-          "x": 1248,
-          "y": 118.4
+          "x": 213.6,
+          "y": 72
         },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Prompts": {
+        "position": {
+          "x": 183.2,
+          "y": -193.6
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "d0183e71-1dd6-45d6-88cb-598f1a6ad5aa": {
+        "position": {
+          "x": 1716.8,
+          "y": 428.8
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "QiC-Dev-v1",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "QiC-DIFS"
+            }
+          }
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "QiC-DIFS",
+        "lexV2BotAliasName": "QiC-Dev-v1",
+        "conditionMetadata": []
+      },
+      "25e2e586-638f-463d-b5d9-fe34ef842cb5": {
+        "position": {
+          "x": 1429.6,
+          "y": 644.8
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "connect-qic-dynamic-agent"
+          }
+        },
+        "dynamicMetadata": {
+          "AI_AGENT_NAME": false
+        }
+      },
+      "02e02e67-978e-44d4-8839-5c6329530f5b": {
+        "position": {
+          "x": 2020,
+          "y": 128.8
+        },
+        "dynamicParams": []
+      },
+      "ba70e874-1a4a-404f-941a-9645ec03cc65": {
+        "position": {
+          "x": 2271.2,
+          "y": 130.4
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "1f66c16f-884d-43b2-9213-9b37f8e1aded": {
+        "position": {
+          "x": 2530.4,
+          "y": 124.8
+        },
+        "parameters": {
+          "EventHooks": {
+            "CustomerQueue": {
+              "useDynamic": true
+            }
+          }
+        },
+        "useDynamic": true,
+        "customerOrAgent": true
+      },
+      "00647acc-5714-4a82-9d22-0e09d6be6f2c": {
+        "position": {
+          "x": 2780.8,
+          "y": 124.8
+        }
+      },
+      "d33b291c-3dea-4967-af57-9a6842611b3f": {
+        "position": {
+          "x": 2550.4,
+          "y": 824.8
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "3c6c6ea2-d6d6-477f-9f8a-5e665ca0e89e": {
+        "position": {
+          "x": 2809.6,
+          "y": 819.2
+        },
+        "parameters": {
+          "EventHooks": {
+            "CustomerQueue": {
+              "useDynamic": true
+            }
+          }
+        },
+        "useDynamic": true,
+        "customerOrAgent": true
+      },
+      "f3efa836-2dc4-4c7f-9273-b514e672348c": {
+        "position": {
+          "x": 3060,
+          "y": 819.2
+        }
+      },
+      "e66e0962-4dde-4294-be97-b51abdeaaffa": {
+        "position": {
+          "x": 1666.4,
+          "y": -20.8
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "f40d4ba0-4444-414e-8611-c743c29d8292",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "SendSMS"
+          },
+          {
+            "id": "df726125-d47d-4ab2-b466-f0440a4279bd",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "GeneralInquiry-HelpDesk"
+          }
+        ]
+      },
+      "Send SMS Block": {
+        "position": {
+          "x": 2012.8,
+          "y": -121.6
+        },
+        "isFriendlyName": true
+      },
+      "91ff5be1-1534-4523-8ecd-c5102c66d804": {
+        "position": {
+          "x": 3026.4,
+          "y": 24.8
+        }
+      },
+      "Additional Assistance": {
+        "position": {
+          "x": 2265.6,
+          "y": -143.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "65c6caae-f8cc-40ca-bfc8-49fca27e7028",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "AdditionalAssistanceYes"
+          },
+          {
+            "id": "ec9dee1e-f9f2-4891-b99d-a283174e49bd",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "AdditionalAssistanceNo"
+          }
+        ]
+      },
+      "GoodBye Msg": {
+        "position": {
+          "x": 2628,
+          "y": -117.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "172fc529-7b72-472d-aa00-1a63668ac74a": {
+        "position": {
+          "x": 1745.6,
+          "y": 640.8
+        },
+        "parameters": {
+          "Attributes": {
+            "intent": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "intent"
+        ]
+      },
+      "6fe263f8-3f7c-4f24-ade5-2ae9c3f5c7b9": {
+        "position": {
+          "x": 2299.2,
+          "y": 821.6
+        },
+        "dynamicParams": []
+      },
+      "c76b3508-01d3-43b9-b863-53330096c22b": {
+        "position": {
+          "x": 2013.6,
+          "y": 418.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "e739b5cd-14e1-46c9-be4e-d1c427d6c17c",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "SUPPLIER_ACCOUNT_SMS"
+          },
+          {
+            "id": "fa127fe2-6d78-449f-a297-210022663781",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "HANDOFF"
+          }
+        ]
+      },
+      "5975f1dd-76e2-45d4-8114-6cd06def001a": {
+        "position": {
+          "x": 3305.6,
+          "y": 719.2
+        }
+      },
+      "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf": {
+        "position": {
+          "x": 1082.4,
+          "y": -106.4
+        },
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "DIFS-District-Integrated-Financial-System"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/094ae9d4-2fb1-42a6-ae55-e0e89931007c",
+          "text": "DIFS-District-Integrated-Financial-System"
+        }
+      },
+      "Emergency & Weather Msg": {
+        "position": {
+          "x": 1345.6,
+          "y": -290.4
+        },
+        "isFriendlyName": true,
         "parameters": {
           "FlowModuleId": {
             "useDynamic": true
@@ -128,17 +439,69 @@
         },
         "useDynamic": true
       },
-      "23fb3e2c-5fd3-492d-94ec-e7614fb915ec": {
+      "Send SMS Block-copy-1": {
         "position": {
-          "x": 1469.6,
-          "y": 112
+          "x": 2436,
+          "y": 455.2
         },
+        "isFriendlyName": true
+      },
+      "GoodBye Msg-copy-1": {
+        "position": {
+          "x": 3051.2,
+          "y": 459.2
+        },
+        "isFriendlyName": true,
         "parameters": {
-          "TextToSpeechVoice": {
-            "languageCode": "en-US"
+          "SSML": {
+            "useDynamic": true
           }
         },
-        "overrideConsoleVoice": true
+        "useDynamic": true
+      },
+      "Additional Assistance-copy-1": {
+        "position": {
+          "x": 2688.8,
+          "y": 433.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "f260c993-cfa2-45ee-9f48-da737b8102fb",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "AdditionalAssistanceYes"
+          },
+          {
+            "id": "7623c272-60b7-4caa-9b19-7fa1d8ed6807",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "AdditionalAssistanceNo"
+          }
+        ]
       }
     },
     "Annotations": [],
@@ -149,6 +512,48 @@
     "hash": {}
   },
   "Actions": [
+    {
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"
+      },
+      "Identifier": "c4a865ee-f44b-423f-ade4-162b3d749271",
+      "Type": "CreateWisdomSession",
+      "Transitions": {
+        "NextAction": "d38c7228-c950-4dd5-b9fa-82a885f6bf96",
+        "Errors": [
+          {
+            "NextAction": "25e2e586-638f-463d-b5d9-fe34ef842cb5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "WisdomSessionArn": "$.Wisdom.SessionArn"
+      },
+      "Identifier": "d38c7228-c950-4dd5-b9fa-82a885f6bf96",
+      "Type": "UpdateContactData",
+      "Transitions": {
+        "NextAction": "25e2e586-638f-463d-b5d9-fe34ef842cb5",
+        "Errors": [
+          {
+            "NextAction": "25e2e586-638f-463d-b5d9-fe34ef842cb5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "49f14ea4-538c-4f87-a203-33bef558ea3f",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "337f0bf5-7570-4194-a90a-5a309dff54f7"
+      }
+    },
     {
       "Parameters": {
         "SSML": "$.Attributes.prmGreetingMessage"
@@ -190,6 +595,29 @@
       "Identifier": "Survey",
       "Type": "UpdateContactEventHooks",
       "Transitions": {
+        "NextAction": "Agent Whisper",
+        "Errors": [
+          {
+            "NextAction": "Agent Whisper",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "AgentWhisper": "$.Attributes.OCFOAgentWhisperFlow"
+        },
+        "EventHooksConfiguration": {
+          "AgentWhisper": {
+            "DisableExecution": "false"
+          }
+        }
+      },
+      "Identifier": "Agent Whisper",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
         "NextAction": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
         "Errors": [
           {
@@ -201,35 +629,17 @@
     },
     {
       "Parameters": {
-        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/5833173c-bb16-4143-a250-48464d89120c"
+        "TextToSpeechVoice": "Matthew",
+        "TextToSpeechEngine": "Generative",
+        "TextToSpeechStyle": "None"
       },
-      "Identifier": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
-      "Type": "CheckHoursOfOperation",
+      "Identifier": "ee2387d4-3224-4277-bab2-648d773b845f",
+      "Type": "UpdateContactTextToSpeechVoice",
       "Transitions": {
-        "NextAction": "CC-Closed",
-        "Conditions": [
-          {
-            "NextAction": "b0ff7a6c-cabd-482a-a1c7-953accea77de",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "True"
-              ]
-            }
-          },
-          {
-            "NextAction": "CC-Closed",
-            "Condition": {
-              "Operator": "Equals",
-              "Operands": [
-                "False"
-              ]
-            }
-          }
-        ],
+        "NextAction": "Greetings",
         "Errors": [
           {
-            "NextAction": "CC-Closed",
+            "NextAction": "Greetings",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -237,13 +647,25 @@
     },
     {
       "Parameters": {
-        "FlowLoggingBehavior": "Enabled"
+        "SSML": "$.Attributes.prmClosedMessage"
       },
-      "Identifier": "49f14ea4-538c-4f87-a203-33bef558ea3f",
-      "Type": "UpdateFlowLoggingBehavior",
+      "Identifier": "CC-Closed",
+      "Type": "MessageParticipant",
       "Transitions": {
-        "NextAction": "337f0bf5-7570-4194-a90a-5a309dff54f7"
+        "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+        "Errors": [
+          {
+            "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
       }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
     },
     {
       "Parameters": {
@@ -287,44 +709,6 @@
     },
     {
       "Parameters": {
-        "TextToSpeechVoice": "Ruth",
-        "TextToSpeechEngine": "Generative",
-        "TextToSpeechStyle": "None"
-      },
-      "Identifier": "ee2387d4-3224-4277-bab2-648d773b845f",
-      "Type": "UpdateContactTextToSpeechVoice",
-      "Transitions": {
-        "NextAction": "Greetings",
-        "Errors": [
-          {
-            "NextAction": "Greetings",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
-        "Attributes": {
-          "prmClosedMessage": "<speak>\n<prosody rate=\"90%\">\nThank you for calling OCFO District Integrated Financial System Unit. \nPlease call us back during our business hours. \nOur business hours are Monday to Friday, 8 AM to 4:30pm, except Government Holidays. \n</prosody>\n</speak>",
-          "prmGreetingMessage": "<speak>\n<prosody rate=\"90%\">\nWelcome to The District of Columbia District Integrated Financial System Unit. \n</prosody>\n</speak>"
-        },
-        "TargetContact": "Current"
-      },
-      "Identifier": "Prompts",
-      "Type": "UpdateContactAttributes",
-      "Transitions": {
-        "NextAction": "Flow Variables",
-        "Errors": [
-          {
-            "NextAction": "Flow Variables",
-            "ErrorType": "NoMatchingError"
-          }
-        ]
-      }
-    },
-    {
-      "Parameters": {
         "Attributes": {
           "OCFO_ContactFlowName": "OCFO_DIFS_Flow",
           "OCFO_Breadcrumb": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName",
@@ -333,7 +717,11 @@
           "SurveyFlow": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/445840ca-a602-445e-9f37-0077dacf2733",
           "EmergencyWeatherModule": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/flow-module/7dab7330-21c1-4e20-994f-bb48bbdd3316",
           "IsEmergency": "false",
-          "IsBroadcastMessage": "false"
+          "IsBroadcastMessage": "false",
+          "OCFOAgentWhisperFlow": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/b51f956e-d914-443b-85c3-08bb9d66363a",
+          "DIFSGeneralQueue": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/2835ed56-9737-4b1d-bd73-4474d2f4fef5",
+          "DIFSCustomerQueueFlow": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/contact-flow/b4972278-d905-47f8-89be-2f55e4faa029",
+          "DIFS_LexBot": "arn:aws:lex:us-west-2:648867426675:bot-alias/WVBWY072XC/9DI2QUQBQT"
         },
         "TargetContact": "Current"
       },
@@ -351,15 +739,122 @@
     },
     {
       "Parameters": {
-        "Text": "$.Attributes.prmClosedMessage"
+        "Attributes": {
+          "prmClosedMessage": "<speak>\n<prosody rate=\"90%\">\nThank you for calling OCFO District Integrated Financial System Unit. \nPlease call us back during our business hours. \nOur business hours are Monday to Friday, 8 AM to 4:30pm, except Government Holidays. \n</prosody>\n</speak>",
+          "prmGreetingMessage": "<speak>\n<prosody rate=\"90%\">\nWelcome to The District of Columbia District Integrated Financial System Unit. \n</prosody>\n</speak>",
+          "prmMainMenu": "<speak>\n<prosody rate=\"90%\">\nHow may I help you today? \nYou may say things like: I can’t log in to the DIFS supplier page.\n</prosody>\n</speak>",
+          "prmAdditionalAssistance": "<speak>\n<prosody rate=\"90%\">\nIs there anything else we can help you with?\n</prosody>\n</speak>",
+          "prmGoodByeMsg": "<speak>\n<prosody rate=\"90%\">\nThank you for contacting The District of Columbia D I F S Unit. Good Bye!\n</prosody>\n</speak>"
+        },
+        "TargetContact": "Current"
       },
-      "Identifier": "CC-Closed",
-      "Type": "MessageParticipant",
+      "Identifier": "Prompts",
+      "Type": "UpdateContactAttributes",
       "Transitions": {
-        "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+        "NextAction": "Flow Variables",
         "Errors": [
           {
-            "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+            "NextAction": "Flow Variables",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak>\n<prosody rate=\"90%\">\nHow may I help you today? \nYou may say things like: I can’t log in to the DIFS supplier page.\n</prosody>\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-west-2:648867426675:bot-alias/TENC0GAVYV/UYGYQNNVXF"
+        }
+      },
+      "Identifier": "d0183e71-1dd6-45d6-88cb-598f1a6ad5aa",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "172fc529-7b72-472d-aa00-1a63668ac74a",
+        "Errors": [
+          {
+            "NextAction": "172fc529-7b72-472d-aa00-1a63668ac74a",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "172fc529-7b72-472d-aa00-1a63668ac74a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-west-2:648867426675:function:connect-qic-dynamic-agent",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "AI_AGENT_NAME": "DIFS-IntentClassification-Agent"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "25e2e586-638f-463d-b5d9-fe34ef842cb5",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "d0183e71-1dd6-45d6-88cb-598f1a6ad5aa",
+        "Errors": [
+          {
+            "NextAction": "d0183e71-1dd6-45d6-88cb-598f1a6ad5aa",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "AgentWhisper": "DIFS"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "02e02e67-978e-44d4-8839-5c6329530f5b",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+        "Errors": [
+          {
+            "NextAction": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.DIFSGeneralQueue"
+      },
+      "Identifier": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+        "Errors": [
+          {
+            "NextAction": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerQueue": "$.Attributes.DIFSCustomerQueueFlow"
+        }
+      },
+      "Identifier": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
+        "Errors": [
+          {
+            "NextAction": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -367,27 +862,333 @@
     },
     {
       "Parameters": {},
-      "Identifier": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+      "Identifier": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+        "Errors": [
+          {
+            "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "QueueId": "$.Attributes.DIFSGeneralQueue"
+      },
+      "Identifier": "d33b291c-3dea-4967-af57-9a6842611b3f",
+      "Type": "UpdateContactTargetQueue",
+      "Transitions": {
+        "NextAction": "3c6c6ea2-d6d6-477f-9f8a-5e665ca0e89e",
+        "Errors": [
+          {
+            "NextAction": "3c6c6ea2-d6d6-477f-9f8a-5e665ca0e89e",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "EventHooks": {
+          "CustomerQueue": "$.Attributes.DIFSCustomerQueueFlow"
+        }
+      },
+      "Identifier": "3c6c6ea2-d6d6-477f-9f8a-5e665ca0e89e",
+      "Type": "UpdateContactEventHooks",
+      "Transitions": {
+        "NextAction": "f3efa836-2dc4-4c7f-9273-b514e672348c",
+        "Errors": [
+          {
+            "NextAction": "f3efa836-2dc4-4c7f-9273-b514e672348c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "f3efa836-2dc4-4c7f-9273-b514e672348c",
+      "Type": "TransferContactToQueue",
+      "Transitions": {
+        "NextAction": "5975f1dd-76e2-45d4-8114-6cd06def001a",
+        "Errors": [
+          {
+            "NextAction": "5975f1dd-76e2-45d4-8114-6cd06def001a",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "5975f1dd-76e2-45d4-8114-6cd06def001a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmMainMenu",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.DIFS_LexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+        "Conditions": [
+          {
+            "NextAction": "Send SMS Block",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SendSMS"
+              ]
+            }
+          },
+          {
+            "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "GeneralInquiry-HelpDesk"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Text": "SMS will be sent."
+      },
+      "Identifier": "Send SMS Block",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Additional Assistance",
+        "Errors": [
+          {
+            "NextAction": "Additional Assistance",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "91ff5be1-1534-4523-8ecd-c5102c66d804",
       "Type": "DisconnectParticipant",
       "Transitions": {}
     },
     {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAdditionalAssistance",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.DIFS_LexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Additional Assistance",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "GoodBye Msg",
+        "Conditions": [
+          {
+            "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "AdditionalAssistanceYes"
+              ]
+            }
+          },
+          {
+            "NextAction": "GoodBye Msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "AdditionalAssistanceNo"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "GoodBye Msg",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "GoodBye Msg",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGoodByeMsg"
+      },
+      "Identifier": "GoodBye Msg",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+        "Errors": [
+          {
+            "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "intent": "$.Lex.SessionAttributes.intent"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "172fc529-7b72-472d-aa00-1a63668ac74a",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "c76b3508-01d3-43b9-b863-53330096c22b",
+        "Errors": [
+          {
+            "NextAction": "c76b3508-01d3-43b9-b863-53330096c22b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "AgentWhisper": "DIFS"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "6fe263f8-3f7c-4f24-ade5-2ae9c3f5c7b9",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "d33b291c-3dea-4967-af57-9a6842611b3f",
+        "Errors": [
+          {
+            "NextAction": "d33b291c-3dea-4967-af57-9a6842611b3f",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.intent"
+      },
+      "Identifier": "c76b3508-01d3-43b9-b863-53330096c22b",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "6fe263f8-3f7c-4f24-ade5-2ae9c3f5c7b9",
+        "Conditions": [
+          {
+            "NextAction": "Send SMS Block-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "SUPPLIER_ACCOUNT_SMS"
+              ]
+            }
+          },
+          {
+            "NextAction": "6fe263f8-3f7c-4f24-ade5-2ae9c3f5c7b9",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "HANDOFF"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "6fe263f8-3f7c-4f24-ade5-2ae9c3f5c7b9",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
       "Parameters": {},
-      "Identifier": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+      "Identifier": "5975f1dd-76e2-45d4-8114-6cd06def001a",
       "Type": "DisconnectParticipant",
       "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "HoursOfOperationId": "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/094ae9d4-2fb1-42a6-ae55-e0e89931007c"
+      },
+      "Identifier": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+      "Type": "CheckHoursOfOperation",
+      "Transitions": {
+        "NextAction": "CC-Closed",
+        "Conditions": [
+          {
+            "NextAction": "Emergency & Weather Msg",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "CC-Closed",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "CC-Closed",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
     },
     {
       "Parameters": {
         "FlowModuleId": "$.Attributes.EmergencyWeatherModule"
       },
-      "Identifier": "b0ff7a6c-cabd-482a-a1c7-953accea77de",
+      "Identifier": "Emergency & Weather Msg",
       "Type": "InvokeFlowModule",
       "Transitions": {
-        "NextAction": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
+        "NextAction": "c4a865ee-f44b-423f-ade4-162b3d749271",
         "Errors": [
           {
-            "NextAction": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
+            "NextAction": "c4a865ee-f44b-423f-ade4-162b3d749271",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -395,17 +1196,78 @@
     },
     {
       "Parameters": {
-        "TextToSpeechVoice": "Ruth",
-        "TextToSpeechEngine": "Generative",
-        "TextToSpeechStyle": "None"
+        "Text": "SMS will be sent."
       },
-      "Identifier": "23fb3e2c-5fd3-492d-94ec-e7614fb915ec",
-      "Type": "UpdateContactTextToSpeechVoice",
+      "Identifier": "Send SMS Block-copy-1",
+      "Type": "MessageParticipant",
       "Transitions": {
-        "NextAction": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+        "NextAction": "Additional Assistance-copy-1",
         "Errors": [
           {
-            "NextAction": "1e12fcb6-0a76-46bb-adca-17c9c22f40c6",
+            "NextAction": "Additional Assistance-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGoodByeMsg"
+      },
+      "Identifier": "GoodBye Msg-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "5975f1dd-76e2-45d4-8114-6cd06def001a",
+        "Errors": [
+          {
+            "NextAction": "5975f1dd-76e2-45d4-8114-6cd06def001a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmAdditionalAssistance",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.DIFS_LexBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "Additional Assistance-copy-1",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "GoodBye Msg-copy-1",
+        "Conditions": [
+          {
+            "NextAction": "c4a865ee-f44b-423f-ade4-162b3d749271",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "AdditionalAssistanceYes"
+              ]
+            }
+          },
+          {
+            "NextAction": "GoodBye Msg-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "AdditionalAssistanceNo"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "GoodBye Msg-copy-1",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "GoodBye Msg-copy-1",
             "ErrorType": "NoMatchingError"
           }
         ]
