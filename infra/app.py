@@ -4,8 +4,12 @@ import re
 import aws_cdk as cdk
 from aws_cdk import Environment
 
-from config.project_profiles import PROJECT_PROFILES, require_profile
+try:
+    from config.project_profiles import require_profile
+except ImportError:  # pragma: no cover - fallback when running via package import
+    from infra.config.project_profiles import require_profile  # type: ignore
 from stacks.pipeline_stack import PipelineStack
+from stacks.core_stack import CoreStack
 
 
 app = cdk.App()
@@ -31,22 +35,6 @@ def _parse_bool(value: str | bool | None, default: bool) -> bool:
     return default
 
 
-def _coerce_project_list(raw_value: object) -> list[str]:
-    if raw_value is None:
-        return []
-    if isinstance(raw_value, str):
-        tokens = []
-        for part in raw_value.split(","):
-            token = part.strip()
-            if not token:
-                continue
-            tokens.append(token)
-        return tokens
-    if isinstance(raw_value, (list, tuple)):
-        return [str(item).strip() for item in raw_value if str(item).strip()]
-    return [str(raw_value).strip()]
-
-
 def _safe_stack_component(value: str) -> str:
     sanitized = re.sub(r"[^A-Za-z0-9-]", "-", value or "")
     sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
@@ -65,14 +53,6 @@ environment_name = os.getenv("ENVIRONMENT") or app.node.try_get_context("environ
 if not environment_name:
     raise ValueError("Required environment variable 'ENVIRONMENT' is not set.")
 
-projects_setting = os.getenv("PROJECTS")
-if not projects_setting:
-    projects_setting = app.node.try_get_context("projects")
-
-target_projects = _coerce_project_list(projects_setting)
-if not target_projects:
-    target_projects = sorted(PROJECT_PROFILES.keys())
-
 use_kms = _parse_bool(
     os.getenv("USE_KMS", None) if os.getenv("USE_KMS", None) is not None else app.node.try_get_context("use_kms"),
     default=True,
@@ -83,36 +63,59 @@ retain_connect_instance = _parse_bool(
     else app.node.try_get_context("retain_connect_instance"),
     default=False,
 )
-enable_wisdom_data_integration = _parse_bool(
-    os.getenv("ENABLE_WISDOM_DATA_INTEGRATION", None)
-    if os.getenv("ENABLE_WISDOM_DATA_INTEGRATION", None) is not None
-    else app.node.try_get_context("enable_wisdom_data_integration"),
-    default=False,
-)
-_wisdom_data_source_uri_ctx = app.node.try_get_context("wisdom_data_source_uri")
-wisdom_data_source_uri = os.getenv("WISDOM_DATA_SOURCE_URI") or (
-    str(_wisdom_data_source_uri_ctx) if _wisdom_data_source_uri_ctx is not None else ""
-)
-wisdom_data_source_uri = wisdom_data_source_uri.strip()
 
-s3_kms_key_arn = ""
-default_kms_key_arn = ""
-if use_kms:
-    s3_kms_key_arn = require_env("S3_KMS_KEY_ARN")
-    default_kms_key_arn = require_env("DEFAULT_KMS_KEY_ARN")
+# Define the 4 Connect instances to deploy
+connect_instances = [
+    "otr-aws-dev",
+    "ofos-aws-dev",
+    "oft-aws-dev",
+    "ocio-aws-dev",
+]
 
-for project_name in target_projects:
-    profile = require_profile(project_name)
-    stack_project_id = _safe_stack_component(project_name)
-    stack_name_prefix = f"{stack_project_id}-{environment_name}"
+# Check if we should deploy pipelines or just core stacks
+deploy_pipelines = _parse_bool(
+    os.getenv("DEPLOY_PIPELINES", None) if os.getenv("DEPLOY_PIPELINES", None) is not None else app.node.try_get_context("deploy_pipelines"),
+    default=False,  # Default to deploying core stacks directly
+)
+
+# Deploy core stacks or pipelines for each instance with instance-specific KMS keys
+for instance_name in connect_instances:
+    # Get instance-specific KMS keys from environment variables
+    # Format: {INSTANCE}_S3_KMS_KEY_ARN and {INSTANCE}_DEFAULT_KMS_KEY_ARN
+    instance_env_var_prefix = instance_name.replace("-", "_").upper()
+    s3_kms_key_arn_env = f"{instance_env_var_prefix}_S3_KMS_KEY_ARN"
+    default_kms_key_arn_env = f"{instance_env_var_prefix}_DEFAULT_KMS_KEY_ARN"
+    
+    s3_kms_key_arn = require_env(s3_kms_key_arn_env) if use_kms else ""
+    default_kms_key_arn = require_env(default_kms_key_arn_env) if use_kms else ""
+    
+    # Extract base project name (remove environment suffix if present)
+    # Instance names like "otr-aws-dev" should become project "otr-aws" with env "dev"
+    base_project_name = instance_name
+    if instance_name.endswith(f"-{environment_name}"):
+        base_project_name = instance_name[:-len(f"-{environment_name}")]
+    
+    stack_project_id = _safe_stack_component(instance_name)
+    # For direct core stack deployment, use instance name as-is (already includes environment)
+    # For pipeline deployment, append environment name
+    if deploy_pipelines:
+        stack_name_prefix = f"{stack_project_id}-{environment_name}"
+    else:
+        stack_name_prefix = stack_project_id
+    
+    domain_slug = instance_name.split("-", 1)[0]
+    profile_key = f"{domain_slug}.aws"
+    project_profile = require_profile(profile_key)
+
     PipelineStack(
         app,
         f"{stack_name_prefix}-pipeline",
         env=env,
-        project=project_name,
+        project=base_project_name,
         environment_name=environment_name,
-        project_profile=profile,
+        project_profile=project_profile,
         stack_name_prefix=stack_name_prefix,
+        domain=domain_slug,
         code_connection_arn=require_env("CODESTAR_CONNECTION_ARN"),
         repository_full_name=require_env("REPOSITORY_FULL_NAME"),
         branch_name=require_env("REPOSITORY_BRANCH"),
@@ -120,8 +123,6 @@ for project_name in target_projects:
         retain_connect_instance=retain_connect_instance,
         s3_kms_key_arn=s3_kms_key_arn,
         default_kms_key_arn=default_kms_key_arn,
-        enable_wisdom_data_integration=enable_wisdom_data_integration,
-        wisdom_data_source_uri=wisdom_data_source_uri,
     )
 
 app.synth()

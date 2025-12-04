@@ -1,11 +1,22 @@
 import json
 import os
-from typing import Any, Dict
+from typing import Any, Dict, List
 
 import aws_cdk as cdk
 from aws_cdk import Stage, Environment
+try:
+    from botocore.session import Session  # type: ignore
+except ImportError:  # pragma: no cover
+    Session = None  # type: ignore
 
-from config.project_profiles import ProjectProfile
+try:
+    from config.project_profiles import ProjectProfile
+except ImportError:  # pragma: no cover - fallback when executing as package
+    from infra.config.project_profiles import ProjectProfile  # type: ignore
+try:
+    from config.domain_resources import get_domain_resources
+except ImportError:  # pragma: no cover
+    from infra.config.domain_resources import get_domain_resources  # type: ignore
 
 from .core_stack import CoreStack
 from .hours_stack import HoursStack
@@ -16,6 +27,7 @@ from .contact_flows_stack import ContactFlowsStack
 from .dynamodb_stack import DynamoDbStack
 from .lambda_stack import LambdaStack
 from .external_refs_stack import ExternalRefsStack
+from .bedrock_kb_stack import BedrockKnowledgeBaseStack
 try:
     from ..utils.flow_inventory import find_lambda_function_names_in_flows
 except ImportError:
@@ -30,6 +42,25 @@ except ImportError:
         from config.lex_specs import iter_alias_specs  # type: ignore
 
 
+def _lookup_existing_connect_instance(instance_alias: str, region: str) -> tuple[str, str]:
+    if Session is None:
+        raise RuntimeError("botocore is required to look up existing Amazon Connect instances.")
+    session = Session()
+    client = session.create_client("connect", region_name=region)
+    paginator = client.get_paginator("list_instances")
+    for page in paginator.paginate():
+        for summary in page.get("InstanceSummaryList", []):
+            if summary.get("InstanceAlias") == instance_alias:
+                instance_id = summary.get("Id")
+                instance_arn = summary.get("Arn")
+                if not instance_id or not instance_arn:
+                    break
+                return instance_id, instance_arn
+    raise ValueError(
+        f"Unable to locate existing Amazon Connect instance with alias '{instance_alias}' in region '{region}'."
+    )
+
+
 class DeployStage(Stage):
     def __init__(
         self,
@@ -40,25 +71,84 @@ class DeployStage(Stage):
         environment_name: str,
         project_profile: ProjectProfile,
         stack_name_prefix: str,
+        domain: str,
         use_kms: bool,
         retain_connect_instance: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
-        enable_wisdom_data_integration: bool,
-        wisdom_data_source_uri: str,
         **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
 
         stack_prefix = stack_name_prefix
+        stage_region = self.region
+        if cdk.Token.is_unresolved(stage_region):
+            stage_region = os.getenv("CDK_DEFAULT_REGION") or os.getenv("AWS_REGION") or "us-east-1"
 
         def load_flow(path: str) -> Dict[str, Any]:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
 
         profile = project_profile
+        domain_resources = get_domain_resources(domain)
+        if domain_resources.slug != domain:
+            raise ValueError(
+                f"Domain resources slug '{domain_resources.slug}' does not match requested domain '{domain}'."
+            )
+        expected_flow_root = f"connect_flows/{domain_resources.slug}"
+        if domain_resources.flow_root.replace("\\", "/") != expected_flow_root:
+            raise ValueError(
+                f"Domain '{domain_resources.slug}' must use flow root '{expected_flow_root}'."
+            )
+        if not project.startswith(domain_resources.slug):
+            raise ValueError(
+                f"Project '{project}' does not appear to belong to domain '{domain_resources.slug}'. "
+                "Ensure each stack only targets its matching Connect instance."
+            )
 
-        # Core
+        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+        flows_base_dir = os.path.join(repo_root, domain_resources.flow_root)
+        if not os.path.isdir(flows_base_dir):
+            raise ValueError(
+                f"Flow root '{domain_resources.flow_root}' for domain '{domain_resources.slug}' "
+                f"was not found under repository root '{repo_root}'."
+            )
+        normalized_flow_root = os.path.normpath(flows_base_dir)
+        flow_root_prefix = normalized_flow_root + os.sep
+
+        def _resolve_repo_path(relative_path: str, *, kind: str) -> str:
+            abs_path = os.path.normpath(os.path.join(repo_root, relative_path))
+            if not abs_path.startswith(flow_root_prefix):
+                raise ValueError(
+                    f"{kind} '{relative_path}' is outside the '{domain_resources.slug}' domain folder "
+                    f"('{domain_resources.flow_root}')."
+                )
+            if not os.path.exists(abs_path):
+                raise ValueError(
+                    f"{kind} '{relative_path}' for domain '{domain_resources.slug}' does not exist."
+                )
+            return abs_path
+
+        flow_origin_paths: Dict[str, str] = {}
+
+        def _register_flow_origin(name: str, relative_path: str) -> None:
+            flow_origin_paths[name] = relative_path.replace("\\", "/")
+
+        def _load_optional_flow(logical_name: str) -> Dict[str, Any] | None:
+            relative_path = domain_resources.flow_files.get(logical_name)
+            if not relative_path:
+                return None
+            abs_path = _resolve_repo_path(relative_path, kind=f"Flow '{logical_name}'")
+            _register_flow_origin(logical_name, relative_path)
+            return load_flow(abs_path)
+
+        # Core stack
+        existing_instance_id = None
+        existing_instance_arn = None
+        if project in {"ocio-aws", "oft-aws"}:
+            alias = f"{project}-{environment_name}"
+            existing_instance_id, existing_instance_arn = _lookup_existing_connect_instance(alias, stage_region)
+
         core = CoreStack(
             self,
             f"{stack_prefix}-core",
@@ -69,8 +159,11 @@ class DeployStage(Stage):
             retain_connect_instance=retain_connect_instance,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
+            existing_instance_id=existing_instance_id,
+            existing_instance_arn=existing_instance_arn,
         )
-
+        connect_instance_arn_param = core.connect_instance_arn_param.parameter_name
+        connect_instance_id_param = core.connect_instance_id_param.parameter_name
         # Hours
         hours = HoursStack(
             self,
@@ -79,7 +172,7 @@ class DeployStage(Stage):
             project=project,
             environment_name=environment_name,
             # Use literal SSM parameter path to avoid CFN Parameter Default intrinsics
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
             enabled_hours=profile.hours_whitelist,
         )
         hours.add_dependency(core)
@@ -91,7 +184,7 @@ class DeployStage(Stage):
             stack_name=f"{stack_prefix}-queues",
             project=project,
             environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
             hours_arn_lookup=hours.hours_arn_by_key,
             queue_whitelist=profile.queue_whitelist,
         )
@@ -99,23 +192,32 @@ class DeployStage(Stage):
         # Ensure queues are created after hours so the SSM param exists
         queues.add_dependency(hours)
 
-        # Load module templates from repo
-        modules_dir = os.path.join(os.path.dirname(__file__), "..", "..", "connect_flows", "modules")
-        broadcast_template = load_flow(os.path.join(modules_dir, "BroadcastModule.json"))
-        emergency_template = load_flow(os.path.join(modules_dir, "Emergency-Weather Module.json"))
+        module_templates: Dict[str, Dict[str, Any]] = {}
+        for logical_name, relative_path in domain_resources.module_files.items():
+            module_templates[logical_name] = load_flow(
+                _resolve_repo_path(relative_path, kind=f"Module '{logical_name}'")
+            )
 
-        # Prepare extra modules list (instantiated after lambdas so we can inject lambda params)
+        def _require_module_template(name: str) -> Dict[str, Any]:
+            template = module_templates.get(name)
+            if template is None:
+                raise ValueError(
+                    f"Module template '{name}' is not defined for domain '{domain_resources.slug}'."
+                )
+            return template
+
+        broadcast_template = None
+        emergency_template = None
         extra_modules: Dict[str, Dict[str, Any]] = {}
-        for fname in os.listdir(modules_dir):
-            if not fname.lower().endswith(".json"):
-                continue
-            if fname in ("BroadcastModule.json", "Emergency-Weather Module.json"):
-                continue
-            path = os.path.join(modules_dir, fname)
-            try:
-                extra_modules[os.path.splitext(fname)[0]] = load_flow(path)
-            except Exception:
-                pass
+        modules_enabled = len(module_templates) > 0
+        if modules_enabled:
+            broadcast_template = _require_module_template("BroadcastModule")
+            emergency_template = _require_module_template("Emergency-Weather Module")
+            extra_modules = {
+                name: template
+                for name, template in module_templates.items()
+                if name not in ("BroadcastModule", "Emergency-Weather Module")
+            }
 
         # Build lookup of hours ID parameters for contact flows
         hours_param_lookup = dict(hours.hours_id_param_names)
@@ -139,20 +241,36 @@ class DeployStage(Stage):
             stack_name=f"{stack_prefix}-inqueue",
             project=project,
             environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
         )
         inqueue.add_dependency(core)
 
+        knowledge_base_stack = None
+        knowledge_base_arns: Dict[str, str] = {}
+        if domain_resources.knowledge_bases:
+            knowledge_base_stack = BedrockKnowledgeBaseStack(
+                self,
+                f"{stack_prefix}-bedrock-kb",
+                stack_name=f"{stack_prefix}-bedrock-kb",
+                project=project,
+                environment_name=environment_name,
+                use_kms=use_kms,
+                s3_kms_key_arn=s3_kms_key_arn,
+                default_kms_key_arn=default_kms_key_arn,
+                knowledge_base_specs=domain_resources.knowledge_bases,
+            )
+            knowledge_base_stack.add_dependency(core)
+            knowledge_base_arns = dict(knowledge_base_stack.knowledge_base_arns_by_slug)
+
         # External references (existing resources published to SSM)
-        # Load Survey flow template (use OCFO-Survey-Flow.json if available, otherwise None)
-        survey_template_path = os.path.join(os.path.dirname(__file__), "..", "..", "connect_flows", "OCFO-Survey-Flow.json")
         survey_template = None
-        if os.path.exists(survey_template_path):
-            try:
-                survey_template = load_flow(survey_template_path)
-            except Exception:
-                # If loading fails, use None - ExternalRefsStack will create a default survey flow
-                survey_template = None
+        if domain_resources.survey_template:
+            survey_template = load_flow(
+                _resolve_repo_path(
+                    domain_resources.survey_template,
+                    kind="Survey template",
+                )
+            )
 
         external = ExternalRefsStack(
             self,
@@ -160,17 +278,19 @@ class DeployStage(Stage):
             stack_name=f"{stack_prefix}-external-refs",
             project=project,
             environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
-            connect_instance_id_ssm_param=f"/connect/{project}/{environment_name}/instance/id",
+            domain=domain,
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
+            connect_instance_id_ssm_param=connect_instance_id_param,
             survey_template=survey_template,
             use_kms=use_kms,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
-            enable_wisdom_data_integration=enable_wisdom_data_integration,
-            wisdom_data_source_uri=wisdom_data_source_uri,
             lex_alias_whitelist=profile.lex_alias_whitelist,
+            knowledge_base_arns_by_slug=knowledge_base_arns,
         )
         external.add_dependency(core)
+        if knowledge_base_stack:
+            external.add_dependency(knowledge_base_stack)
 
         # DynamoDB (for Lambda usage)
         ddb = DynamoDbStack(
@@ -186,7 +306,6 @@ class DeployStage(Stage):
 
         # Lambda inside VPC (imported), with bundling and env vars
         # Discover any additional lambdas required by flows/modules
-        flows_base_dir = os.path.join(os.path.dirname(__file__), "..", "..", "connect_flows")
         discovered_names, _name_map = find_lambda_function_names_in_flows(flows_base_dir, project=project, environment=environment_name)
         # Known functions already provisioned by this stack:
         known = {
@@ -203,7 +322,17 @@ class DeployStage(Stage):
         for name in discovered_names:
             base = name[len(pe_prefix) :] if name.startswith(pe_prefix) else name
             normalized.add(base)
-        additional_function_names = sorted([n for n in normalized if n not in known])
+        allowed_lambda_names = set(profile.lambda_whitelist)
+        missing_lambda_names = sorted(name for name in normalized if name not in allowed_lambda_names)
+        if missing_lambda_names:
+            raise ValueError(
+                f"Domain '{domain_resources.slug}' flows reference Lambda functions "
+                f"({', '.join(missing_lambda_names)}) that are not enabled in the '{profile.project_name}'"
+                " project profile. Update the profile or flows so that each domain only uses its own Lambdas."
+            )
+        additional_function_names = sorted(
+            [n for n in normalized if n not in known and n in allowed_lambda_names]
+        )
 
         lambda_stack = LambdaStack(
             self,
@@ -211,7 +340,7 @@ class DeployStage(Stage):
             stack_name=f"{stack_prefix}-lambda",
             project=project,
             environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
             dynamodb_table_name_param=ddb.table_name_param.parameter_name,
             dynamodb_table_arn=ddb.table.table_arn,
             vpc_id=os.getenv("VPC_ID", ""),
@@ -247,53 +376,98 @@ class DeployStage(Stage):
             for attr in alias_spec.attribute_keys:
                 lex_attribute_params[attr] = param_name
 
-        modules = ModulesStack(
-            self,
-            f"{stack_prefix}-modules",
-            stack_name=f"{stack_prefix}-modules",
-            project=project,
-            environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
-            broadcast_module_template=broadcast_template,
-            emergency_module_template=emergency_template,
-            lambda_params_by_name={k: v.parameter_name for k, v in lambda_stack.lambda_params_by_name.items()},
-            queue_params=queues.queue_param_names,
-            extra_modules=extra_modules,
-            lex_attribute_params=lex_attribute_params,
-        )
-        modules.add_dependency(core)
-        modules.add_dependency(lambda_stack)
-        modules.add_dependency(queues)
+        required_aliases = set(profile.lex_alias_whitelist)
+        missing_aliases = sorted(alias for alias in required_aliases if alias not in alias_params)
+        if missing_aliases:
+            raise ValueError(
+                f"Domain '{domain_resources.slug}' requires Lex aliases {', '.join(missing_aliases)} "
+                "but they were not created for this deployment. Check lex_bots/ exports and profile configuration."
+            )
 
-        module_lookup = modules.module_param_paths
+        modules = None
+        module_lookup: Dict[str, str] = {}
+        module_params: Dict[str, str] = {}
 
-        def _require_module(name: str) -> str:
-            path = module_lookup.get(name)
-            if not path:
-                raise ValueError(f"Missing module template '{name}' in modules stack output")
-            return path
+        if modules_enabled:
+            modules = ModulesStack(
+                self,
+                f"{stack_prefix}-modules",
+                stack_name=f"{stack_prefix}-modules",
+                project=project,
+                environment_name=environment_name,
+                connect_instance_arn_ssm_param=connect_instance_arn_param,
+                broadcast_module_template=broadcast_template,  # type: ignore[arg-type]
+                emergency_module_template=emergency_template,  # type: ignore[arg-type]
+                lambda_params_by_name={k: v.parameter_name for k, v in lambda_stack.lambda_params_by_name.items()},
+                queue_params=queues.queue_param_names,
+                extra_modules=extra_modules,
+                lex_attribute_params=lex_attribute_params,
+            )
+            modules.add_dependency(core)
+            modules.add_dependency(lambda_stack)
+            modules.add_dependency(queues)
+
+            module_lookup = modules.module_param_paths
+
+            def _register_module_alias(template_name: str, alias_key: str) -> None:
+                path = module_lookup.get(template_name)
+                if path:
+                    module_params[alias_key] = path
+                    return
+                if template_name in domain_resources.module_files:
+                    raise ValueError(
+                        f"Module template '{template_name}' is defined for domain '{domain_resources.slug}' "
+                        "but was not rendered by the Modules stack."
+                    )
+
+            for template_name, alias_key in (
+                ("BroadcastModule", "broadcast"),
+                ("BroadcastModule-OFT-Unclaimed-Property", "broadcast_oft"),
+                ("Emergency-Weather Module", "emergency"),
+                ("SMS-Module", "sms"),
+                ("OFT-CCU-ReferenceNumberModule", "reference"),
+                ("OFT-Unclaimed-Property-GetLetterID-Module", "letter"),
+            ):
+                _register_module_alias(template_name, alias_key)
 
         # Contact flows
-        base_dir = os.path.join(os.path.dirname(__file__), "..", "..", "connect_flows")
-        ccu_json = load_flow(os.path.join(base_dir, "OCFO-CCU-MainFlow.json"))
-        ccu_cq_json = load_flow(os.path.join(base_dir, "OCFO-CCU-Customer-Queue.json"))
-        oft_json = load_flow(os.path.join(base_dir, "OCFO-OFT-Unclaimed-Property-Flow.json"))
-        oft_cq_json = load_flow(os.path.join(base_dir, "OCFO-OFT-Unclaimed-Property-Customer-Queue.json"))
+        ccu_json = _load_optional_flow("OCFO-CCU-MainFlow")
+        ccu_cq_json = _load_optional_flow("OCFO-CCU-Customer-Queue")
+        oft_json = _load_optional_flow("OCFO-OFT-Unclaimed-Property-Flow")
+        oft_cq_json = _load_optional_flow("OCFO-OFT-Unclaimed-Property-Customer-Queue")
 
         # Build extra contact flows for any remainings in directory
-        all_flow_files = [
-            f for f in os.listdir(base_dir) if f.lower().endswith(".json")
-        ]
-        # Exclude ones we explicitly load below
-        excluded = {
-            "OCFO-CCU-MainFlow.json",
-            "OCFO-CCU-Customer-Queue.json",
-            "OCFO-OFT-Unclaimed-Property-Flow.json",
-            "OCFO-OFT-Unclaimed-Property-Customer-Queue.json",
-            "OCFO_OCIO_Service Desk_Flow.json",
-            "OCFO_OCIO_SD_SelfService_StatusCheck.json",
-            "OCFO-Service Desk-Customer-Queue.json",
+        core_flow_names = {
+            "OCFO-CCU-MainFlow",
+            "OCFO-CCU-Customer-Queue",
+            "OCFO-OFT-Unclaimed-Property-Flow",
+            "OCFO-OFT-Unclaimed-Property-Customer-Queue",
+            "OCFO-OCIO-Service-Desk-Flow",
+            "OCFO-OCIO-SD-SelfService-StatusCheck",
+            "OCFO-Service-Desk-Customer-Queue",
         }
+        known_flow_relpaths = {
+            domain_resources.flow_files[name].replace("\\", "/")
+            for name in core_flow_names
+            if name in domain_resources.flow_files
+        }
+        known_module_relpaths = {p.replace("\\", "/") for p in domain_resources.module_files.values()}
+        survey_relpath = (
+            domain_resources.survey_template.replace("\\", "/") if domain_resources.survey_template else None
+        )
+
+        def _flow_rel_path(filename: str) -> str:
+            return f"{domain_resources.flow_root}/{filename}".replace("\\", "/")
+
+        all_flow_files = sorted(
+            f for f in os.listdir(flows_base_dir) if f.lower().endswith(".json")
+        )
+
+        def _should_ignore_flow_file(name: str) -> bool:
+            lower = name.lower()
+            return lower.startswith("sample") or "userauthentication-flow" in lower or "sd-selfservice-flow" in lower
+
+        ignored_flow_files: List[str] = []
         def _infer_hours_key(flow_name: str) -> str | None:
             upper = flow_name.upper()
             if "OFT" in upper:
@@ -306,21 +480,101 @@ class DeployStage(Stage):
 
         extra_flows: Dict[str, tuple[Dict[str, Any], str, str | None]] = {}
         for fname in all_flow_files:
-            if fname in excluded:
+            rel_path = _flow_rel_path(fname)
+            if rel_path in known_flow_relpaths or rel_path in known_module_relpaths:
                 continue
-            # Skip sample/legacy flows that reference foreign resources
+            if survey_relpath and rel_path == survey_relpath:
+                continue
             lower = fname.lower()
-            if lower.startswith("sample") or "userauthentication-flow" in lower or "sd-selfservice-flow" in lower:
+            if _should_ignore_flow_file(fname):
+                ignored_flow_files.append(rel_path)
                 continue
-            fpath = os.path.join(base_dir, fname)
+            if "module" in lower:
+                ignored_flow_files.append(rel_path)
+                continue
+            fpath = os.path.join(flows_base_dir, fname)
             try:
                 tmpl = load_flow(fpath)
             except Exception:
                 continue
             flow_name = os.path.splitext(fname)[0]
-            flow_type = "CUSTOMER_QUEUE" if ("customer-queue" in fname.lower() or "inqueue" in fname.lower()) else "CONTACT_FLOW"
+            flow_type = "CUSTOMER_QUEUE" if ("customer-queue" in lower or "inqueue" in lower) else "CONTACT_FLOW"
             hours_key = _infer_hours_key(flow_name)
             extra_flows[flow_name] = (tmpl, flow_type, hours_key)
+            _register_flow_origin(flow_name, rel_path)
+
+        for flow_name, relative_path in domain_resources.flow_files.items():
+            if flow_name in core_flow_names or flow_name in extra_flows:
+                continue
+            abs_path = _resolve_repo_path(relative_path, kind=f"Flow '{flow_name}'")
+            tmpl = load_flow(abs_path)
+            lower = flow_name.lower()
+            flow_type = "CUSTOMER_QUEUE" if ("customer-queue" in lower or "inqueue" in lower) else "CONTACT_FLOW"
+            hours_key = _infer_hours_key(flow_name)
+            extra_flows[flow_name] = (tmpl, flow_type, hours_key)
+            _register_flow_origin(flow_name, relative_path)
+
+        recognized_relpaths = set(flow_origin_paths.values())
+        # Treat declared flows as recognized even if their templates are loaded later
+        recognized_relpaths.update(known_flow_relpaths)
+        if survey_relpath:
+            recognized_relpaths.add(survey_relpath)
+        for rel_path in known_module_relpaths:
+            recognized_relpaths.add(rel_path)
+        for fname in all_flow_files:
+            rel_path = _flow_rel_path(fname)
+            if rel_path in known_module_relpaths:
+                continue
+            if survey_relpath and rel_path == survey_relpath:
+                continue
+            if rel_path in recognized_relpaths:
+                continue
+            if _should_ignore_flow_file(fname) or "module" in fname.lower():
+                continue
+            raise ValueError(
+                f"Flow file '{rel_path}' under domain '{domain_resources.slug}' is not registered for deployment. "
+                "Add it to domain_resources or remove the file."
+            )
+
+        print(
+            f"[DeployStage:{domain_resources.slug}] flows scheduled: {sorted(flow_origin_paths.items())}; "
+            f"ignored candidates: {sorted(ignored_flow_files)}"
+        )
+
+        if profile.flow_features.include_ccu and ccu_json is None:
+            raise ValueError(
+                f"Flow template 'OCFO-CCU-MainFlow' is not available for domain '{domain_resources.slug}'."
+            )
+        if profile.flow_features.include_ccu_customer_queue and ccu_cq_json is None:
+            raise ValueError(
+                f"Flow template 'OCFO-CCU-Customer-Queue' is not available for domain '{domain_resources.slug}'."
+            )
+        if profile.flow_features.include_oft and oft_json is None:
+            raise ValueError(
+                f"Flow template 'OCFO-OFT-Unclaimed-Property-Flow' is not available for domain '{domain_resources.slug}'."
+            )
+        if profile.flow_features.include_oft_customer_queue and oft_cq_json is None:
+            raise ValueError(
+                f"Flow template 'OCFO-OFT-Unclaimed-Property-Customer-Queue' is not available for domain '{domain_resources.slug}'."
+            )
+        sd_main_flow_template = _load_optional_flow("OCFO-OCIO-Service-Desk-Flow")
+        sd_status_check_flow_template = _load_optional_flow("OCFO-OCIO-SD-SelfService-StatusCheck")
+        sd_customer_queue_flow_template = _load_optional_flow("OCFO-Service-Desk-Customer-Queue")
+
+        if profile.flow_features.include_service_desk:
+            missing_sd = [
+                name
+                for name, template in (
+                    ("OCFO-OCIO-Service-Desk-Flow", sd_main_flow_template),
+                    ("OCFO-OCIO-SD-SelfService-StatusCheck", sd_status_check_flow_template),
+                    ("OCFO-Service-Desk-Customer-Queue", sd_customer_queue_flow_template),
+                )
+                if template is None
+            ]
+            if missing_sd:
+                raise ValueError(
+                    f"Domain '{domain_resources.slug}' is missing Service Desk flows: {', '.join(missing_sd)}"
+                )
 
         flows = ContactFlowsStack(
             self,
@@ -328,7 +582,9 @@ class DeployStage(Stage):
             stack_name=f"{stack_prefix}-flows",
             project=project,
             environment_name=environment_name,
-            connect_instance_arn_ssm_param=f"/connect/{project}/{environment_name}/instance/arn",
+            connect_instance_arn_ssm_param=connect_instance_arn_param,
+            domain=domain_resources.slug,
+            flow_origin_paths=flow_origin_paths,
             ccu_flow_template=ccu_json,
             ccu_customer_queue_flow_template=ccu_cq_json,
             oft_flow_template=oft_json,
@@ -336,27 +592,18 @@ class DeployStage(Stage):
             flow_features=profile.flow_features,
             hours_params=hours_params_for_flows,
             queue_params=queues.queue_param_names,
-            module_params={
-                "broadcast": _require_module("BroadcastModule"),
-                "broadcast_oft": _require_module("BroadcastModule-OFT-Unclaimed-Property"),
-                "emergency": _require_module("Emergency-Weather Module"),
-                "sms": _require_module("SMS-Module"),
-                "reference": _require_module("OFT-CCU-ReferenceNumberModule"),
-                "letter": _require_module("OFT-Unclaimed-Property-GetLetterID-Module"),
-            },
+            module_params=module_params,
             inqueue_param=f"/connect/{project}/{environment_name}/flow/inqueue",
             lambda_arn_param=lambda_stack.lambda_arn_param.parameter_name,
             lambda_params_by_name={k: v.parameter_name for k, v in lambda_stack.lambda_params_by_name.items()},
             lex_arn_params=lex_arn_params,
             lex_attribute_params=lex_attribute_params,
             prompt_shortmusic_param=external.prompt_shortmusic_param.parameter_name,
-            # Always inject Wisdom assistant param; when USE_KMS=false we create a minimal Assistant without KB.
-            wisdom_assistant_param=external.wisdom_assistant_param.parameter_name,
             survey_flow_param=external.survey_flow_param.parameter_name,
             # Service Desk (OCIO) flows and params
-            sd_main_flow_template=load_flow(os.path.join(base_dir, "OCFO_OCIO_Service Desk_Flow.json")),
-            sd_status_check_flow_template=load_flow(os.path.join(base_dir, "OCFO_OCIO_SD_SelfService_StatusCheck.json")),
-            sd_customer_queue_flow_template=load_flow(os.path.join(base_dir, "OCFO-Service Desk-Customer-Queue.json")),
+            sd_main_flow_template=sd_main_flow_template,
+            sd_status_check_flow_template=sd_status_check_flow_template,
+            sd_customer_queue_flow_template=sd_customer_queue_flow_template,
             ocio_hours_id_param=f"/connect/{project}/{environment_name}/hours/ocio/id",
             vip_lambda_param=vip_lambda_param_name,
             zendesk_lambda_param=zendesk_lambda_param_name,
@@ -364,7 +611,8 @@ class DeployStage(Stage):
         )
         flows.add_dependency(hours)
         flows.add_dependency(queues)
-        flows.add_dependency(modules)
+        if modules:
+            flows.add_dependency(modules)
         flows.add_dependency(inqueue)
         flows.add_dependency(lambda_stack)
         flows.add_dependency(external)

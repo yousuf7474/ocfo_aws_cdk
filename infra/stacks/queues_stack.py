@@ -119,12 +119,19 @@ class QueuesStack(Stack):
         ).string_value
 
         def _queue_name(base: str) -> str:
-            raw = f"{project}-{environment_name}-{base}"
-            sanitized = re.sub(r"[^A-Za-z0-9-]", "-", raw).strip("-")
-            sanitized = re.sub(r"-{2,}", "-", sanitized)
-            if len(sanitized) > 100:
-                sanitized = sanitized[:100]
-            return sanitized
+            candidate = (base or "").strip()
+            if not candidate:
+                raise ValueError("Queue name cannot be empty.")
+            if len(candidate) > 100:
+                raise ValueError(
+                    f"Queue name '{candidate}' exceeds the 100 character limit enforced by Amazon Connect."
+                )
+            if re.search(r"[^A-Za-z0-9 _-]", candidate):
+                raise ValueError(
+                    f"Queue name '{candidate}' contains unsupported characters. "
+                    "Only letters, numbers, spaces, hyphens, and underscores are allowed."
+                )
+            return candidate
 
         requested = sorted(queue_whitelist or QUEUE_DEFINITIONS.keys())
         missing_defs = [name for name in requested if name not in QUEUE_DEFINITIONS]
@@ -170,7 +177,7 @@ class QueuesStack(Stack):
             self.queue_param_names[defn.key] = param.parameter_name
 
         if created_queue_arns:
-            routing_profile_name = _queue_name("default-routing")
+            routing_profile_name = _queue_name("DefaultRoutingProfile")
             routing_profile = connect.CfnRoutingProfile(
                 self,
                 "DefaultRoutingProfile",

@@ -41,6 +41,8 @@ class ContactFlowsStack(Stack):
         project: str,
         environment_name: str,
         connect_instance_arn_ssm_param: str,
+        domain: str,
+        flow_origin_paths: Dict[str, str],
         ccu_flow_template: Dict[str, Any],
         oft_flow_template: Dict[str, Any],
         ccu_customer_queue_flow_template: Dict[str, Any] | None = None,
@@ -54,7 +56,6 @@ class ContactFlowsStack(Stack):
         lambda_params_by_name: Dict[str, str] | None = None,
         lex_arn_params: Dict[str, str] | None = None,
         lex_attribute_params: Dict[str, str] | None = None,
-        wisdom_assistant_param: str | None = None,
         survey_flow_param: str | None = None,
         # Optional Service Desk (OCIO) flows and params
         sd_main_flow_template: Dict[str, Any] | None = None,
@@ -70,6 +71,22 @@ class ContactFlowsStack(Stack):
         super().__init__(scope, construct_id, **kwargs)
 
         features = flow_features or FlowFeatureSet()
+        normalized_flow_origins = {k: v.replace("\\", "/") for k, v in (flow_origin_paths or {}).items()}
+        expected_flow_prefix = f"connect_flows/{domain}".replace("\\", "/")
+
+        def _enforce_flow_origin(flow_key: str) -> None:
+            rel_path = normalized_flow_origins.get(flow_key)
+            if not rel_path:
+                raise ValueError(
+                    f"Flow '{flow_key}' was not registered for domain '{domain}'. "
+                    "Ensure deploy_stage only passes flows from the correct folder."
+                )
+            if not rel_path.startswith(f"{expected_flow_prefix}/"):
+                raise ValueError(
+                    f"Flow '{flow_key}' originates from '{rel_path}', which is outside connect_flows/{domain}. "
+                    "Cross-domain deployments are not permitted."
+                )
+        extra_flows = dict(extra_flows or {})
 
         instance_arn = ssm.StringParameter.from_string_parameter_attributes(
             self,
@@ -95,10 +112,6 @@ class ContactFlowsStack(Stack):
             for arn, param_name in lex_arn_params.items():
                 if param_name:
                     arn_mapping[arn] = param_name
-
-        # Wisdom Assistant ARN mapping
-        if wisdom_assistant_param:
-            arn_mapping["arn:aws:wisdom:us-west-2:648867426675:assistant/cbff5dd7-cdbe-4dbd-809c-51c71dc1599d"] = wisdom_assistant_param
 
         # Hours of Operation - map by name patterns
         arn_mapping["OFT-Unclaimed Property"] = hours_params.get("oft", "")
@@ -200,7 +213,6 @@ class ContactFlowsStack(Stack):
             oft_customer_queue_param=None,
             ccu_customer_queue_param=None,
             token_registry=token_registry,
-            wisdom_assistant_param=wisdom_assistant_param,
             queue_name_aliases=queue_aliases,
         )
         flow_factory = FlowFactory(scope=self, instance_arn=instance_arn, context=flow_context)
@@ -359,18 +371,22 @@ class ContactFlowsStack(Stack):
             dependency_flow_specs = {}
 
         dependency_flow_templates: Dict[str, tuple[Dict[str, Any], str, str | None]] = {}
-        if extra_flows:
-            for dep_name in list(dependency_flow_specs.keys()):
-                template_pair = extra_flows.pop(dep_name, None)
-                if template_pair:
-                    dependency_flow_templates[dep_name] = _coerce_flow_spec(template_pair)
+        for dep_name in list(dependency_flow_specs.keys()):
+            template_pair = extra_flows.pop(dep_name, None)
+            if template_pair:
+                dependency_flow_templates[dep_name] = _coerce_flow_spec(template_pair)
 
         if features.extra_flow_whitelist:
+            missing = sorted(
+                name for name in features.extra_flow_whitelist if name not in dependency_flow_templates and name not in extra_flows
+            )
+            if missing:
+                raise ValueError(
+                    f"Extra flow whitelist for project '{project}' references unknown templates: {', '.join(missing)}"
+                )
             extra_flows = {
                 name: tpl for name, tpl in extra_flows.items() if name in features.extra_flow_whitelist
             }
-        else:
-            extra_flows = {}
 
         ccu_customer_queue_param_name: str | None = None
         if (
@@ -378,6 +394,7 @@ class ContactFlowsStack(Stack):
             and ccu_customer_queue_flow_template is not None
             and prompt_shortmusic_param is not None
         ):
+            _enforce_flow_origin("OCFO-CCU-Customer-Queue")
             ccu_cq_config = _build_config(
                 flow_key="OCFO-CCU-Customer-Queue",
                 flow_type="CUSTOMER_QUEUE",
@@ -410,6 +427,7 @@ class ContactFlowsStack(Stack):
             and prompt_shortmusic_param is not None
             and lex_attribute_params is not None
         ):
+            _enforce_flow_origin("OCFO-OFT-Unclaimed-Property-Customer-Queue")
             oft_cq_config = _build_config(
                 flow_key="OCFO-OFT-Unclaimed-Property-Customer-Queue",
                 flow_type="CUSTOMER_QUEUE",
@@ -439,6 +457,7 @@ class ContactFlowsStack(Stack):
             template_entry = dependency_flow_templates.get(flow_key)
             if not template_entry:
                 continue
+            _enforce_flow_origin(flow_key)
             template_obj, flow_type, hours_override = template_entry
             safe_name = _safe_flow_key(flow_key)
             logical_suffix = safe_name.replace("-", "").replace("_", "") or "Flow"
@@ -465,6 +484,7 @@ class ContactFlowsStack(Stack):
                 flow_context.add_mapping(legacy_arn, param.parameter_name)
 
         if features.include_ccu:
+            _enforce_flow_origin("OCFO-CCU-MainFlow")
             ccu_attribute_config = AttributeRewriteConfig(
                 customer_queue_param_name=ccu_customer_queue_param_name or inqueue_param,
             )
@@ -483,6 +503,7 @@ class ContactFlowsStack(Stack):
             )
 
         if features.include_oft:
+            _enforce_flow_origin("OCFO-OFT-Unclaimed-Property-Flow")
             oft_attribute_config = AttributeRewriteConfig(
                 customer_queue_param_name=oft_customer_queue_param_name or inqueue_param,
             )
@@ -515,6 +536,7 @@ class ContactFlowsStack(Stack):
             and "MainMenuBot" in lex_attribute_params
             and "CallbackLexBot" in lex_attribute_params
         ):
+            _enforce_flow_origin("OCFO-Service-Desk-Customer-Queue")
             sd_cq_config = _build_config(
                 flow_key="OCFO-Service-Desk-Customer-Queue",
                 flow_type="CUSTOMER_QUEUE",
@@ -555,6 +577,7 @@ class ContactFlowsStack(Stack):
                     status_flow_param_name=None,
                 ),
             )
+            _enforce_flow_origin("OCFO-OCIO-SD-SelfService-StatusCheck")
             sd_status_config = _build_config(
                 flow_key="OCFO-OCIO-SD-SelfService-StatusCheck",
                 flow_type="CONTACT_FLOW",
@@ -593,6 +616,7 @@ class ContactFlowsStack(Stack):
                     status_flow_param_name=sd_status_check_param_name,
                 ),
             )
+            _enforce_flow_origin("OCFO-OCIO-Service-Desk-Flow")
             sd_main_config = _build_config(
                 flow_key="OCFO-OCIO-Service-Desk-Flow",
                 flow_type="CONTACT_FLOW",
@@ -616,6 +640,7 @@ class ContactFlowsStack(Stack):
 
         if extra_flows:
             for flow_key, flow_tuple in extra_flows.items():
+                _enforce_flow_origin(flow_key)
                 template_obj, flow_type, hours_hint = _coerce_flow_spec(flow_tuple)
                 safe_name = _safe_flow_key(flow_key)
                 if not safe_name:

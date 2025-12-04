@@ -1,4 +1,5 @@
 import aws_cdk as cdk
+import importlib
 import os
 from aws_cdk import (
     Stack,
@@ -10,7 +11,10 @@ from aws_cdk import (
     custom_resources as cr,
 )
 
-from config.project_profiles import ProjectProfile
+try:
+    ProjectProfile = importlib.import_module("config.project_profiles").ProjectProfile
+except ModuleNotFoundError:  # pragma: no cover - accommodate package import
+    ProjectProfile = importlib.import_module("infra.config.project_profiles").ProjectProfile  # type: ignore
 from .deploy_stage import DeployStage
 
 
@@ -24,6 +28,7 @@ class PipelineStack(Stack):
         environment_name: str,
         project_profile: ProjectProfile,
         stack_name_prefix: str,
+        domain: str,
         code_connection_arn: str,
         repository_full_name: str,
         branch_name: str,
@@ -31,8 +36,6 @@ class PipelineStack(Stack):
         retain_connect_instance: bool,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
-        enable_wisdom_data_integration: bool,
-        wisdom_data_source_uri: str,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -83,18 +86,27 @@ class PipelineStack(Stack):
             "SUBNET_TYPE": os.getenv("SUBNET_TYPE", ""),
             "DDB_ENDPOINT": os.getenv("DDB_ENDPOINT", ""),
             "S3_ENDPOINT": os.getenv("S3_ENDPOINT", ""),
-            # For completeness; app.py falls back to CDK_DEFAULT_ACCOUNT
-            "AWS_ACCOUNT_ID": os.getenv("AWS_ACCOUNT_ID", ""),
             # Our toggle for conditional KMS usage
             "USE_KMS": "true" if use_kms else "false",
             "RETAIN_CONNECT_INSTANCE": "true" if retain_connect_instance else "false",
-            "ENABLE_WISDOM_DATA_INTEGRATION": "true" if enable_wisdom_data_integration else "false",
-            "WISDOM_DATA_SOURCE_URI": wisdom_data_source_uri,
         }
+        account_id = self.account or cdk.Aws.ACCOUNT_ID
+        region_name = self.region or cdk.Aws.REGION
+        synth_env["AWS_ACCOUNT_ID"] = account_id
+        synth_env["AWS_REGION"] = region_name
         if use_kms:
             # Propagate KMS ARNs to the synth environment only when enabled
             synth_env["S3_KMS_KEY_ARN"] = s3_kms_key_arn
             synth_env["DEFAULT_KMS_KEY_ARN"] = default_kms_key_arn
+            # App.py expects per-instance variables like OTR_AWS_DEV_S3_KMS_KEY_ARN.
+            # Mirror every *_S3_KMS_KEY_ARN / *_DEFAULT_KMS_KEY_ARN that is available
+            # in the current process environment so the CodeBuild synth step has them.
+            for key, value in os.environ.items():
+                if not value:
+                    continue
+                upper_key = key.upper()
+                if upper_key.endswith("_S3_KMS_KEY_ARN") or upper_key.endswith("_DEFAULT_KMS_KEY_ARN"):
+                    synth_env[upper_key] = value
 
         synth = pipelines.CodeBuildStep(
             "Synth",
@@ -108,13 +120,12 @@ class PipelineStack(Stack):
                 "pip install -r requirements.txt",
                 "npm install -g aws-cdk@2",
                 # Pass use_kms also via context for robustness (in addition to env)
-                "cdk synth -c project=%s -c environment=%s -c use_kms=%s -c retain_connect_instance=%s -c enable_wisdom_data_integration=%s"
+                "cdk synth -c project=%s -c environment=%s -c use_kms=%s -c retain_connect_instance=%s"
                 % (
                     project,
                     environment_name,
                     "true" if use_kms else "false",
                     "true" if retain_connect_instance else "false",
-                    "true" if enable_wisdom_data_integration else "false",
                 ),
             ],
             primary_output_directory="infra/cdk.out",
@@ -191,14 +202,13 @@ class PipelineStack(Stack):
             project=project,
             environment_name=environment_name,
             stack_name_prefix=stack_name_prefix,
+            domain=domain,
             project_profile=project_profile,
             env=cdk.Environment(account=self.account, region=self.region),
             use_kms=use_kms,
             retain_connect_instance=retain_connect_instance,
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
-            enable_wisdom_data_integration=enable_wisdom_data_integration,
-            wisdom_data_source_uri=wisdom_data_source_uri,
         )
 
         # Add deploy stage - rely on CloudFormation's native rollback behavior when a stage fails.

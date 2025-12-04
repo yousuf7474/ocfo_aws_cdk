@@ -56,7 +56,6 @@ class FlowContext:
     oft_customer_queue_param: str | None
     ccu_customer_queue_param: str | None
     token_registry: TokenRegistry
-    wisdom_assistant_param: str | None = None
     queue_name_aliases: MutableMapping[str, str] | None = None
 
     _normalized_arn_map: Dict[str, str] = field(init=False)

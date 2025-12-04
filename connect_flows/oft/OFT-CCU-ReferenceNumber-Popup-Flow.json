@@ -1,0 +1,591 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -547.2,
+      "y": -104
+    },
+    "ActionMetadata": {
+      "507b855e-d187-4e4c-8a8e-39b99a07030c": {
+        "position": {
+          "x": 1400.8,
+          "y": -255.2
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-callrecording-controls"
+          },
+          "LambdaInvocationAttributes": {
+            "initialContactId": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "operation": false,
+          "voiceRecordingTrack": false,
+          "initialContactId": true
+        }
+      },
+      "45175b73-fa6e-4665-a4e5-4ef19cb9d52f": {
+        "position": {
+          "x": 1427.2,
+          "y": 33.6
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-callrecording-controls"
+          },
+          "LambdaInvocationAttributes": {
+            "initialContactId": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "operation": false,
+          "initialContactId": true
+        }
+      },
+      "ae543b11-05bc-417b-81e7-31e88035c4af": {
+        "position": {
+          "x": 1419.2,
+          "y": 669.6
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-callrecording-controls"
+          },
+          "LambdaInvocationAttributes": {
+            "initialContactId": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "operation": false,
+          "initialContactId": true
+        }
+      },
+      "3748f044-ddf1-4213-bd14-4532a80938cb": {
+        "position": {
+          "x": 1412.8,
+          "y": 309.6
+        },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "dc-ocfo-callrecording-controls"
+          },
+          "LambdaInvocationAttributes": {
+            "initialContactId": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "operation": false,
+          "initialContactId": true
+        }
+      },
+      "8e93fc94-66b0-421e-9dd8-b87b96d026cf": {
+        "position": {
+          "x": 379.2,
+          "y": 126.4
+        },
+        "dynamicParams": []
+      },
+      "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2": {
+        "position": {
+          "x": -408,
+          "y": -20.8
+        }
+      },
+      "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012": {
+        "position": {
+          "x": 328.8,
+          "y": 628.8
+        }
+      },
+      "0ae288e4-e0d5-4330-b35c-a28d3cda15e3": {
+        "position": {
+          "x": 1768,
+          "y": -260.8
+        },
+        "dynamicParams": []
+      },
+      "8d0b9653-49bc-41ad-9509-272a65ba5521": {
+        "position": {
+          "x": 1774.4,
+          "y": 23.2
+        },
+        "dynamicParams": []
+      },
+      "bb1ff7a3-5de8-42cc-ba5b-108ef90e2eef": {
+        "position": {
+          "x": 1775.2,
+          "y": 652.8
+        },
+        "dynamicParams": []
+      },
+      "75d7f5b0-4f12-4c98-98a9-5eb413411f1c": {
+        "position": {
+          "x": 1780.8,
+          "y": 322.4
+        },
+        "dynamicParams": []
+      },
+      "a04e09fc-1937-4307-949a-01bc54d851a0": {
+        "position": {
+          "x": 869.6,
+          "y": 48
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "8b4edef0-97d8-4e49-94d1-1f88793392b4",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Start"
+          },
+          {
+            "id": "06c3893f-941c-46ea-9b45-a69fd582f23b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Stop"
+          },
+          {
+            "id": "98876784-3fc1-4673-93a9-162b781cdb3f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Pause"
+          },
+          {
+            "id": "9ac3b948-02c3-452b-b8f3-b1cfb974628b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Resume"
+          }
+        ]
+      },
+      "81c14f52-5eef-46e7-8842-f19cd42b88a4": {
+        "position": {
+          "x": -60,
+          "y": 232.8
+        },
+        "parameters": {
+          "ViewResource": {
+            "Id": {
+              "displayName": "Cards"
+            }
+          },
+          "InvocationTimeLimitSeconds": {
+            "unit": 60
+          },
+          "ViewData": {
+            "AttributeBar": {
+              "useJson": true
+            },
+            "Back": {
+              "useJson": true
+            },
+            "Cards": {
+              "useJson": true
+            }
+          }
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "OFT-CCU-ReferenceNumber-Popup-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "operation": "START",
+          "voiceRecordingTrack": "ALL",
+          "initialContactId": "$.Attributes.initialContactId"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "507b855e-d187-4e4c-8a8e-39b99a07030c",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "0ae288e4-e0d5-4330-b35c-a28d3cda15e3",
+        "Errors": [
+          {
+            "NextAction": "0ae288e4-e0d5-4330-b35c-a28d3cda15e3",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "operation": "STOP",
+          "initialContactId": "$.Attributes.initialContactId"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "45175b73-fa6e-4665-a4e5-4ef19cb9d52f",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "8d0b9653-49bc-41ad-9509-272a65ba5521",
+        "Errors": [
+          {
+            "NextAction": "8d0b9653-49bc-41ad-9509-272a65ba5521",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "operation": "RESUME",
+          "initialContactId": "$.Attributes.initialContactId"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "ae543b11-05bc-417b-81e7-31e88035c4af",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "bb1ff7a3-5de8-42cc-ba5b-108ef90e2eef",
+        "Errors": [
+          {
+            "NextAction": "bb1ff7a3-5de8-42cc-ba5b-108ef90e2eef",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls",
+        "InvocationTimeLimitSeconds": "8",
+        "InvocationType": "SYNCHRONOUS",
+        "LambdaInvocationAttributes": {
+          "operation": "PAUSE",
+          "initialContactId": "$.Attributes.initialContactId"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Identifier": "3748f044-ddf1-4213-bd14-4532a80938cb",
+      "Type": "InvokeLambdaFunction",
+      "Transitions": {
+        "NextAction": "75d7f5b0-4f12-4c98-98a9-5eb413411f1c",
+        "Errors": [
+          {
+            "NextAction": "75d7f5b0-4f12-4c98-98a9-5eb413411f1c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "actionName": "$.Views.ViewResultData.actionName"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "8e93fc94-66b0-421e-9dd8-b87b96d026cf",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "a04e09fc-1937-4307-949a-01bc54d851a0",
+        "Errors": [
+          {
+            "NextAction": "a04e09fc-1937-4307-949a-01bc54d851a0",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4"
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "callRecordingHTML": " <p style='display: inline-block;color: green'>RECORDING ⬤</p>",
+          "callRecordingStatus": "ON"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "0ae288e4-e0d5-4330-b35c-a28d3cda15e3",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+        "Errors": [
+          {
+            "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "callRecordingHTML": " <p style='display: inline-block;color: red'>NOT RECORDING ⬤</p>",
+          "callRecordingStatus": "OFF"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "8d0b9653-49bc-41ad-9509-272a65ba5521",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+        "Errors": [
+          {
+            "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "callRecordingHTML": " <p style='display: inline-block;color: green'>RECORDING ⬤</p>",
+          "callRecordingStatus": "ON"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "bb1ff7a3-5de8-42cc-ba5b-108ef90e2eef",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+        "Errors": [
+          {
+            "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "callRecordingHTML": " <p style='display: inline-block;color: red'>NOT RECORDING ⬤</p>",
+          "callRecordingStatus": "OFF"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "75d7f5b0-4f12-4c98-98a9-5eb413411f1c",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+        "Errors": [
+          {
+            "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.actionName"
+      },
+      "Identifier": "a04e09fc-1937-4307-949a-01bc54d851a0",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+        "Conditions": [
+          {
+            "NextAction": "507b855e-d187-4e4c-8a8e-39b99a07030c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Start"
+              ]
+            }
+          },
+          {
+            "NextAction": "45175b73-fa6e-4665-a4e5-4ef19cb9d52f",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Stop"
+              ]
+            }
+          },
+          {
+            "NextAction": "3748f044-ddf1-4213-bd14-4532a80938cb",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Pause"
+              ]
+            }
+          },
+          {
+            "NextAction": "ae543b11-05bc-417b-81e7-31e88035c4af",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Resume"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ViewResource": {
+          "Id": "arn:aws:connect:us-east-1:aws:view/cards:1"
+        },
+        "InvocationTimeLimitSeconds": "59940",
+        "ViewData": {
+          "AttributeBar": [
+            {
+              "AutoOpen": false,
+              "Label": "Phone Number",
+              "Value": "$.CustomerEndpoint.Address",
+              "Copyable": false
+            },
+            {
+              "AutoOpen": false,
+              "ResourceId": "123",
+              "Label": "Queue Name",
+              "Value": "$.Queue.Name",
+              "Copyable": false
+            }
+          ],
+          "Back": {
+            "Label": "Back"
+          },
+          "Cards": [
+            {
+              "Summary": {
+                "Status": "$.Attributes.callRecordingStatus",
+                "Heading": "Manage Call Recording",
+                "Description": "Start, Stop, Pause, Resume",
+                "Id": "card_1",
+                "Icon": "Tutorial"
+              },
+              "Detail": {
+                "Sections": [
+                  {
+                    "TemplateString": "<table><tr><th style='font-weight:700;color:#077398'>Recording Status</th><th style='color:white;white-space: nowrap;'>$.Attributes.callRecordingHTML</th></tr></table>"
+                  }
+                ],
+                "Actions": [
+                  "Start",
+                  "Stop",
+                  "Pause",
+                  "Resume"
+                ]
+              }
+            }
+          ],
+          "Heading": "On Demand Voice Recording Card"
+        }
+      },
+      "Identifier": "81c14f52-5eef-46e7-8842-f19cd42b88a4",
+      "Type": "ShowView",
+      "Transitions": {
+        "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+        "Conditions": [
+          {
+            "NextAction": "8e93fc94-66b0-421e-9dd8-b87b96d026cf",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ActionSelected"
+              ]
+            }
+          },
+          {
+            "NextAction": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Back"
+              ]
+            }
+          },
+          {
+            "NextAction": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "NoMatchFound"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "6eed7f1c-81b5-42f9-9e0d-5366dc9b3012",
+            "ErrorType": "TimeLimitExceeded"
+          }
+        ]
+      }
+    }
+  ]
+}

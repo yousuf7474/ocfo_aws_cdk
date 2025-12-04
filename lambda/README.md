@@ -282,6 +282,112 @@ lambda/
 
 ---
 
+### Lex KB Linker (`lex_kb_linker`)
+
+**Purpose**: Custom resource Lambda that links Lex V2 bot intents to Bedrock knowledge bases.
+
+**Used By**: 
+- BedrockKBStack (as CloudFormation custom resource)
+
+**Invocation Pattern**: CloudFormation custom resource invocation
+
+**Key Features**:
+- Links Lex bot intents to Bedrock knowledge bases
+- Updates QnA intent configuration with knowledge base ARN
+- Supports multiple locales and intents per bot
+- Handles bot version management (DRAFT)
+
+**Input Parameters** (via ResourceProperties):
+- `BotId` - Lex bot ID
+- `LocaleUpdates` - List of locale configurations, each containing:
+  - `LocaleId` - Locale identifier (e.g., "en_US")
+  - `Intents` - List of intent configurations, each containing:
+    - `IntentName` - Name of the intent to update
+    - `KnowledgeBaseArn` - ARN of Bedrock knowledge base
+    - `ModelArn` - Optional ARN of embedding model
+
+**Operations**:
+- `Create` - Links knowledge bases to bot intents
+- `Update` - Updates knowledge base associations
+- `Delete` - No-op (knowledge base links are retained)
+
+**Dependencies**: 
+- `boto3` (standard Lambda runtime)
+
+**IAM Permissions**:
+- Lex V2: `ListIntents`, `DescribeIntent`, `UpdateIntent`
+- CloudWatch Logs: Write access (via managed policy)
+
+**Timeout**: N/A (custom resource)
+
+---
+
+### Call Recording Controls (`dc-ocfo-callrecording-controls-*`)
+
+**Purpose**: Controls call recording for Amazon Connect contacts (start, stop, pause, resume).
+
+**Used By**: 
+- Contact flows requiring dynamic recording control
+
+**Invocation Pattern**: Synchronous invocation with operation parameter
+
+**Supported Operations**:
+
+1. **`START`** - Starts recording for a contact
+   - Parameters: `operation`, `initialContactId`, `voiceRecordingTrack` (optional)
+   - Starts recording with specified track (BOTH, CUSTOMER, AGENT)
+
+2. **`STOP`** - Stops recording for a contact
+   - Parameters: `operation`, `initialContactId`
+   - Stops active recording
+
+3. **`PAUSE`** - Pauses recording for a contact
+   - Parameters: `operation`, `initialContactId`
+   - Suspends recording temporarily
+
+4. **`RESUME`** - Resumes paused recording
+   - Parameters: `operation`, `initialContactId`
+   - Resumes suspended recording
+
+**Key Features**:
+- Dynamic recording control during call flow
+- Supports different voice recording tracks
+- Error handling and status reporting
+
+**Environment Variables**:
+- `REGION_ID` - AWS region for Connect API
+- `INSTANCE_ID` - Amazon Connect instance ID
+
+**Dependencies**: 
+- `boto3` (standard Lambda runtime)
+
+**IAM Permissions**:
+- Connect: `StartContactRecording`, `StopContactRecording`, `SuspendContactRecording`, `ResumeContactRecording`
+- CloudWatch Logs: Write access (via managed policy)
+
+**Timeout**: 15 seconds
+
+---
+
+### Additional Legacy/Test Functions
+
+The following Lambda function directories exist but may not be actively deployed:
+
+- **`dc-ocfo-zendesk-ticket-creation-lambda-test-*`**: Test version of Zendesk ticket creation
+- **`DCSendSMS-MultipleInstances-*`**: SMS sending function for multiple Connect instances
+- **`ocfo-phone-number-validation-*`**: Phone number validation functions (2 versions)
+- **`ocfo-dc-cdk-dev-dc-ocfo-dev-zendesk-ticket-status-check-lambda-*`**: Legacy version of Zendesk status check
+- **`sc-ocfo-dev-vip-check-lambda-*`**: Legacy version of VIP check function
+
+These functions may be:
+- Legacy versions kept for reference
+- Test/development versions
+- Functions not yet integrated into the main deployment pipeline
+
+**Note**: Only functions listed in `LambdaStack.enabled_lambda_names` or discovered via flow inventory are deployed. Legacy/test functions are not automatically deployed unless explicitly included.
+
+---
+
 ## Common Configuration
 
 All Lambda functions share the following configuration when deployed:
@@ -397,9 +503,125 @@ All Lambda functions log to CloudWatch Logs. Check log groups:
 - Verify SSM parameters are correctly resolved in contact flows
 - Test Lambda function directly via AWS Console or CLI before invoking from contact flow
 
+## How Lambda Functions Are Used in Contact Flows
+
+### Integration Pattern
+
+Lambda functions are invoked synchronously from contact flows using the "Invoke AWS Lambda function" action. The flow processing pipeline (`infra/flows/`) automatically replaces hardcoded Lambda ARNs with SSM dynamic references.
+
+### Flow Integration Example
+
+```json
+{
+  "Type": "InvokeLambdaFunction",
+  "Parameters": {
+    "LambdaFunctionARN": "{{resolve:ssm:/connect/dc-ocfo/dev/lambda/faq-content/arn}}",
+    "LambdaFunctionInputAttributes": {
+      "CustomerName": "{{ $.Attributes.CustomerName }}"
+    }
+  }
+}
+```
+
+### SSM Parameter References
+
+All Lambda ARNs are published to SSM Parameter Store under:
+```
+/connect/{project}/{environment}/lambda/{function-name}/arn
+```
+
+The flow processing pipeline automatically replaces hardcoded ARNs in flow templates with these SSM references, enabling:
+- **Multi-environment deployments**: Same templates work across dev/staging/prod
+- **Dynamic resolution**: ARNs resolved at runtime
+- **Easy updates**: Update Lambda without modifying flows
+
+### Lambda Function Discovery
+
+The infrastructure automatically discovers Lambda functions referenced in flows using `infra/utils/flow_inventory.py`:
+
+1. Scans all flow JSON files in `connect_flows/`
+2. Extracts Lambda function names from `LambdaFunctionARN` fields
+3. Normalizes function names (strips project/environment prefixes)
+4. Includes discovered functions in `LambdaStack` deployment
+
+### Function Deployment
+
+Functions are deployed via `infra/stacks/lambda_stack.py`:
+
+- **Enabled Functions**: Controlled by `ProjectProfile.lambda_whitelist`
+- **Core Functions**: Always deployed (`faq-content-retrieval-function`, `ocfo-prompts-lambda`)
+- **Optional Functions**: Deployed based on project profile configuration
+- **Additional Functions**: Automatically discovered from flow references
+
+### Function Usage by Domain
+
+#### OFT Domain (CCU + Unclaimed Property)
+- **`faq-content-retrieval-function`**: Used in CCU main flow for FAQ content
+- **`ocfo-prompts-lambda`**: Used in greeting modules for dynamic prompts
+- **`connect-qic-dynamic-agent`**: Used for intent classification
+
+#### OFOS Domain (DIFS)
+- **`faq-content-retrieval-function`**: Used for FAQ content retrieval
+- **`ocfo-prompts-lambda`**: Used in greeting modules
+- **`connect-qic-dynamic-agent`**: Used for DIFS intent classification
+
+#### OCIO Domain (Service Desk)
+- **`faq-content-retrieval-function`**: Used for FAQ content
+- **`ocfo-prompts-lambda`**: Used in greeting modules
+- **`connect-qic-dynamic-agent`**: Used for Service Desk intent classification
+- **`vip-check-lambda`**: Used in Service Desk main flow for VIP routing
+- **`zendesk-ticket-status-check-lambda`**: Used in self-service status check flow
+- **`ad-integration-api`**: Used in self-service flows for account operations
+
+### Lambda Function Invocation Flow
+
+```
+Contact Flow
+    ↓
+[Invoke Lambda Function Action]
+    ↓
+Lambda Function (synchronous)
+    ↓
+[Process Request]
+    ↓
+[Return Response]
+    ↓
+Contact Flow (uses response in next action)
+```
+
+### Response Format
+
+Lambda functions must return responses in Connect-compatible format:
+
+```python
+{
+    "statusCode": 200,
+    "message": "Success",
+    "data": {
+        # Function-specific response data
+    }
+}
+```
+
+### Error Handling
+
+Contact flows handle Lambda errors via:
+- **Error branches**: Configured in flow to handle Lambda errors
+- **Timeout handling**: Flows can timeout Lambda invocations
+- **Fallback actions**: Default actions when Lambda fails
+
+### Monitoring and Debugging
+
+- **CloudWatch Logs**: All functions log to `/aws/lambda/{function-name}`
+- **CloudWatch Metrics**: Function invocations, errors, duration
+- **X-Ray Tracing**: Optional distributed tracing (if enabled)
+- **SSM Parameters**: Function ARNs published for flow reference
+
 ## References
 
 - [AWS Lambda Documentation](https://docs.aws.amazon.com/lambda/)
 - [Amazon Connect Lambda Integration](https://docs.aws.amazon.com/connect/latest/adminguide/connect-lambda-functions.html)
 - [Lambda Python Runtime](https://docs.aws.amazon.com/lambda/latest/dg/lambda-python.html)
+- [Flow Processing Pipeline](../infra/flows/README.md)
+- [Lambda Stack Deployment](../infra/stacks/README.md#lambda_stackpy)
 

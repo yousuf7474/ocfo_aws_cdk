@@ -6,13 +6,9 @@ import copy
 import re
 from typing import Any, Dict, Mapping
 
-from .utils import as_ssm_ref
-
-
 def normalize_actions(
     data: Dict[str, Any],
     *,
-    wisdom_assistant_param: str | None,
     allow_input_timeout_error: bool,
 ) -> Dict[str, Any]:
     del allow_input_timeout_error  # Reserved for future use
@@ -31,8 +27,6 @@ def normalize_actions(
         sanitized = _sanitize_identifier(raw_id, idx, used_ids)
         action["Identifier"] = sanitized
         id_map[str(raw_id)] = sanitized
-        _normalize_action_parameters(action, wisdom_assistant_param)
-
     for action in actions:
         if not isinstance(action, dict):
             continue
@@ -56,23 +50,6 @@ def _sanitize_identifier(raw_id: Any, idx: int, used_ids: set[str]) -> str:
         counter += 1
     used_ids.add(unique)
     return unique
-
-
-def _normalize_action_parameters(action: Dict[str, Any], wisdom_param: str | None) -> None:
-    params = action.get("Parameters")
-    if not isinstance(params, dict):
-        return
-    wisdom_arn = params.get("WisdomAssistantArn")
-    if isinstance(wisdom_arn, str):
-        if wisdom_param:
-            ref = as_ssm_ref(wisdom_param)
-            if ref:
-                params["WisdomAssistantArn"] = ref
-        else:
-            action["Type"] = "MessageParticipant"
-            action["Parameters"] = {
-                "Text": "Knowledge assistant is not configured in this environment."
-            }
 
 
 def _rewrite_transitions(transitions: Any, id_map: Mapping[str, str]) -> None:

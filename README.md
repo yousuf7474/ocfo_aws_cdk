@@ -136,11 +136,6 @@ Manages external service integrations and shared resources:
   - Service-linked role: Ensures Lex V2 service-linked role exists (deletion policy: RETAIN)
   - Alias ARNs published to SSM with legacy ARN mappings for flow compatibility
   - Attribute key mappings: Each alias can map to multiple attribute keys for flexible flow injection
-- **Amazon Q in Connect (Wisdom)**: 
-  - Creates Wisdom assistant (minimal if `ENABLE_WISDOM_DATA_INTEGRATION=false`)
-  - Knowledge base with S3 integration (when `enable_wisdom_data_integration=true`)
-  - Data source URI configurable via `WISDOM_DATA_SOURCE_URI` environment variable
-  - Assistant ARN published to SSM
 - **Connect Prompts**: 
   - Deploys audio prompt files from `prompts/` directory to S3 artifacts bucket
   - Creates Connect prompt resource (`shortmusic`) for hold music
@@ -330,12 +325,6 @@ $env:CDK_DEFAULT_ACCOUNT = 'YOUR_ACCOUNT_ID'
 $env:CDK_DEFAULT_REGION  = 'us-east-1'
 ```
 
-**Wisdom Integration** (optional):
-```powershell
-$env:ENABLE_WISDOM_DATA_INTEGRATION = 'true'  # Enable Wisdom knowledge base integration
-$env:WISDOM_DATA_SOURCE_URI = 's3://bucket/path'  # S3 URI for knowledge base data source
-```
-
 **KMS Configuration** (optional):
 ```powershell
 $env:USE_KMS = 'true'  # Enable customer-managed KMS encryption (default: true)
@@ -362,8 +351,6 @@ The app (`infra/app.py`) uses CDK context for configuration with the following p
 **Optional Parameters** (with defaults):
 - `USE_KMS` or `-c use_kms=true|false` - Enable customer-managed KMS encryption (default: `true`)
 - `RETAIN_CONNECT_INSTANCE` or `-c retain_connect_instance=true|false` - Retain Connect instance/SLR on stack deletion (default: `false`)
-- `ENABLE_WISDOM_DATA_INTEGRATION` or `-c enable_wisdom_data_integration=true|false` - Enable Wisdom knowledge base integration (default: `false`)
-- `WISDOM_DATA_SOURCE_URI` or `-c wisdom_data_source_uri=...` - S3 URI for Wisdom knowledge base data source (default: empty)
 
 **Conditional Requirements**:
 - `S3_KMS_KEY_ARN` and `DEFAULT_KMS_KEY_ARN` - Required only when `USE_KMS=true` (default)
@@ -453,7 +440,6 @@ All resources publish their identifiers to SSM Parameter Store under `/connect/{
 - `lex/callback/alias` - Global callback Lex bot alias ARN
 - `lex/language-selection/alias` - Language selection Lex bot alias ARN
 - `lex/sms/alias` - SMS Lex bot alias ARN (future use)
-- `wisdom/assistant/arn` - Amazon Q Wisdom assistant ARN
 - `prompt/shortmusic/arn` - Short music prompt ARN
 - `flow/survey` - Survey flow ARN
 

@@ -17,18 +17,26 @@ from aws_cdk import (
     aws_ssm as ssm,
     custom_resources as cr,
 )
+try:
+    from ..utils.naming import dns_compliant_name
+except ImportError:  # pragma: no cover - fallback when running as script
+    from utils.naming import dns_compliant_name  # type: ignore
 
 
 def _sanitize_instance_alias(value: str) -> str:
     """Amazon Connect aliases support letters, numbers, and hyphens only."""
     sanitized = re.sub(r"[^A-Za-z0-9-]", "-", value or "")
-    sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
+    sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-").lower()
     if not sanitized:
         sanitized = "connect-instance"
     # Alias must be <= 63 characters (per service doc); keep last 63 to preserve env suffix.
     if len(sanitized) > 63:
         sanitized = sanitized[-63:]
-    return sanitized.lower()
+    if not sanitized[0].isalpha():
+        sanitized = f"c{sanitized}"
+        if len(sanitized) > 63:
+            sanitized = sanitized[:63]
+    return sanitized
 
 
 class CoreStack(Stack):
@@ -43,6 +51,8 @@ class CoreStack(Stack):
         retain_connect_instance: bool = False,
         s3_kms_key_arn: str,
         default_kms_key_arn: str,
+        existing_instance_id: Optional[str] = None,
+        existing_instance_arn: Optional[str] = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -56,23 +66,24 @@ class CoreStack(Stack):
                 raise ValueError(
                     f"default_kms_key_arn must be a valid ARN starting with 'arn:' . "
                     f"Received: '{default_kms_key_arn}'. "
-                    f"Please set the DEFAULT_KMS_KEY_ARN environment variable or pass it via the deploy script."
+                    f"Please set the instance-specific DEFAULT_KMS_KEY_ARN environment variable or pass it via the deploy script."
                 )
             if not s3_kms_key_arn or not s3_kms_key_arn.startswith("arn:"):
                 raise ValueError(
                     f"s3_kms_key_arn must be a valid ARN starting with 'arn:' . "
                     f"Received: '{s3_kms_key_arn}'. "
-                    f"Please set the S3_KMS_KEY_ARN environment variable or pass it via the deploy script."
+                    f"Please set the instance-specific S3_KMS_KEY_ARN environment variable or pass it via the deploy script."
                 )
             self.default_kms_key = kms.Key.from_key_arn(self, "DefaultKmsKey", default_kms_key_arn)
             self.s3_kms_key = kms.Key.from_key_arn(self, "S3KmsKey", s3_kms_key_arn)
 
-        # S3 bucket for Call recordings / exports (not required to exist, but common best practice)
+        bucket_name = dns_compliant_name(project, environment_name, "artifacts", self.account, self.region)
+        # S3 bucket for Call recordings / exports
         if use_kms:
             self.artifacts_bucket = s3.Bucket(
                 self,
                 "ArtifactsBucket",
-                bucket_name=f"{project}-{environment_name}-artifacts-{self.account}-{self.region}",
+                bucket_name=bucket_name,
                 encryption=s3.BucketEncryption.KMS,
                 encryption_key=self.s3_kms_key,
                 block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
@@ -84,7 +95,7 @@ class CoreStack(Stack):
             self.artifacts_bucket = s3.Bucket(
                 self,
                 "ArtifactsBucket",
-                bucket_name=f"{project}-{environment_name}-artifacts-{self.account}-{self.region}",
+                bucket_name=bucket_name,
                 encryption=s3.BucketEncryption.S3_MANAGED,
                 block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
                 enforce_ssl=True,
@@ -142,29 +153,42 @@ class CoreStack(Stack):
         )
         connect_service_linked_role.apply_removal_policy(cdk.RemovalPolicy.RETAIN)
 
-        # Amazon Connect instance
-        # Note: If an instance already exists, import via SSM/Context instead. Here we create a new one.
-        # Set deletion policy to RETAIN to prevent deletion hangs when resources are still attached.
-        # Connect instances cannot be deleted if they have active flows, queues, or other resources.
         instance_alias = _sanitize_instance_alias(f"{project}-{environment_name}")
+        use_existing_instance = existing_instance_id is not None or existing_instance_arn is not None
+        if use_existing_instance and not (existing_instance_id and existing_instance_arn):
+            raise ValueError(
+                "Both existing_instance_id and existing_instance_arn must be provided when reusing a Connect instance."
+            )
 
-        self.connect_instance = connect.CfnInstance(
-            self,
-            "ConnectInstance",
-            attributes=connect.CfnInstance.AttributesProperty(
-                inbound_calls=True,
-                outbound_calls=True,
-                contactflow_logs=True,
-                contact_lens=True,
-                early_media=True,
-            ),
-            identity_management_type="CONNECT_MANAGED",
-            instance_alias=instance_alias,
-        )
-        # Prevent accidental deletion - Connect instances must be manually cleaned up
-        self.connect_instance.cfn_options.deletion_policy = retention_policy
-        self.connect_instance.cfn_options.update_replace_policy = retention_policy
-        self.connect_instance.node.add_dependency(connect_service_linked_role)
+        if use_existing_instance:
+            self.reusing_connect_instance = True
+            self.connect_instance_resource = None
+            self.connect_instance_id = existing_instance_id or ""
+            self.connect_instance_arn = existing_instance_arn or ""
+            cdk.Annotations.of(self).add_info(
+                f"Reusing existing Amazon Connect instance '{self.connect_instance_id}' supplied by DeployStage."
+            )
+        else:
+            self.reusing_connect_instance = False
+            self.connect_instance_resource = connect.CfnInstance(
+                self,
+                "ConnectInstance",
+                attributes=connect.CfnInstance.AttributesProperty(
+                    inbound_calls=True,
+                    outbound_calls=True,
+                    contactflow_logs=True,
+                    contact_lens=True,
+                    early_media=True,
+                ),
+                identity_management_type="SAML",  # Use SAML 2.0 for identity management
+                instance_alias=instance_alias,
+            )
+            # Prevent accidental deletion - Connect instances must be manually cleaned up
+            self.connect_instance_resource.cfn_options.deletion_policy = retention_policy
+            self.connect_instance_resource.cfn_options.update_replace_policy = retention_policy
+            self.connect_instance_resource.node.add_dependency(connect_service_linked_role)
+            self.connect_instance_id = self.connect_instance_resource.ref
+            self.connect_instance_arn = self.connect_instance_resource.attr_arn
 
         # Log group for flows
         flow_logs = logs.LogGroup(
@@ -176,6 +200,7 @@ class CoreStack(Stack):
         )
         flow_logs.node.add_dependency(connect_service_linked_role)
 
+        # S3 bucket policies
         connect_service_principal = iam.ServicePrincipal("connect.amazonaws.com")
         self.artifacts_bucket.add_to_resource_policy(
             iam.PolicyStatement(
@@ -187,7 +212,7 @@ class CoreStack(Stack):
                 conditions={
                     "StringEquals": {
                         "aws:SourceAccount": self.account,
-                        "aws:SourceArn": self.connect_instance.attr_arn,
+                        "aws:SourceArn": self.connect_instance_arn,
                     }
                 },
             )
@@ -203,6 +228,7 @@ class CoreStack(Stack):
             )
         )
 
+        # Storage configs
         # Use the "other services" KMS key (default_kms_key) for Amazon Connect
         # storage configs, while keeping the S3 bucket itself encrypted with
         # the dedicated S3 KMS key (s3_kms_key). This aligns with the key
@@ -228,22 +254,27 @@ class CoreStack(Stack):
             ("ScheduledReportsStorage", "SCHEDULED_REPORTS", "reports"),
         ]
 
-        for logical_id, resource_type, folder in storage_targets:
-            connect.CfnInstanceStorageConfig(
-                self,
-                logical_id,
-                instance_arn=self.connect_instance.attr_arn,
-                resource_type=resource_type,
-                storage_type="S3",
-                s3_config=connect.CfnInstanceStorageConfig.S3ConfigProperty(
-                    bucket_name=self.artifacts_bucket.bucket_name,
-                    bucket_prefix=build_prefix(folder),
-                    encryption_config=s3_encryption_config,
-                ),
+        if not self.reusing_connect_instance:
+            for logical_id, resource_type, folder in storage_targets:
+                connect.CfnInstanceStorageConfig(
+                    self,
+                    logical_id,
+                    instance_arn=self.connect_instance_arn,
+                    resource_type=resource_type,
+                    storage_type="S3",
+                    s3_config=connect.CfnInstanceStorageConfig.S3ConfigProperty(
+                        bucket_name=self.artifacts_bucket.bucket_name,
+                        bucket_prefix=build_prefix(folder),
+                        encryption_config=s3_encryption_config,
+                    ),
+                )
+        else:
+            cdk.Annotations.of(self).add_info(
+                "Skipping creation of new Amazon Connect storage configs because an existing instance is being reused.."
             )
 
         # ---------------------------------------------------------------------
-        # Cross-account KMS access role in Account B (this account)
+        # Cross-account KMS access role
         #   - Matches policy JSONs provided by user but parameterized with env ARNs
         #   - Grants:
         #       * S3 Put/Get to artifacts bucket when using SSE-KMS with S3 key
@@ -263,7 +294,7 @@ class CoreStack(Stack):
                 description="Role permitting use of Account A KMS keys for S3 and other services",
             )
 
-        # Inline policy: S3 Put/Get with SSE-KMS and ListBucket
+            # Inline policy: S3 Put/Get with SSE-KMS and ListBucket
             s3_policy = iam.Policy(
                 self,
                 "S3KmsEnforcedAccessPolicy",
@@ -349,8 +380,7 @@ class CoreStack(Stack):
             )
             kms_access_role.attach_inline_policy(other_services_policy)
 
-        # Publish the role ARN to SSM for discovery
-        if use_kms:
+            # Publish the role ARN to SSM for discovery
             ssm.StringParameter(
                 self,
                 "AccountBKmsAccessRoleArnParam",
@@ -358,21 +388,166 @@ class CoreStack(Stack):
                 string_value=kms_access_role.role_arn,
             )
 
+        # ---------------------------------------------------------------------
+        # SAML SSO Configuration for Azure AD
+        # Based on AWS Workshop: https://catalog.workshops.aws/workshops/33e6d0e7-f927-4531-abb1-f28a86ba0872/en-US/3-sso-amazonconnect-azuread/2-create-the-iam-policies
+        # ---------------------------------------------------------------------
+        
+        # Construct instance identifier for environment variable lookup
+        instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
+        
+        # Get SAML metadata from environment variable only (optional - can be added later)
+        # Note: SSM parameter lookup removed to avoid deployment failures when parameter doesn't exist
+        # To provide SAML metadata, set environment variable: SAML_METADATA_DOCUMENT_{INSTANCE_IDENTIFIER}
+        # Example: SAML_METADATA_DOCUMENT_OTR_AWS_DEV="<XML content>"
+        saml_metadata_document = os.getenv(f"SAML_METADATA_DOCUMENT_{instance_identifier}", "")
+        if not saml_metadata_document:
+            # SAML metadata not provided - SAML provider will not be created
+            # Role will be created with placeholder trust policy that can be updated later
+            saml_metadata_document = None
+        
+        # Create IAM SAML Provider (only if metadata is provided)
+        saml_provider = None
+        if saml_metadata_document:
+            saml_provider = iam.SamlProvider(
+                self,
+                "ConnectSamlProvider",
+                metadata_document=iam.SamlMetadataDocument.from_xml(saml_metadata_document),
+                name=f"{project}-{environment_name}-connect-saml-provider",
+            )
+        
+        # Create IAM Role for SAML federation
+        # This role will be assumed by users authenticated via Azure AD SAML
+        saml_role_name = f"{project}-{environment_name}-connect-saml-role"
+        # Sanitize role name (IAM role names have specific requirements)
+        saml_role_name = re.sub(r"[^A-Za-z0-9+=,.@_-]", "-", saml_role_name).strip("-")
+        if len(saml_role_name) > 64:
+            saml_role_name = saml_role_name[:64]
+        
+        # Trust policy for SAML provider
+        # If SAML provider exists, use it; otherwise create role with placeholder trust
+        # NOTE: When you get the Azure AD SAML metadata XML, you can either:
+        #   1. Redeploy with SAML_METADATA_DOCUMENT env var set, OR
+        #   2. Manually update the role's trust policy in AWS Console to trust the SAML provider
+        if saml_provider:
+            saml_role_principal = iam.SamlPrincipal(
+                saml_provider,
+                {
+                    "StringEquals": {
+                        "SAML:aud": f"https://signin.aws.amazon.com/saml",
+                    }
+                },
+            )
+        else:
+            # Placeholder principal - role will be created but trust policy needs to be updated
+            # when SAML provider is available. This allows the stack to deploy successfully
+            # without SAML metadata, and you can update it later.
+            # The role trust policy will need to be manually updated to trust the SAML provider
+            # once you have the Azure AD metadata XML.
+            saml_role_principal = iam.AccountPrincipal(self.account)
+        
+        saml_federation_role = iam.Role(
+            self,
+            "ConnectSamlFederationRole",
+            role_name=saml_role_name,
+            assumed_by=saml_role_principal,
+            description=f"SAML federation role for Amazon Connect instance {instance_alias}",
+            max_session_duration=Duration.hours(12),
+        )
+        
+        # Create IAM Managed Policy for Connect access (azure_federation_policy)
+        # This policy allows the role to get federation tokens for the Connect instance
+        # Matches the workshop policy format exactly - creates a standalone managed policy
+        # Note: Using new logical ID to avoid CloudFormation resource type change error
+        azure_federation_policy = iam.ManagedPolicy(
+            self,
+            "AzureFederationManagedPolicy",
+            managed_policy_name=f"{project}-{environment_name}-azure-federation-policy",
+            description="Allows federation token access for Amazon Connect instance",
+            statements=[
+                iam.PolicyStatement(
+                    sid="Statement1",
+                    effect=iam.Effect.ALLOW,
+                    actions=["connect:GetFederationToken"],
+                    resources=[f"{self.connect_instance_arn}/user/${{aws:userid}}"],
+                ),
+            ],
+        )
+        saml_federation_role.add_managed_policy(azure_federation_policy)
+        
+        # Create Azure CLI Managed Policy (azure_cli_policy)
+        # This policy allows Azure AD to list IAM roles and account aliases during SAML configuration
+        # Required for Azure AD to discover IAM roles when configuring SAML
+        # Creates a standalone managed policy as shown in the workshop
+        # Note: Using new logical ID to avoid CloudFormation resource type change error
+        azure_cli_policy = iam.ManagedPolicy(
+            self,
+            "AzureCliManagedPolicy",
+            managed_policy_name=f"{project}-{environment_name}-azure-cli-policy",
+            description="Allows Azure AD to list IAM roles and account aliases",
+            statements=[
+                iam.PolicyStatement(
+                    effect=iam.Effect.ALLOW,
+                    actions=[
+                        "iam:ListRoles",
+                        "iam:ListAccountAliases",
+                    ],
+                    resources=["*"],
+                ),
+            ],
+        )
+        saml_federation_role.add_managed_policy(azure_cli_policy)
+        
+        # Publish SAML role ARN to SSM for reference
+        ssm.StringParameter(
+            self,
+            "ConnectSamlRoleArnParam",
+            parameter_name=f"/connect/{project}/{environment_name}/saml/role-arn",
+            string_value=saml_federation_role.role_arn,
+        )
+        
+        if saml_provider:
+            ssm.StringParameter(
+                self,
+                "ConnectSamlProviderArnParam",
+                parameter_name=f"/connect/{project}/{environment_name}/saml/provider-arn",
+                string_value=saml_provider.saml_provider_arn,
+            )
+        
+        # Optional: Create a test IAM user for Connect (can be used for testing before SAML is fully configured)
+        # Set environment variable CREATE_TEST_USER_{INSTANCE_IDENTIFIER}=true to enable
+        create_test_user = os.getenv(f"CREATE_TEST_USER_{instance_identifier}", "false").lower() == "true"
+        if create_test_user:
+            test_user = iam.User(
+                self,
+                "ConnectTestUser",
+                user_name=f"{project}-{environment_name}-connect-test-user",
+            )
+            # Attach the same federation managed policy to the test user
+            test_user.add_managed_policy(azure_federation_policy)
+            
+            ssm.StringParameter(
+                self,
+                "ConnectTestUserNameParam",
+                parameter_name=f"/connect/{project}/{environment_name}/test-user/name",
+                string_value=test_user.user_name,
+            )
+
         # Publish essential parameters
         self.connect_instance_id_param = ssm.StringParameter(
             self,
             "ConnectInstanceIdParam",
             parameter_name=f"/connect/{project}/{environment_name}/instance/id",
-            string_value=self.connect_instance.ref,
+            string_value=self.connect_instance_id,
         )
         self.connect_instance_arn_param = ssm.StringParameter(
             self,
             "ConnectInstanceArnParam",
             parameter_name=f"/connect/{project}/{environment_name}/instance/arn",
-            string_value=self.connect_instance.attr_arn,
+            string_value=self.connect_instance_arn,
         )
 
-        # Artifacts bucket name in SSM for cross-stack lookups (prompt upload)
+        # Artifacts bucket name in SSM
         self.artifacts_bucket_name_param = ssm.StringParameter(
             self,
             "ArtifactsBucketNameParam",

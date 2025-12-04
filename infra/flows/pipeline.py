@@ -42,7 +42,6 @@ def build_flow_content(
     if config.pipeline_options.normalize_actions:
         data = normalize_actions(
             data,
-            wisdom_assistant_param=context.wisdom_assistant_param,
             allow_input_timeout_error=config.pipeline_options.allow_input_timeout_error,
         )
 

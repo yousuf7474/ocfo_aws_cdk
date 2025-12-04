@@ -1,0 +1,317 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "EnterLetterID_Option",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -258.4,
+      "y": 185.6
+    },
+    "ActionMetadata": {
+      "EnterLetterID_Option": {
+        "position": {
+          "x": 12.8,
+          "y": 120.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "Dev1",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "OFT_Unclaimed_Property_MenuSelection"
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "OFT_Unclaimed_Property_MenuSelection",
+        "lexV2BotAliasName": "Dev1",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "ccb40a1a-e1af-4c1f-942d-dd08b360444a",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          }
+        ]
+      },
+      "55d09e98-a6c1-4983-9630-0b5e167f5afc": {
+        "position": {
+          "x": 658.4,
+          "y": -29.6
+        },
+        "parameters": {
+          "Attributes": {
+            "LetterID": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "LetterID"
+        ]
+      },
+      "82bc8a9e-5058-4004-baed-c550e916c9d2": {
+        "position": {
+          "x": 1286.4,
+          "y": 235.2
+        }
+      },
+      "GetCustomerLetterID": {
+        "position": {
+          "x": 376,
+          "y": -51.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "dev1",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "OFT_Unclaimed_Property_GetLetterID"
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "OFT_Unclaimed_Property_GetLetterID",
+        "lexV2BotAliasName": "dev1",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "f5ebf66f-d9f2-4c8f-bb42-59fdf95bee53",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "GetLetterID"
+          }
+        ]
+      },
+      "ConfirmLetterID": {
+        "position": {
+          "x": 939.2,
+          "y": -43.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "displayName": "Dev1",
+              "useLexBotDropdown": true,
+              "lexV2BotName": "OFT_Unclaimed_Property_MenuSelection"
+            }
+          }
+        },
+        "useLexBotDropdown": true,
+        "lexV2BotName": "OFT_Unclaimed_Property_MenuSelection",
+        "lexV2BotAliasName": "Dev1",
+        "conditionMetadata": [
+          {
+            "id": "46f96af0-a05d-43d9-81a7-eb56573159ea",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option1"
+          },
+          {
+            "id": "7edad330-6565-4487-aa4d-0eb8666b61f3",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "option2"
+          }
+        ]
+      }
+    },
+    "Annotations": [],
+    "name": "OFT-UProperty-GetLetterID-Module",
+    "description": "",
+    "status": "published",
+    "settings": {},
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmEnterLetterID_Option",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-east-1:538393771272:bot-alias/U5YPWR3TV3/5WXUKMSYER"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "EnterLetterID_Option",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+        "Conditions": [
+          {
+            "NextAction": "GetCustomerLetterID",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "LetterID": "$.Lex.Slots.LetterID"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "55d09e98-a6c1-4983-9630-0b5e167f5afc",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ConfirmLetterID",
+        "Errors": [
+          {
+            "NextAction": "ConfirmLetterID",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmGetCustomerLetterID",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-east-1:538393771272:bot-alias/UNT6CD7H9C/XJAE7F66ML"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "GetCustomerLetterID",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+        "Conditions": [
+          {
+            "NextAction": "55d09e98-a6c1-4983-9630-0b5e167f5afc",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "GetLetterID"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak> \n\n<p> The Letter ID you have entered is  <say-as interpret-as=\"digits\"> $.Attributes.LetterID </say-as>\n</p>\n<break time=\"100ms\"/>\n\n<p> To confirm, Press or say 1. Or Press or say 2 to enter a different number. </p>\n\n\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:us-east-1:538393771272:bot-alias/U5YPWR3TV3/5WXUKMSYER"
+        }
+      },
+      "Identifier": "ConfirmLetterID",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+        "Conditions": [
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option1"
+              ]
+            }
+          },
+          {
+            "NextAction": "GetCustomerLetterID",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "option2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

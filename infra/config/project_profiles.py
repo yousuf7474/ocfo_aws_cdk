@@ -37,6 +37,8 @@ CORE_LAMBDAS = frozenset(
     }
 )
 
+SHARED_SMS_LAMBDAS = frozenset({"DCSendSMS-MultipleInstances"})
+
 
 PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
     "ofos.aws": ProjectProfile(
@@ -49,12 +51,17 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                     "OCFO-DIFS-Customer-Queue",
                 }
             ),
-            extra_flow_whitelist=frozenset({"OCFO-DIFS-Flow"}),
+            extra_flow_whitelist=frozenset(
+                {
+                    # Main DIFS flow lives under connect_flows/ofos
+                    "OFOS-DIFS-Main-Flow",
+                }
+            ),
         ),
         queue_whitelist=frozenset({"DIFSGeneralQueue", "DIFS_CallbackQueue", "BasicQueue"}),
         hours_whitelist=frozenset({"ccu", "ccu_callback"}),
         lex_alias_whitelist=frozenset({"lex_qic_difs", "lex_callback_alias"}),
-        lambda_whitelist=CORE_LAMBDAS | frozenset({"connect-qic-dynamic-agent"}),
+        lambda_whitelist=CORE_LAMBDAS | SHARED_SMS_LAMBDAS | frozenset({"connect-qic-dynamic-agent"}),
     ),
     "oft.aws": ProjectProfile(
         project_name="oft.aws",
@@ -101,14 +108,21 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "lex_callback_alias",
             }
         ),
-        lambda_whitelist=CORE_LAMBDAS | frozenset({"connect-qic-dynamic-agent"}),
+        lambda_whitelist=CORE_LAMBDAS
+        | SHARED_SMS_LAMBDAS
+        | frozenset(
+            {
+                "connect-qic-dynamic-agent",
+                "dc-ocfo-callrecording-controls",
+            }
+        ),
     ),
     "ocio.aws": ProjectProfile(
         project_name="ocio.aws",
         description="OCIO Service Desk workloads",
         flow_features=FlowFeatureSet(
             include_service_desk=True,
-            extra_flow_whitelist=frozenset({"OCIO-SD-Zendesk-Ticket-Creation-Flow"}),
+            extra_flow_whitelist=frozenset({"OCIO-SD-TicketDetails-Popup-Flow"}),
         ),
         queue_whitelist=frozenset(
             {
@@ -134,13 +148,26 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             }
         ),
         lambda_whitelist=CORE_LAMBDAS
+        | SHARED_SMS_LAMBDAS
         | frozenset(
             {
                 "connect-qic-dynamic-agent",
                 "vip-check-lambda",
                 "zendesk-ticket-status-check-lambda",
+                "sc-ocfo-dev-vip-check-lambda",
+                "ocfo-dc-cdk-dev-zendesk-ticket-status-check-lambda",
+                "dc-ocfo-zendesk-ticket-creation-lambda-test",
             }
         ),
+    ),
+    "otr.aws": ProjectProfile(
+        project_name="otr.aws",
+        description="OTR shared resources placeholder",
+        flow_features=FlowFeatureSet(),
+        queue_whitelist=frozenset(),
+        hours_whitelist=frozenset(),
+        lex_alias_whitelist=frozenset(),
+        lambda_whitelist=CORE_LAMBDAS,
     ),
 }
 
