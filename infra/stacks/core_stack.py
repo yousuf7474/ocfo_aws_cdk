@@ -167,6 +167,9 @@ class CoreStack(Stack):
         )
         self.connect_instance_id = connect_instance_resource.attr_id
         self.connect_instance_arn = connect_instance_resource.attr_arn
+        # Always retain the Connect instance to prevent accidental deletion during stack destroy.
+        connect_instance_resource.apply_removal_policy(RemovalPolicy.RETAIN)
+        connect_instance_resource.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
         cdk.Annotations.of(self).add_info(
             "Created Amazon Connect instance with inbound/outbound calling, flow logs, Contact Lens, "
             "and enhanced media features enabled."

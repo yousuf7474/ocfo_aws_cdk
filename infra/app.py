@@ -68,8 +68,8 @@ deploy_pipelines = _parse_bool(
 
 # Define the Connect projects to deploy; instance alias will be {project}-{environment_name}
 projects = [
-    "otr-aws",
     "ofos-aws",
+    "otr-aws",
     "oft-aws",
     "ocio-aws",
 ]
