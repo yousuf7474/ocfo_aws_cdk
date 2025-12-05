@@ -21,6 +21,7 @@ class ModulesStack(Stack):
         lambda_params_by_name: Dict[str, str] | None = None,
         queue_params: Dict[str, str] | None = None,
         extra_modules: Dict[str, Dict[str, Any]] | None = None,
+        lex_attribute_params: Dict[str, str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -31,6 +32,14 @@ class ModulesStack(Stack):
             parameter_name=connect_instance_arn_ssm_param,
             simple_name=False,
         ).string_value
+
+        # Track the SSM parameter name for every module we publish so other stacks
+        # (e.g., ContactFlows) can remap legacy ARNs to dynamic references.
+        self.module_param_paths: Dict[str, str] = {}
+
+        def _register_module_param(module_name: str, param: ssm.StringParameter) -> None:
+            """Expose each module's SSM parameter path using its template name."""
+            self.module_param_paths[module_name] = param.parameter_name
 
         def _inject_lambda_params(obj: Dict[str, Any]) -> Dict[str, Any]:
             if not lambda_params_by_name:
@@ -109,6 +118,12 @@ class ModulesStack(Stack):
                                 for k, v in list(attrs.items()):
                                     if k in (queue_params or {}) and not (isinstance(v, str) and v.startswith("{{resolve:ssm:")):
                                         attrs[k] = f"{{{{resolve:ssm:{queue_params[k]}}}}}"
+                                if lex_attribute_params:
+                                    for attr_name, param_name in lex_attribute_params.items():
+                                        if attr_name in attrs:
+                                            val = attrs[attr_name]
+                                            if isinstance(val, str) and val.startswith("arn:aws:lex:") and not val.startswith("{{resolve:ssm:"):
+                                                attrs[attr_name] = f"{{{{resolve:ssm:{param_name}}}}}"
                 return o
 
             # Sanitize editor metadata not accepted by API
@@ -192,7 +207,7 @@ class ModulesStack(Stack):
         self.broadcast_module = connect.CfnContactFlowModule(
             self, "BroadcastModule",
             instance_arn=instance_arn,
-            name=f"{project}-{environment_name}-BroadcastModule",
+            name="BroadcastModule",
             description="Broadcast announcements module",
             state="ACTIVE",
             content=_render_json(_inject_lambda_params(broadcast_module_template)),
@@ -201,7 +216,7 @@ class ModulesStack(Stack):
         self.emergency_module = connect.CfnContactFlowModule(
             self, "EmergencyModule",
             instance_arn=instance_arn,
-            name=f"{project}-{environment_name}-EmergencyModule",
+            name="Emergency-Weather Module",
             description="Emergency / Weather module",
             state="ACTIVE",
             content=_render_json(_inject_lambda_params(emergency_module_template)),
@@ -213,6 +228,7 @@ class ModulesStack(Stack):
             parameter_name=f"/connect/{project}/{environment_name}/module/broadcast",
             string_value=self.broadcast_module.attr_contact_flow_module_arn,
         )
+        _register_module_param("BroadcastModule", self.broadcast_module_param)
         self.broadcast_module_id_param = ssm.StringParameter(
             self,
             "BroadcastModuleIdParam",
@@ -225,6 +241,7 @@ class ModulesStack(Stack):
             parameter_name=f"/connect/{project}/{environment_name}/module/emergency",
             string_value=self.emergency_module.attr_contact_flow_module_arn,
         )
+        _register_module_param("Emergency-Weather Module", self.emergency_module_param)
         self.emergency_module_id_param = ssm.StringParameter(
             self,
             "EmergencyModuleIdParam",
@@ -242,17 +259,18 @@ class ModulesStack(Stack):
                     self,
                     f"{safe_name}Module",
                     instance_arn=instance_arn,
-                    name=f"{project}-{environment_name}-{safe_name}",
+                    name=safe_name,
                     description=f"Module: {logical_name}",
                     state="ACTIVE",
                     content=_render_json(_inject_lambda_params(template_obj)),
                 )
-                ssm.StringParameter(
+                module_arn_param = ssm.StringParameter(
                     self,
                     f"{safe_name}ModuleArnParam",
                     parameter_name=f"/connect/{project}/{environment_name}/module/{safe_name}",
                     string_value=module.attr_contact_flow_module_arn,
                 )
+                _register_module_param(logical_name, module_arn_param)
                 ssm.StringParameter(
                     self,
                     f"{safe_name}ModuleIdParam",

@@ -1,0 +1,419 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "574c0211-6817-4d2b-b9e9-5409630ac75d",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -1371.2,
+      "y": -1027.2
+    },
+    "ActionMetadata": {
+      "746ce769-ed36-4394-b69d-973e902233a8": {
+        "position": {
+          "x": 151.2,
+          "y": -948
+        }
+      },
+      "b2468842-651f-4050-be21-1afc05111413": {
+        "position": {
+          "x": -96,
+          "y": -1004
+        },
+        "dynamicParams": []
+      },
+      "b6a95ea9-27dd-4127-adee-894f38899721": {
+        "position": {
+          "x": -360,
+          "y": -1259.2
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "2490f798-7b62-442c-93fd-469fbb4e8919",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "false"
+          },
+          {
+            "id": "fae45355-547e-4e4d-9456-28a513b84306",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "8072ab17-9934-4a5a-af1d-736c126ce211": {
+        "position": {
+          "x": -112,
+          "y": -1395.2
+        },
+        "dynamicParams": []
+      },
+      "255ffe76-b317-44d0-8004-80697e8f53de": {
+        "position": {
+          "x": 211.2,
+          "y": -1409.6
+        }
+      },
+      "e1de97ab-3133-47e0-8c9e-b5b513e47c12": {
+        "position": {
+          "x": -590.4,
+          "y": -889.6
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "865fb044-dfab-40a6-83f5-83fff230b35b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "false"
+          },
+          {
+            "id": "e2573dd6-addd-47f0-9e24-5776e4d8293f",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "cbd4bc14-53bc-4418-84fc-975c6f31c2bb": {
+        "position": {
+          "x": -264.8,
+          "y": -522.4
+        },
+        "dynamicParams": []
+      },
+      "7ccfd586-41b8-4e05-aa4e-d6a3fa60bcee": {
+        "position": {
+          "x": 26.4,
+          "y": -488.8
+        }
+      },
+      "1b2623bd-b237-448c-aa03-a8992e208062": {
+        "position": {
+          "x": 122.4,
+          "y": -1179.2
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "81ceae5a-78cd-4485-9e68-1b7bbe2fac64": {
+        "position": {
+          "x": -224,
+          "y": -767.2
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "18145650-57f3-439e-b011-24c5194ad9bb": {
+        "position": {
+          "x": 508.8,
+          "y": -792.8
+        }
+      },
+      "574c0211-6817-4d2b-b9e9-5409630ac75d": {
+        "position": {
+          "x": -1229.6,
+          "y": -1074.4
+        }
+      },
+      "Breadcrumb": {
+        "position": {
+          "x": -926.4,
+          "y": -864.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "9f001527-fc29-47b5-91d1-c6f8909e68de": {
+        "position": {
+          "x": -1233.6,
+          "y": -856.8
+        },
+        "parameters": {
+          "TextToSpeechVoice": {
+            "languageCode": "en-US"
+          }
+        },
+        "overrideConsoleVoice": true
+      }
+    },
+    "Annotations": [],
+    "name": "OCIO-SD-Emergency-Weather Module",
+    "description": "",
+    "status": "published",
+    "settings": {},
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {},
+      "Identifier": "746ce769-ed36-4394-b69d-973e902233a8",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "IsNoMatch": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "b2468842-651f-4050-be21-1afc05111413",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "746ce769-ed36-4394-b69d-973e902233a8",
+        "Errors": [
+          {
+            "NextAction": "746ce769-ed36-4394-b69d-973e902233a8",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.IsWeather"
+      },
+      "Identifier": "b6a95ea9-27dd-4127-adee-894f38899721",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "b2468842-651f-4050-be21-1afc05111413",
+        "Conditions": [
+          {
+            "NextAction": "8072ab17-9934-4a5a-af1d-736c126ce211",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "false"
+              ]
+            }
+          },
+          {
+            "NextAction": "1b2623bd-b237-448c-aa03-a8992e208062",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "b2468842-651f-4050-be21-1afc05111413",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "MODULE_STATUS": "200"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "8072ab17-9934-4a5a-af1d-736c126ce211",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "255ffe76-b317-44d0-8004-80697e8f53de",
+        "Errors": [
+          {
+            "NextAction": "255ffe76-b317-44d0-8004-80697e8f53de",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "255ffe76-b317-44d0-8004-80697e8f53de",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.IsEmergency"
+      },
+      "Identifier": "e1de97ab-3133-47e0-8c9e-b5b513e47c12",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "cbd4bc14-53bc-4418-84fc-975c6f31c2bb",
+        "Conditions": [
+          {
+            "NextAction": "b6a95ea9-27dd-4127-adee-894f38899721",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "false"
+              ]
+            }
+          },
+          {
+            "NextAction": "81ceae5a-78cd-4485-9e68-1b7bbe2fac64",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "cbd4bc14-53bc-4418-84fc-975c6f31c2bb",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "IsNoMatch": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "cbd4bc14-53bc-4418-84fc-975c6f31c2bb",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "7ccfd586-41b8-4e05-aa4e-d6a3fa60bcee",
+        "Errors": [
+          {
+            "NextAction": "7ccfd586-41b8-4e05-aa4e-d6a3fa60bcee",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "7ccfd586-41b8-4e05-aa4e-d6a3fa60bcee",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmWeatherMessage"
+      },
+      "Identifier": "1b2623bd-b237-448c-aa03-a8992e208062",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "18145650-57f3-439e-b011-24c5194ad9bb",
+        "Errors": [
+          {
+            "NextAction": "18145650-57f3-439e-b011-24c5194ad9bb",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmEmergencyMessage"
+      },
+      "Identifier": "81ceae5a-78cd-4485-9e68-1b7bbe2fac64",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "18145650-57f3-439e-b011-24c5194ad9bb",
+        "Errors": [
+          {
+            "NextAction": "18145650-57f3-439e-b011-24c5194ad9bb",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "18145650-57f3-439e-b011-24c5194ad9bb",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "574c0211-6817-4d2b-b9e9-5409630ac75d",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "9f001527-fc29-47b5-91d1-c6f8909e68de"
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "MODULE_STATUS": "000",
+          "prmEmergencyMessage": "<speak>Thank you for calling. We are unavailable due to an emergency. Please call us back later. </speak>",
+          "prmWeatherMessage": "<speak>This is a special weather announcement. \nDue to severe weather conditions in the area, our response times may be longer than usual. \nYour safety is important to us — please call after sometime.</speak>"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Breadcrumb",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "e1de97ab-3133-47e0-8c9e-b5b513e47c12",
+        "Errors": [
+          {
+            "NextAction": "e1de97ab-3133-47e0-8c9e-b5b513e47c12",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "TextToSpeechVoice": "Matthew",
+        "TextToSpeechEngine": "Generative",
+        "TextToSpeechStyle": "None"
+      },
+      "Identifier": "9f001527-fc29-47b5-91d1-c6f8909e68de",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Transitions": {
+        "NextAction": "Breadcrumb",
+        "Errors": [
+          {
+            "NextAction": "Breadcrumb",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

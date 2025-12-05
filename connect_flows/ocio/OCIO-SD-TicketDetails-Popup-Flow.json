@@ -1,0 +1,106 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": 40,
+      "y": 40
+    },
+    "ActionMetadata": {
+      "7d0cd4e5-f481-4220-ae26-120dcf654c70": {
+        "position": {
+          "x": 776,
+          "y": 394.4
+        }
+      },
+      "f8884c81-dbcf-4531-be69-eb9cce78517c": {
+        "position": {
+          "x": 185.6,
+          "y": 128
+        }
+      },
+      "4c584121-9576-40bd-931b-a5c55fb52ae4": {
+        "position": {
+          "x": 466.4,
+          "y": 332.8
+        },
+        "parameters": {
+          "ViewResource": {
+            "Id": {
+              "displayName": "SD-TicketDetails"
+            }
+          },
+          "InvocationTimeLimitSeconds": {
+            "unit": 1
+          },
+          "ViewData": {
+            "AttributeSection_1763993435346": {
+              "useJson": true
+            }
+          }
+        }
+      }
+    },
+    "Annotations": [],
+    "name": "OCIO-SD-TicketDetails-Popup-Flow",
+    "description": "",
+    "type": "contactFlow",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {},
+      "Identifier": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "4c584121-9576-40bd-931b-a5c55fb52ae4"
+      }
+    },
+    {
+      "Parameters": {
+        "ViewResource": {
+          "Id": "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/view/c2376b16-b780-4987-99f2-ecc14f268efa:$LATEST"
+        },
+        "InvocationTimeLimitSeconds": "500",
+        "ViewData": {
+          "AttributeSection_1763993435346": {
+            "Items": [
+              {
+                "Label": "Letter ID entered by Caller is",
+                "Value": "$.Attributes.ticketId"
+              }
+            ]
+          }
+        }
+      },
+      "Identifier": "4c584121-9576-40bd-931b-a5c55fb52ae4",
+      "Type": "ShowView",
+      "Transitions": {
+        "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+        "Errors": [
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+            "ErrorType": "TimeLimitExceeded"
+          }
+        ]
+      }
+    }
+  ]
+}

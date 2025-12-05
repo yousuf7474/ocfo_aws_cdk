@@ -1,0 +1,913 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "7f5d53e8-9cca-497e-a5ed-449c39d2dd4a",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -1696.8,
+      "y": -463.2
+    },
+    "ActionMetadata": {
+      "7f5d53e8-9cca-497e-a5ed-449c39d2dd4a": {
+        "position": {
+          "x": -1504,
+          "y": -314.4
+        }
+      },
+      "FlowVariables": {
+        "position": {
+          "x": -1488.8,
+          "y": 13.6
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "StoreReferenceNumberEnglish": {
+        "position": {
+          "x": -7.2,
+          "y": -518.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "referenceNumber": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "referenceNumber"
+        ]
+      },
+      "f1f70ac1-a6b5-473a-957e-d798676bf1e2": {
+        "position": {
+          "x": 84.8,
+          "y": -162.4
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "465c60bd-8aad-46b6-bd3d-bb11cc5be311": {
+        "position": {
+          "x": 399.2,
+          "y": -144.8
+        }
+      },
+      "49584351-7049-481f-a92b-3b5ea153083e": {
+        "position": {
+          "x": 660.8,
+          "y": -75.2
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "5606e630-3569-45a9-b0a0-85985dd49b3e": {
+        "position": {
+          "x": 319.2,
+          "y": 174.4
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "8c1aba13-eb4b-467b-aa4f-3eb18cffa7b1": {
+        "position": {
+          "x": 699.2,
+          "y": 206.4
+        }
+      },
+      "8b7f74ef-9a4f-4093-8f30-14b8888a8486": {
+        "position": {
+          "x": 1276,
+          "y": -793.6
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "5ea6c8af-449a-4dd6-b55a-10779a38dc73": {
+        "position": {
+          "x": 1174.4,
+          "y": -1104
+        }
+      },
+      "IsNumber?": {
+        "position": {
+          "x": 939.2,
+          "y": -463.2
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "f7ef8c52-0261-4bd8-99b3-e922ce62c95c": {
+        "position": {
+          "x": 1668.8,
+          "y": -555.2
+        }
+      },
+      "94015dc1-faaf-4aea-8aff-694bcda3813d": {
+        "position": {
+          "x": 1297.6,
+          "y": -460.8
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "ConfirmationSpanish": {
+        "position": {
+          "x": 464.8,
+          "y": -1190.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "2a5b5483-ca02-4acd-90ce-ae24183e7e79",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "ConfirmNumber"
+          },
+          {
+            "id": "709d53ba-b8bd-4171-8f63-1c1af14218a8",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Press2"
+          }
+        ]
+      },
+      "ef82c57f-a951-4ca9-844e-9a1cc8cc8808": {
+        "position": {
+          "x": 214.4,
+          "y": -856.8
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "71526ecb-1b38-4c49-b25e-66781756f00d",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Spanish"
+          }
+        ]
+      },
+      "EnterReferenceNumberEnglish": {
+        "position": {
+          "x": -252.8,
+          "y": -239.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "6ed1d687-9a89-42de-840b-4fa7a66a7e9d",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "GetReferenceNumber"
+          }
+        ]
+      },
+      "IsNumber?-copy-1": {
+        "position": {
+          "x": 930.4,
+          "y": -762.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "35e63d19-1220-4b00-98c3-17b928b493af": {
+        "position": {
+          "x": 932,
+          "y": -1099.2
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "ConfirmationEnglish": {
+        "position": {
+          "x": 477.6,
+          "y": -707.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "fade7f65-13f6-43f2-990f-a3772920e18c",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "ConfirmNumber"
+          },
+          {
+            "id": "de924076-a846-440f-aa3a-f9af345709e9",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Press2"
+          }
+        ]
+      },
+      "English Prompts": {
+        "position": {
+          "x": -911.2,
+          "y": 260.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "7e0b16ec-5587-4aac-837f-5d604924c59b": {
+        "position": {
+          "x": -1176.8,
+          "y": 11.2
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "d1ac1f24-f617-4388-ad21-ee1b3c445da2",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Spanish"
+          }
+        ]
+      },
+      "CheckReferenceNumberEnglish": {
+        "position": {
+          "x": -568.8,
+          "y": 35.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "dynamicMetadata": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+          "x-amz-lex:audio:end-timeout-ms:*:*": false
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "29b3a16e-ac54-466d-a33f-5ba9df609730",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Press1"
+          }
+        ]
+      },
+      "Spanish Prompts": {
+        "position": {
+          "x": -905.6,
+          "y": -108.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      }
+    },
+    "Annotations": [],
+    "name": "OFT-CCU-ReferenceNumberModule",
+    "description": "",
+    "status": "published",
+    "settings": {},
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Identifier": "7f5d53e8-9cca-497e-a5ed-449c39d2dd4a",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Transitions": {
+        "NextAction": "FlowVariables"
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "GetReferenceBot": "arn:aws:lex:us-east-1:538393771272:bot-alias/VMQL66LJ1Q/PO5L2BLSSQ"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "FlowVariables",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "7e0b16ec-5587-4aac-837f-5d604924c59b",
+        "Errors": [
+          {
+            "NextAction": "7e0b16ec-5587-4aac-837f-5d604924c59b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "referenceNumber": "$.Lex.Slots.ReferenceNumber"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "StoreReferenceNumberEnglish",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "ef82c57f-a951-4ca9-844e-9a1cc8cc8808",
+        "Errors": [
+          {
+            "NextAction": "ef82c57f-a951-4ca9-844e-9a1cc8cc8808",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmSorry"
+      },
+      "Identifier": "f1f70ac1-a6b5-473a-957e-d798676bf1e2",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "465c60bd-8aad-46b6-bd3d-bb11cc5be311",
+        "Errors": [
+          {
+            "NextAction": "465c60bd-8aad-46b6-bd3d-bb11cc5be311",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "465c60bd-8aad-46b6-bd3d-bb11cc5be311",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "49584351-7049-481f-a92b-3b5ea153083e",
+        "Conditions": [
+          {
+            "NextAction": "EnterReferenceNumberEnglish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "49584351-7049-481f-a92b-3b5ea153083e",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmSorry"
+      },
+      "Identifier": "49584351-7049-481f-a92b-3b5ea153083e",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+        "Errors": [
+          {
+            "NextAction": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmTransferToAgent"
+      },
+      "Identifier": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "8c1aba13-eb4b-467b-aa4f-3eb18cffa7b1",
+        "Errors": [
+          {
+            "NextAction": "8c1aba13-eb4b-467b-aa4f-3eb18cffa7b1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "8c1aba13-eb4b-467b-aa4f-3eb18cffa7b1",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmThankyouConfirmation"
+      },
+      "Identifier": "8b7f74ef-9a4f-4093-8f30-14b8888a8486",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "f7ef8c52-0261-4bd8-99b3-e922ce62c95c",
+        "Errors": [
+          {
+            "NextAction": "f7ef8c52-0261-4bd8-99b3-e922ce62c95c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "LoopCount": "3"
+      },
+      "Identifier": "5ea6c8af-449a-4dd6-b55a-10779a38dc73",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "IsNumber?",
+        "Conditions": [
+          {
+            "NextAction": "ef82c57f-a951-4ca9-844e-9a1cc8cc8808",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "IsNumber?",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "IsRefNumber": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "IsNumber?",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "94015dc1-faaf-4aea-8aff-694bcda3813d",
+        "Errors": [
+          {
+            "NextAction": "94015dc1-faaf-4aea-8aff-694bcda3813d",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "f7ef8c52-0261-4bd8-99b3-e922ce62c95c",
+      "Type": "EndFlowModuleExecution",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmTransferToAgent1"
+      },
+      "Identifier": "94015dc1-faaf-4aea-8aff-694bcda3813d",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "f7ef8c52-0261-4bd8-99b3-e922ce62c95c",
+        "Errors": [
+          {
+            "NextAction": "f7ef8c52-0261-4bd8-99b3-e922ce62c95c",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak>\n  <p>\n    El número de referencia que ingresó es\n    <say-as interpret-as=\"digits\">$.Attributes.referenceNumber</say-as>.\n  </p>\n  <break time=\"200ms\"/>\n  <p>\n    Si es correcto, diga \"confirmar\" o presione *\n    Para ingresar un número diferente, diga \"ingresar de nuevo\" o presione 2.\n  </p>\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.GetReferenceBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "ConfirmationSpanish",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+        "Conditions": [
+          {
+            "NextAction": "IsNumber?-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ConfirmNumber"
+              ]
+            }
+          },
+          {
+            "NextAction": "EnterReferenceNumberEnglish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Press2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.Language"
+      },
+      "Identifier": "ef82c57f-a951-4ca9-844e-9a1cc8cc8808",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "ConfirmationEnglish",
+        "Conditions": [
+          {
+            "NextAction": "ConfirmationSpanish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Spanish"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "ConfirmationEnglish",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmEnterReferenceNumber",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.GetReferenceBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "EnterReferenceNumberEnglish",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "f1f70ac1-a6b5-473a-957e-d798676bf1e2",
+        "Conditions": [
+          {
+            "NextAction": "StoreReferenceNumberEnglish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "GetReferenceNumber"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "f1f70ac1-a6b5-473a-957e-d798676bf1e2",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "f1f70ac1-a6b5-473a-957e-d798676bf1e2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "IsRefNumber": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "IsNumber?-copy-1",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "8b7f74ef-9a4f-4093-8f30-14b8888a8486",
+        "Errors": [
+          {
+            "NextAction": "8b7f74ef-9a4f-4093-8f30-14b8888a8486",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmSorry"
+      },
+      "Identifier": "35e63d19-1220-4b00-98c3-17b928b493af",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "5ea6c8af-449a-4dd6-b55a-10779a38dc73",
+        "Errors": [
+          {
+            "NextAction": "5ea6c8af-449a-4dd6-b55a-10779a38dc73",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak>\n  <p>\n    The reference number you entered is\n    <say-as interpret-as=\"digits\">$.Attributes.referenceNumber</say-as>.\n  </p>\n  <break time=\"100ms\"/>\n  <p>\n    If this is correct, say confirm or press *\n    To enter a different number, say re-enter or press 2.\n  </p>\n</speak>",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.GetReferenceBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "ConfirmationEnglish",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+        "Conditions": [
+          {
+            "NextAction": "IsNumber?-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ConfirmNumber"
+              ]
+            }
+          },
+          {
+            "NextAction": "EnterReferenceNumberEnglish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Press2"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "35e63d19-1220-4b00-98c3-17b928b493af",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmCheckReferenceNumber": "<speak>\n<prosody rate=\"95%\">\n<p> If you have your reference number ready, say reference number or press 1. Otherwise, please have it ready for the next available agent</p>\n</prosody>\n</speak>",
+          "prmEnterReferenceNumber": "<speak>\n  <prosody rate=\"95%\">\n    Please enter your reference number now.\n    <break time=\"50ms\"/>\n    When you're done, press the pound key.\n  </prosody>\n</speak>\n",
+          "prmThankyou": "<speak>\n  <prosody rate=\"95%\">\n    Thank you for confirming.\n    <break time=\"100ms\"/>\n    Please hold while I transfer you to an agent.\n  </prosody>\n</speak>\n",
+          "prmSorry": "<speak>\n  <prosody rate=\"95%\">\n    Sorry, I didn't get that.\n  </prosody>\n</speak>\n",
+          "prmTransferToAgent": "<speak>\n  <prosody rate=\"95%\">\n    Please hold while I transfer you to an agent.\n  </prosody>\n</speak>\n",
+          "prmThankyouConfirmation": "<speak>\n  <prosody rate=\"95%\">\n    Thank you for confirming. Transferring you to an agent.\n  </prosody>\n</speak>\n",
+          "prmTransferToAgent1": "<speak>\n  <prosody rate=\"95%\">\n    It looks like you're having some trouble confirming. Transferring you to an agent.\n  </prosody>\n</speak>\n"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "English Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "CheckReferenceNumberEnglish",
+        "Errors": [
+          {
+            "NextAction": "CheckReferenceNumberEnglish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.Language"
+      },
+      "Identifier": "7e0b16ec-5587-4aac-837f-5d604924c59b",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "English Prompts",
+        "Conditions": [
+          {
+            "NextAction": "Spanish Prompts",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Spanish"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "English Prompts",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCheckReferenceNumber",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.GetReferenceBot"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+          "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+        }
+      },
+      "Identifier": "CheckReferenceNumberEnglish",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+        "Conditions": [
+          {
+            "NextAction": "EnterReferenceNumberEnglish",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Press1"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "5606e630-3569-45a9-b0a0-85985dd49b3e",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmCheckReferenceNumber": "<speak>\n<prosody rate=\"95%\">\n<p>Si tiene su número de referencia listo, diga “número de referencia” o presione 1. De lo contrario, por favor téngalo listo para el próximo agente disponible</p>\n</prosody>\n</speak>",
+          "prmEnterReferenceNumber": "<speak>\n  <prosody rate=\"95%\">\n    Por favor, ingrese su número de referencia ahora.\n    <break time=\"50ms\"/>\n    Cuando termine, presione la tecla numeral.\n  </prosody>\n</speak>\n",
+          "prmThankyou": "<speak>\n  <prosody rate=\"95%\">\n    Gracias por confirmar.\n    <break time=\"100ms\"/>\n    Por favor, permanezca en la línea mientras lo transfiero con un agente.\n  </prosody>\n</speak>",
+          "prmSorry": "<speak>\n  <prosody rate=\"95%\">\n    Disculpe, no entendí.\n  </prosody>\n</speak>\n",
+          "prmTransferToAgent": "<speak>\n  <prosody rate=\"95%\">\n    Por favor, manténgase en la línea mientras lo transfiero con un agente.\n  </prosody>\n</speak>\n",
+          "prmThankyouConfirmation": "<speak>\n  <prosody rate=\"95%\">\n    Gracias por confirmar. Lo estoy transfiriendo con un agente.\n  </prosody>\n</speak>\n",
+          "prmTransferToAgent1": "<speak>\n  <prosody rate=\"95%\">\n    Parece que está teniendo dificultades para confirmar. Lo estoy transfiriendo con un agente.\n  </prosody>\n</speak>\n"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Spanish Prompts",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "CheckReferenceNumberEnglish",
+        "Errors": [
+          {
+            "NextAction": "CheckReferenceNumberEnglish",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ],
+  "Settings": {
+    "InputParameters": [],
+    "OutputParameters": [],
+    "Transitions": [
+      {
+        "DisplayName": "Success",
+        "ReferenceName": "Success",
+        "Description": ""
+      },
+      {
+        "DisplayName": "Error",
+        "ReferenceName": "Error",
+        "Description": ""
+      }
+    ]
+  }
+}

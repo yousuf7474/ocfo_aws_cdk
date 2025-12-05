@@ -1,18 +1,170 @@
 from aws_cdk import (
+    Duration,
     Stack,
     aws_iam as iam,
     aws_lex as lex,
+    aws_lambda as _lambda,
+    aws_logs as logs,
     aws_ssm as ssm,
     aws_connect as connect,
     aws_s3 as s3,
+    aws_s3_assets as s3_assets,
     aws_s3_deployment as s3deploy,
-    aws_appintegrations as appintegrations,
     aws_kms as kms,
+    custom_resources as cr,
 )
 import aws_cdk as cdk
 import json
 import os
-from typing import Any, Dict
+import re
+from typing import Any, Dict, Iterable, Mapping, Optional
+
+try:
+    from config.domain_resources import get_domain_resources, infer_domain_from_lex_folder
+except ImportError:  # pragma: no cover - fallback when importing via package
+    from infra.config.domain_resources import (  # type: ignore
+        get_domain_resources,
+        infer_domain_from_lex_folder,
+    )
+def _sanitize_lex_name(value: str, *, fallback: str = "lex-resource", max_length: int = 50) -> str:
+    """
+    Amazon Lex bot and alias names only allow letters, numbers, hyphens, and underscores.
+    Normalize any user/project derived strings so deployments are stable per project.
+    """
+    sanitized = re.sub(r"[^A-Za-z0-9-]", "-", value or "")
+    sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
+    if not sanitized:
+        sanitized = fallback
+    if len(sanitized) > max_length:
+        sanitized = sanitized[:max_length]
+    return sanitized
+
+
+def _sanitize_hyphen_name(
+    value: str,
+    *,
+    fallback: str = "resource",
+    max_length: int = 63,
+    lowercase: bool = False,
+) -> str:
+    sanitized = re.sub(r"[^A-Za-z0-9-]", "-", value or "")
+    sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
+    if not sanitized:
+        sanitized = fallback
+    if lowercase:
+        sanitized = sanitized.lower()
+    if len(sanitized) > max_length:
+        sanitized = sanitized[:max_length]
+    return sanitized
+
+
+def _normalize_connect_instance_id(raw_value: str) -> str:
+    """
+    Accept either a bare Amazon Connect instance ID or a full ARN and always return the ID.
+    Some legacy SSM parameters were populated with the ARN, which causes property validation
+    errors for resources that expect only the GUID.
+    """
+    value = (raw_value or "").strip()
+    if value.startswith("arn:aws:connect:"):
+        # ARN format: arn:aws:connect:region:account:instance/<instanceId>
+        parts = value.split("/", 1)
+        if len(parts) == 2 and parts[1]:
+            return parts[1]
+    return value
+
+try:
+    from ..config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec
+except ImportError:
+    try:
+        from infra.config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec  # type: ignore
+    except ImportError:
+        from config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec  # type: ignore
+
+
+def _discover_lex_locales(bot_root: str) -> tuple[str, ...]:
+    locales_dir = os.path.join(bot_root, "BotLocales")
+    locales: list[str] = []
+    if os.path.isdir(locales_dir):
+        for locale_id in os.listdir(locales_dir):
+            locale_path = os.path.join(locales_dir, locale_id, "BotLocale.json")
+            if not os.path.isfile(locale_path):
+                continue
+            try:
+                with open(locale_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                locales.append(data.get("identifier", locale_id))
+            except Exception:
+                locales.append(locale_id)
+    return tuple(locales) if locales else ("en_US",)
+
+
+def _discover_lex_exports(base_dir: str) -> Dict[str, Dict[str, Any]]:
+    exports: Dict[str, Dict[str, Any]] = {}
+    if not os.path.isdir(base_dir):
+        return exports
+    for entry in os.listdir(base_dir):
+        folder = os.path.join(base_dir, entry)
+        if not os.path.isdir(folder):
+            continue
+        bot_root = None
+        for child in os.listdir(folder):
+            candidate = os.path.join(folder, child)
+            if os.path.isdir(candidate) and os.path.isfile(os.path.join(candidate, "Bot.json")):
+                bot_root = candidate
+                break
+        if bot_root is None:
+            continue
+        try:
+            with open(os.path.join(bot_root, "Bot.json"), "r", encoding="utf-8") as f:
+                bot_doc = json.load(f)
+        except Exception:
+            continue
+        identifier = bot_doc.get("identifier")
+        if not identifier:
+            continue
+        exports[identifier] = {
+            "path": folder,
+            "idle_session_ttl": bot_doc.get("idleSessionTTLInSeconds", 300),
+            "locales": _discover_lex_locales(bot_root),
+            "kb_references": _discover_kb_references(bot_root),
+        }
+    return exports
+
+
+def _discover_kb_references(bot_root: str) -> Dict[str, list[Dict[str, Any]]]:
+    kb_refs: Dict[str, list[Dict[str, Any]]] = {}
+    locales_dir = os.path.join(bot_root, "BotLocales")
+    if not os.path.isdir(locales_dir):
+        return kb_refs
+    for locale_id in os.listdir(locales_dir):
+        intents_dir = os.path.join(locales_dir, locale_id, "Intents")
+        if not os.path.isdir(intents_dir):
+            continue
+        for entry in os.listdir(intents_dir):
+            intent_path = os.path.join(intents_dir, entry, "Intent.json")
+            if not os.path.isfile(intent_path):
+                continue
+            try:
+                with open(intent_path, "r", encoding="utf-8") as f:
+                    intent_doc = json.load(f)
+            except Exception:
+                continue
+            qna_config = intent_doc.get("qnAIntentConfiguration")
+            if not isinstance(qna_config, dict):
+                continue
+            ds_config = qna_config.get("dataSourceConfiguration") or {}
+            kb_store_config = ds_config.get("bedrockKnowledgeStoreConfiguration") or {}
+            kb_arn = kb_store_config.get("bedrockKnowledgeBaseArn")
+            if not kb_arn:
+                continue
+            kb_refs.setdefault(locale_id, []).append(
+                {
+                    "intent_name": intent_doc.get("name"),
+                    "legacy_kb_arn": kb_arn,
+                    "model_arn": (qna_config.get("bedrockModelConfiguration") or {}).get("modelArn"),
+                }
+            )
+    return kb_refs
 
 
 class ExternalRefsStack(Stack):
@@ -23,14 +175,28 @@ class ExternalRefsStack(Stack):
         *,
         project: str,
         environment_name: str,
+        domain: str,
         connect_instance_arn_ssm_param: str,
+        connect_instance_id_ssm_param: str | None = None,
         survey_template: Dict[str, Any] | None = None,
         use_kms: bool = True,
         s3_kms_key_arn: str = "",
         default_kms_key_arn: str = "",
+        lex_alias_whitelist: Iterable[str] | None = None,
+        knowledge_base_arns_by_slug: Mapping[str, str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
+
+        self._knowledge_base_arns = dict(knowledge_base_arns_by_slug or {})
+        self._lex_kb_link_provider: Optional[cr.Provider] = None
+
+        domain_resources = get_domain_resources(domain)
+        if domain_resources.slug != domain:
+            raise ValueError(
+                f"ExternalRefsStack received mismatched domain '{domain}' (resources define '{domain_resources.slug}')."
+            )
+        self._domain_resources = domain_resources
 
         # Look up Connect Instance ARN (for prompt and contact flow)
         instance_arn = ssm.StringParameter.from_string_parameter_attributes(
@@ -39,413 +205,267 @@ class ExternalRefsStack(Stack):
             parameter_name=connect_instance_arn_ssm_param,
             simple_name=False,
         ).string_value
-
-        # Ensure Lex V2 service-linked role exists
-        # Note: Service-linked roles cannot be deleted while resources are using them.
-        # Set deletion policy to RETAIN to prevent stack deletion failures.
-        lex_slr = iam.CfnServiceLinkedRole(
+        instance_id_param = connect_instance_id_ssm_param
+        if not instance_id_param:
+            trimmed = connect_instance_arn_ssm_param.rstrip("/")
+            instance_id_param = trimmed[:-3] + "id" if trimmed.endswith("arn") else f"{trimmed}/id"
+        instance_id_raw = ssm.StringParameter.from_string_parameter_attributes(
             self,
-            "LexV2ServiceLinkedRole",
-            aws_service_name="lexv2.amazonaws.com",
+            "InstanceIdParam",
+            parameter_name=instance_id_param,
+            simple_name=False,
+        ).string_value
+        instance_id = _normalize_connect_instance_id(instance_id_raw)
+
+        # Ensure Lex V2 service-linked role exists (safe no-op if already present).
+        lex_slr = cr.AwsCustomResource(
+            self,
+            "EnsureLexV2ServiceLinkedRole",
+            on_create=cr.AwsSdkCall(
+                service="IAM",
+                action="createServiceLinkedRole",
+                parameters={
+                    "AWSServiceName": "lexv2.amazonaws.com",
+                    "Description": "Service-linked role required for Amazon Lex V2 bots managed by Connect pipelines",
+                },
+                physical_resource_id=cr.PhysicalResourceId.of("EnsureLexV2ServiceLinkedRole"),
+                ignore_error_codes_matching="AccessDenied|InvalidInput|EntityAlreadyExists",
+            ),
+            on_update=cr.AwsSdkCall(
+                service="IAM",
+                action="createServiceLinkedRole",
+                parameters={"AWSServiceName": "lexv2.amazonaws.com"},
+                physical_resource_id=cr.PhysicalResourceId.of("EnsureLexV2ServiceLinkedRole"),
+                ignore_error_codes_matching="AccessDenied|InvalidInput|EntityAlreadyExists",
+            ),
+            policy=cr.AwsCustomResourcePolicy.from_statements(
+                [
+                    iam.PolicyStatement(
+                        actions=[
+                            "iam:CreateServiceLinkedRole",
+                            "iam:GetRole",
+                            "iam:ListRoles",
+                        ],
+                        resources=["*"],
+                    )
+                ]
+            ),
+            install_latest_aws_sdk=False,
         )
-        lex_slr.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
         service_linked_role_arn = f"arn:aws:iam::{self.account}:role/aws-service-role/lexv2.amazonaws.com/AWSServiceRoleForLexV2Bots"
 
-        def create_bot(bot_name: str) -> tuple[lex.CfnBot, lex.CfnBotVersion, lex.CfnBotAlias]:
-            bot = lex.CfnBot(
-                self,
-                f"{bot_name}Bot",
-                name=f"{project}-{environment_name}-{bot_name}",
-                role_arn=service_linked_role_arn,
-                # required by L1; we'll delete the lower-cased key and set proper casing below
-                data_privacy=lex.CfnBot.DataPrivacyProperty(child_directed=False),
-                idle_session_ttl_in_seconds=300,
-                bot_locales=[
-                    lex.CfnBot.BotLocaleProperty(
-                        locale_id="en_US",
-                        nlu_confidence_threshold=0.4,
-                        description="English",
-                        slot_types=[],
-                        intents=[
-                            # Built-in fallback
-                            lex.CfnBot.IntentProperty(
-                                name="FallbackIntent",
-                                parent_intent_signature="AMAZON.FallbackIntent",
-                            ),
-                            # Single generic intent to capture any utterance (menus/faq placeholders)
-                            lex.CfnBot.IntentProperty(
-                                name="MenuOrFaqIntent",
-                                sample_utterances=[
-                                    lex.CfnBot.SampleUtteranceProperty(utterance="option one"),
-                                    lex.CfnBot.SampleUtteranceProperty(utterance="option two"),
-                                    lex.CfnBot.SampleUtteranceProperty(utterance="faq"),
-                                    lex.CfnBot.SampleUtteranceProperty(utterance="help"),
-                                ],
-                            ),
+        lex_exports = _discover_lex_exports(os.path.join(os.path.dirname(__file__), "..", "..", "lex_bots"))
+        filtered_exports: Dict[str, Dict[str, Any]] = {}
+        for identifier, metadata in lex_exports.items():
+            folder_name = os.path.basename(metadata["path"])
+            inferred = infer_domain_from_lex_folder(folder_name)
+            if inferred is None:
+                raise ValueError(
+                    f"Lex export folder '{folder_name}' does not match any domain prefixes. "
+                    "Update lex_folder_prefixes or move the folder."
+                )
+            if inferred == domain_resources.slug:
+                filtered_exports[identifier] = metadata
+        lex_exports = filtered_exports
+
+        self.lex_alias_params: Dict[str, ssm.StringParameter] = {}
+        self.lex_alias_resources: Dict[str, lex.CfnBotAlias] = {}
+
+        def _fallback_locale(locale_id: str) -> lex.CfnBot.BotLocaleProperty:
+            description = "English (US)" if locale_id == "en_US" else ("Spanish (US)" if locale_id == "es_US" else locale_id)
+            return lex.CfnBot.BotLocaleProperty(
+                locale_id=locale_id,
+                nlu_confidence_threshold=0.4,
+                description=description,
+                slot_types=[],
+                intents=[
+                    lex.CfnBot.IntentProperty(
+                        name="FallbackIntent",
+                        parent_intent_signature="AMAZON.FallbackIntent",
+                    ),
+                    lex.CfnBot.IntentProperty(
+                        name="DefaultMenuIntent",
+                        sample_utterances=[
+                            lex.CfnBot.SampleUtteranceProperty(utterance="help"),
+                            lex.CfnBot.SampleUtteranceProperty(utterance="menu"),
+                            lex.CfnBot.SampleUtteranceProperty(utterance="operator"),
                         ],
-                    )
+                    ),
                 ],
-                auto_build_bot_locales=False,
             )
-            # Ensure only the correctly cased key is present
+
+        def _set_child_directed_false(bot: lex.CfnBot) -> None:
+            """
+            CloudFormation expects the DataPrivacy property to use `ChildDirected`
+            (PascalCase). The Lex L1 construct emits `childDirected`, which causes
+            AWS::EarlyValidation::PropertyValidation to fail. Normalize the casing
+            for every bot we create, regardless of whether it originates from an
+            imported Lex export or from the fallback definition.
+            """
             bot.add_deletion_override("Properties.DataPrivacy.childDirected")
             bot.add_override("Properties.DataPrivacy.ChildDirected", False)
 
-            # Create bot version "1" - this publishes the bot and makes version "1" available
+        def _create_bot_from_spec(
+            bot_spec: LexBotSpec,
+        ) -> tuple[lex.CfnBot, lex.CfnBotVersion, tuple[str, ...], Dict[str, list[Dict[str, Any]]]]:
+            export_meta = lex_exports.get(bot_spec.bot_id) if bot_spec.bot_id else None
+
+            desired_bot_name = bot_spec.bot_name_suffix or bot_spec.logical_name or "lex-bot"
+            bot_name = _sanitize_lex_name(desired_bot_name, fallback=desired_bot_name)
+            locales = export_meta["locales"] if export_meta and export_meta.get("locales") else bot_spec.locales
+            kb_refs = export_meta.get("kb_references", {}) if export_meta else {}
+
+            common_kwargs = dict(
+                role_arn=service_linked_role_arn,
+                data_privacy=lex.CfnBot.DataPrivacyProperty(child_directed=False),
+                idle_session_ttl_in_seconds=export_meta.get("idle_session_ttl", bot_spec.idle_session_ttl)
+                if export_meta
+                else bot_spec.idle_session_ttl,
+                auto_build_bot_locales=False,
+            )
+
+            if export_meta:
+                asset = s3_assets.Asset(
+                    self,
+                    f"{bot_spec.logical_name}LexAsset",
+                    path=export_meta["path"],
+                )
+                s3_location_kwargs: Dict[str, Any] = {
+                    "s3_bucket": asset.s3_bucket_name,
+                    "s3_object_key": asset.s3_object_key,
+                }
+                asset_version = getattr(asset, "s3_object_version", None)
+                if asset_version:
+                    s3_location_kwargs["s3_object_version"] = asset_version
+
+                bot = lex.CfnBot(
+                    self,
+                    f"{bot_spec.logical_name}Bot",
+                    name=bot_name,
+                    bot_file_s3_location=lex.CfnBot.S3LocationProperty(**s3_location_kwargs),
+                    **common_kwargs,
+                )
+                asset.grant_read(iam.ServicePrincipal("lexv2.amazonaws.com"))
+            else:
+                bot = lex.CfnBot(
+                    self,
+                    f"{bot_spec.logical_name}Bot",
+                    name=bot_name,
+                    bot_locales=[_fallback_locale(locale_id) for locale_id in locales],
+                    **common_kwargs,
+                )
+
+            _set_child_directed_false(bot)
+
             bot_version = lex.CfnBotVersion(
                 self,
-                f"{bot_name}BotVersion",
+                f"{bot_spec.logical_name}BotVersion",
                 bot_id=bot.attr_id,
                 bot_version_locale_specification=[
                     lex.CfnBotVersion.BotVersionLocaleSpecificationProperty(
-                        locale_id="en_US",
+                        locale_id=locale_id,
                         bot_version_locale_details=lex.CfnBotVersion.BotVersionLocaleDetailsProperty(
                             source_bot_version="DRAFT",
                         ),
                     )
+                    for locale_id in locales
                 ],
             )
             bot_version.node.add_dependency(bot)
+            return bot, bot_version, locales, kb_refs
 
+        def _create_alias(
+            bot_spec: LexBotSpec,
+            alias_spec: LexAliasSpec,
+            bot: lex.CfnBot,
+            bot_version: lex.CfnBotVersion,
+            locales: tuple[str, ...],
+        ) -> tuple[ssm.StringParameter, lex.CfnBotAlias]:
+            alias_name = _sanitize_lex_name(alias_spec.alias_name, fallback=alias_spec.alias_name or "lex-alias")
             alias = lex.CfnBotAlias(
                 self,
-                f"{bot_name}Alias",
-                bot_alias_name=f"{bot_name}-alias",
+                f"{bot_spec.logical_name}{alias_spec.alias_name.replace('-', '').title()}Alias",
+                bot_alias_name=alias_name,
                 bot_id=bot.attr_id,
-                bot_version="1",
+                bot_version=bot_version.attr_bot_version,
                 bot_alias_locale_settings=[
                     lex.CfnBotAlias.BotAliasLocaleSettingsItemProperty(
-                        locale_id="en_US",
+                        locale_id=locale_id,
                         bot_alias_locale_setting=lex.CfnBotAlias.BotAliasLocaleSettingsProperty(enabled=True),
                     )
+                    for locale_id in locales
                 ],
             )
-            # Ensure alias is created after bot version exists
             alias.node.add_dependency(bot_version)
-
-            return bot, bot_version, alias
-
-        # Create three bots/aliases: OFT menu, CCU FAQ, CCU main menu
-        oft_bot, oft_version, oft_alias = create_bot("oft-menu")
-        ccu_faq_bot, ccu_faq_version, ccu_faq_alias = create_bot("ccu-faq")
-        ccu_main_bot, ccu_main_version, ccu_main_alias = create_bot("ccu-mainmenu")
-        # Service Desk main menu bot/alias (English US)
-        sd_main_bot, sd_main_version, sd_main_alias = create_bot("sd-mainmenu")
-
-        # CCU main menu (Spanish) — separate bot with es_US locale
-        ccu_main_es_bot = lex.CfnBot(
-            self,
-            "CcuMainMenuEsBot",
-            name=f"{project}-{environment_name}-ccu-mainmenu-es",
-            role_arn=service_linked_role_arn,
-            data_privacy=lex.CfnBot.DataPrivacyProperty(child_directed=False),
-            idle_session_ttl_in_seconds=300,
-            bot_locales=[
-                lex.CfnBot.BotLocaleProperty(
-                    locale_id="es_US",
-                    nlu_confidence_threshold=0.4,
-                    description="Spanish (US)",
-                    slot_types=[],
-                    intents=[
-                        lex.CfnBot.IntentProperty(
-                            name="FallbackIntent",
-                            parent_intent_signature="AMAZON.FallbackIntent",
-                        ),
-                        lex.CfnBot.IntentProperty(
-                            name="MenuOrFaqIntent",
-                            sample_utterances=[
-                                lex.CfnBot.SampleUtteranceProperty(utterance="opcion uno"),
-                                lex.CfnBot.SampleUtteranceProperty(utterance="opcion dos"),
-                                lex.CfnBot.SampleUtteranceProperty(utterance="faq"),
-                                lex.CfnBot.SampleUtteranceProperty(utterance="ayuda"),
-                            ],
-                        ),
-                    ],
-                )
-            ],
-            auto_build_bot_locales=False,
-        )
-        # Ensure correct DataPrivacy key casing for the Spanish bot as well
-        ccu_main_es_bot.add_deletion_override("Properties.DataPrivacy.childDirected")
-        ccu_main_es_bot.add_override("Properties.DataPrivacy.ChildDirected", False)
-        
-        # Create bot version "1" for Spanish bot
-        ccu_main_es_version = lex.CfnBotVersion(
-            self,
-            "CcuMainMenuEsBotVersion",
-            bot_id=ccu_main_es_bot.attr_id,
-            bot_version_locale_specification=[
-                lex.CfnBotVersion.BotVersionLocaleSpecificationProperty(
-                    locale_id="es_US",
-                    bot_version_locale_details=lex.CfnBotVersion.BotVersionLocaleDetailsProperty(
-                        source_bot_version="DRAFT",
-                    ),
-                )
-            ],
-        )
-        ccu_main_es_version.node.add_dependency(ccu_main_es_bot)
-        
-        ccu_main_es_alias = lex.CfnBotAlias(
-            self,
-            "CcuMainMenuEsAlias",
-            bot_alias_name="ccu-mainmenu-es-alias",
-            bot_id=ccu_main_es_bot.attr_id,
-            bot_version="1",
-            bot_alias_locale_settings=[
-                lex.CfnBotAlias.BotAliasLocaleSettingsItemProperty(
-                    locale_id="es_US",
-                    bot_alias_locale_setting=lex.CfnBotAlias.BotAliasLocaleSettingsProperty(enabled=True),
-                )
-            ],
-        )
-        # Ensure alias is created after bot version exists
-        ccu_main_es_alias.node.add_dependency(ccu_main_es_version)
-
-        # Amazon Q in Connect domain (using Wisdom KnowledgeBase) with S3 integration
-        # Use CFN L1 for Wisdom resources and AppIntegrations
-        try:
-            from aws_cdk import aws_wisdom as wisdom
-        except Exception as e:
-            raise RuntimeError(
-                "aws_cdk.aws_wisdom is not available. Please upgrade aws-cdk-lib to a version that includes Wisdom (Amazon Q in Connect) CFN resources."
+            param_name = alias_spec.param_suffix.lstrip("/")
+            alias_arn = cdk.Stack.of(self).format_arn(
+                service="lex",
+                resource="bot-alias",
+                resource_name=f"{bot.attr_id}/{alias.attr_bot_alias_id}",
             )
-
-        wisdom_assistant_param = None
-        if wisdom is not None:
-            account_component = self.account if self.account else cdk.Aws.ACCOUNT_ID
-            faqs_bucket_name = cdk.Fn.join(
-                "-",
-                [
-                    project,
-                    environment_name,
-                    cdk.Token.as_string(account_component),
-                    "faqs",
-                ],
-            )
-            # S3 bucket for FAQs content
-            # Bucket name uses project-environment prefix (S3 bucket names are globally unique)
-            if use_kms:
-                faqs_bucket = s3.Bucket(
-                    self,
-                    "FaqsBucket",
-                    bucket_name=faqs_bucket_name,
-                    block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-                    encryption=s3.BucketEncryption.KMS,
-                    encryption_key=kms.Key.from_key_arn(self, "FaqsBucketKmsKey", s3_kms_key_arn),
-                    enforce_ssl=True,
-                    versioned=True,
-                    removal_policy=cdk.RemovalPolicy.RETAIN,
-                )
-            else:
-                # Use AWS-managed KMS for S3 so AppIntegrations can reference alias/aws/s3
-                faqs_bucket = s3.Bucket(
-                    self,
-                    "FaqsBucket",
-                    bucket_name=faqs_bucket_name,
-                    block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
-                    encryption=s3.BucketEncryption.KMS_MANAGED,
-                    enforce_ssl=True,
-                    versioned=True,
-                    removal_policy=cdk.RemovalPolicy.RETAIN,
-                )
-
-            # Allow AppIntegrations service to read from the bucket
-            faqs_bucket.add_to_resource_policy(
-                iam.PolicyStatement(
-                    principals=[iam.ServicePrincipal("app-integrations.amazonaws.com")],
-                    actions=["s3:ListBucket", "s3:GetBucketLocation"],
-                    resources=[faqs_bucket.bucket_arn],
-                )
-            )
-            faqs_bucket.add_to_resource_policy(
-                iam.PolicyStatement(
-                    principals=[iam.ServicePrincipal("app-integrations.amazonaws.com")],
-                    actions=["s3:GetObject"],
-                    resources=[faqs_bucket.arn_for_objects("*")],
-                )
-            )
-
-            # Deploy FAQs CSV content to the FAQs bucket (root) from assets/faqs
-            faqs_asset_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "assets", "faqs")
-            if use_kms:
-                faqs_deployment = s3deploy.BucketDeployment(
-                    self,
-                    "DeployFaqsCsv",
-                    destination_bucket=faqs_bucket,
-                    destination_key_prefix="",
-                    sources=[s3deploy.Source.asset(faqs_asset_path)],
-                    server_side_encryption=s3deploy.ServerSideEncryption.AWS_KMS,
-                    server_side_encryption_aws_kms_key_id=s3_kms_key_arn,
-                    memory_limit=512,
-                    retain_on_delete=True,
-                )
-            else:
-                faqs_deployment = s3deploy.BucketDeployment(
-                    self,
-                    "DeployFaqsCsv",
-                    destination_bucket=faqs_bucket,
-                    destination_key_prefix="",
-                    sources=[s3deploy.Source.asset(faqs_asset_path)],
-                    server_side_encryption=s3deploy.ServerSideEncryption.AES_256,
-                    memory_limit=512,
-                    retain_on_delete=True,
-                )
-            # Retain the custom resource so Delete does not invoke the provider
-            try:
-                faqs_cfn = faqs_deployment.node.default_child  # type: ignore[attr-defined]
-                if isinstance(faqs_cfn, cdk.CfnResource):
-                    faqs_cfn.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
-                    faqs_cfn.add_override("UpdateReplacePolicy", "Retain")
-            except Exception:
-                pass
-            # Allow the deployment Lambda to use the KMS key for uploads when enabled
-            if use_kms:
-                faqs_kms_key_for_deploy = kms.Key.from_key_arn(self, "FaqsBucketKmsKeyForDeploy", s3_kms_key_arn)
-                faqs_kms_key_for_deploy.grant_encrypt_decrypt(faqs_deployment.handler_role)
-            faqs_bucket.grant_read(faqs_deployment.handler_role, "*")
-            # Deletion permissions not required since the CR is retained on delete
-
-            # AppIntegrations and Wisdom resources are only created when USE_KMS is enabled.
-            if use_kms:
-                # AppIntegrations DataIntegration pointing at the S3 bucket
-                # Explicit dependency: data_integration needs bucket and KMS key to exist
-                data_integration_kwargs: dict[str, Any] = {
-                    "name": f"{project}-{environment_name}-faqs-s3",
-                    "source_uri": f"s3://{faqs_bucket.bucket_name}",
-                }
-                # For S3 sources, when bucket is KMS encrypted, the same key must be set here
-                data_integration_kwargs["kms_key"] = s3_kms_key_arn
-                data_integration = appintegrations.CfnDataIntegration(
-                    self,
-                    "FaqsS3DataIntegration",
-                    **data_integration_kwargs,
-                )
-                data_integration.node.add_dependency(faqs_bucket)
-                data_integration.node.add_dependency(faqs_deployment)
-
-                # Amazon Q in Connect resources (aligned with qconnect create-knowledge-base API):
-                # 1) Knowledge Base (EXTERNAL) with AppIntegrations (S3) as the source
-                #    Explicit dependency: knowledge base needs the DataIntegration to exist
-                kb_kwargs: dict[str, Any] = {
-                    "knowledge_base_type": "EXTERNAL",
-                    "name": f"{project}-{environment_name}-kb",
-                    "source_configuration": wisdom.CfnKnowledgeBase.SourceConfigurationProperty(
-                        app_integrations=wisdom.CfnKnowledgeBase.AppIntegrationsConfigurationProperty(
-                            app_integration_arn=data_integration.attr_data_integration_arn
-                        )
-                    ),
-                }
-                if default_kms_key_arn:
-                    kb_kwargs["server_side_encryption_configuration"] = wisdom.CfnKnowledgeBase.ServerSideEncryptionConfigurationProperty(
-                        kms_key_id=default_kms_key_arn
-                    )
-                knowledge_base = wisdom.CfnKnowledgeBase(self, "AmazonQDomain", **kb_kwargs)
-                knowledge_base.node.add_dependency(data_integration)
-                # Hint Connect that this KB can be used by the instance (tag used by console)
-                try:
-                    knowledge_base.tags.set_tag("AmazonConnectEnabled", "True")
-                except Exception:
-                    pass
-
-                # 2) Wisdom Assistant (this is what Amazon Connect contact flows expect)
-                assistant_kwargs: dict[str, Any] = {
-                    "name": f"{project}-{environment_name}-assistant",
-                    "type": "AGENT",
-                }
-                if default_kms_key_arn:
-                    assistant_kwargs["server_side_encryption_configuration"] = wisdom.CfnAssistant.ServerSideEncryptionConfigurationProperty(
-                        kms_key_id=default_kms_key_arn
-                    )
-                assistant = wisdom.CfnAssistant(self, "AmazonQAssistant", **assistant_kwargs)
-                try:
-                    assistant.tags.set_tag("AmazonConnectEnabled", "True")
-                except Exception:
-                    pass
-
-                # 3) Associate the knowledge base to the assistant
-                wisdom.CfnAssistantAssociation(
-                    self,
-                    "AmazonQAssistantKbAssociation",
-                    assistant_id=assistant.attr_assistant_id,
-                    association_type="KNOWLEDGE_BASE",
-                    association=wisdom.CfnAssistantAssociation.AssociationDataProperty(
-                        knowledge_base_id=knowledge_base.attr_knowledge_base_id
-                    ),
-                )
-
-                # Publish the Assistant ARN to SSM for Connect flows
-                wisdom_assistant_param = ssm.StringParameter(
-                    self,
-                    "AmazonQAssistantArnParam",
-                    parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
-                    string_value=assistant.attr_assistant_arn,
-                )
-                wisdom_assistant_param.node.add_dependency(assistant)
-            else:
-                # No KMS usage requested: create a minimal Wisdom Assistant without encryption or KB
-                assistant = wisdom.CfnAssistant(
-                    self,
-                    "AmazonQAssistantNoKb",
-                    name=f"{project}-{environment_name}-assistant",
-                    type="AGENT",
-                )
-                try:
-                    assistant.tags.set_tag("AmazonConnectEnabled", "True")
-                except Exception:
-                    pass
-
-                # Skip AppIntegrations/DataIntegration and KnowledgeBase when USE_KMS=false.
-                # Flows only require an Assistant ARN for validation; KB can be added later when KMS is enabled.
-
-                wisdom_assistant_param = ssm.StringParameter(
-                    self,
-                    "AmazonQAssistantArnParamNoKb",
-                    parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
-                    string_value=assistant.attr_assistant_arn,
-                )
-        else:
-            # Fallback non-empty placeholder to avoid missing reference if Wisdom namespace unavailable
-            wisdom_assistant_param = ssm.StringParameter(
+            parameter = ssm.StringParameter(
                 self,
-                "WisdomAssistantParamPlaceholder",
-                parameter_name=f"/connect/{project}/{environment_name}/wisdom/assistant/arn",
-                string_value="DISABLED",
+                f"{bot_spec.logical_name}{alias_spec.key.replace('_', '').title()}Param",
+                parameter_name=f"/connect/{project}/{environment_name}/{param_name}",
+                string_value=alias_arn,
             )
+            parameter.node.add_dependency(alias)
+            return parameter, alias
+
+        allowed_alias_keys = None if lex_alias_whitelist is None else set(lex_alias_whitelist)
+
+        for bot_spec in LEX_BOT_SPECS:
+            alias_specs = (
+                bot_spec.alias_specs
+                if allowed_alias_keys is None
+                else tuple(alias for alias in bot_spec.alias_specs if alias.key in allowed_alias_keys)
+            )
+            if not alias_specs:
+                continue
+            bot, bot_version, locales, kb_refs = _create_bot_from_spec(bot_spec)
+            self._schedule_kb_link_updates(bot_spec, bot, bot_version, kb_refs)
+            for alias_spec in alias_specs:
+                param, alias_resource = _create_alias(bot_spec, alias_spec, bot, bot_version, locales)
+                self.lex_alias_params[alias_spec.key] = param
+                self.lex_alias_resources[alias_spec.key] = alias_resource
+
+        # Provide alternative keys for compatibility
+        if "lex_sd_main_menu" in self.lex_alias_params and "lex_sd_vip_alias" not in self.lex_alias_params:
+            self.lex_alias_params["lex_sd_vip_alias"] = self.lex_alias_params["lex_sd_main_menu"]
+            if "lex_sd_main_menu" in self.lex_alias_resources:
+                self.lex_alias_resources["lex_sd_vip_alias"] = self.lex_alias_resources["lex_sd_main_menu"]
+
+        def _require_alias(key: str) -> ssm.StringParameter:
+            if key not in self.lex_alias_params:
+                raise ValueError(f"Lex alias '{key}' was not created")
+            return self.lex_alias_params[key]
+
+        self.lex_oft_menu_alias_param = self.lex_alias_params.get("lex_oft_menu_alias")
+        self.lex_ccu_faq_alias_param = self.lex_alias_params.get("lex_ccu_faq_alias")
+        self.lex_ccu_main_menu_param = self.lex_alias_params.get("lex_ccu_main_menu")
+        self.lex_ccu_main_menu_es_param = self.lex_alias_params.get("lex_ccu_main_menu_es")
+        self.lex_sd_main_menu_param = self.lex_alias_params.get("lex_sd_main_menu")
+
+        # Automatically associate every Lex bot alias with the Amazon Connect instance
+        # so the bots appear under Amazon Lex integrations (enables bot management
+        # and analytics toggles without manual console steps).
+        seen_alias_nodes: set[str] = set()
+        for alias_key, alias_resource in self.lex_alias_resources.items():
+            node_path = alias_resource.node.path
+            if node_path in seen_alias_nodes:
+                continue
+            seen_alias_nodes.add(node_path)
+            association = connect.CfnIntegrationAssociation(
+                self,
+                f"{alias_resource.node.id}Association",
+                instance_id=instance_id,
+                integration_arn=alias_resource.attr_arn,
+                integration_type="LEX_BOT",
+            )
+            association.node.add_dependency(alias_resource)
 
         # Publish Lex alias ARNs
         # Lex V2 bot alias ARN format: arn:aws:lex:{region}:{account}:bot-alias/{botId}/{botAliasId}
-        self.lex_oft_menu_alias_param = ssm.StringParameter(
-            self,
-            "LexOftMenuAliasParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lex/oft/menu/alias",
-            string_value=f"arn:aws:lex:{self.region}:{self.account}:bot-alias/{oft_bot.attr_id}/{oft_alias.attr_bot_alias_id}",
-        )
-        self.lex_ccu_faq_alias_param = ssm.StringParameter(
-            self,
-            "LexCcuFaqAliasParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lex/ccu/faq/alias",
-            string_value=f"arn:aws:lex:{self.region}:{self.account}:bot-alias/{ccu_faq_bot.attr_id}/{ccu_faq_alias.attr_bot_alias_id}",
-        )
-        self.lex_ccu_main_menu_param = ssm.StringParameter(
-            self,
-            "LexCcuMainMenuParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lex/ccu/mainmenu/aliasOrBot",
-            string_value=f"arn:aws:lex:{self.region}:{self.account}:bot-alias/{ccu_main_bot.attr_id}/{ccu_main_alias.attr_bot_alias_id}",
-        )
-        self.lex_ccu_main_menu_es_param = ssm.StringParameter(
-            self,
-            "LexCcuMainMenuEsParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lex/ccu/mainmenu/es/alias",
-            string_value=f"arn:aws:lex:{self.region}:{self.account}:bot-alias/{ccu_main_es_bot.attr_id}/{ccu_main_es_alias.attr_bot_alias_id}",
-        )
-        self.lex_sd_main_menu_param = ssm.StringParameter(
-            self,
-            "LexSdMainMenuParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lex/sd/mainmenu/alias",
-            string_value=f"arn:aws:lex:{self.region}:{self.account}:bot-alias/{sd_main_bot.attr_id}/{sd_main_alias.attr_bot_alias_id}",
-        )
-
-
         artifacts_bucket_name = ssm.StringParameter.from_string_parameter_attributes(
             self,
             "ArtifactsBucketNameParam",
@@ -506,7 +526,7 @@ class ExternalRefsStack(Stack):
             self,
             "ShortMusicPrompt",
             instance_arn=instance_arn,
-            name=f"{project}-{environment_name}-ShortMusic",
+            name="ShortMusicPrompt",
             description="Short music prompt",
             s3_uri=f"s3://{artifacts_bucket_name}/prompts/{audio_file_name}",
         )
@@ -528,7 +548,7 @@ class ExternalRefsStack(Stack):
             self,
             "SurveyFlow",
             instance_arn=instance_arn,
-            name=f"{project}-{environment_name}-Survey",
+            name="OCFO-Survey-Flow",
             description="Post-contact survey",
             state="ACTIVE",
             type="CONTACT_FLOW",
@@ -541,7 +561,94 @@ class ExternalRefsStack(Stack):
             string_value=survey_flow.attr_contact_flow_arn,
         )
 
-        # Wisdom param (if created earlier)
-        self.wisdom_assistant_param = wisdom_assistant_param
+    def _get_kb_link_provider(self) -> cr.Provider:
+        if self._lex_kb_link_provider:
+            return self._lex_kb_link_provider
+
+        linker_fn = _lambda.Function(
+            self,
+            "LexKbLinkerFunction",
+            runtime=_lambda.Runtime.PYTHON_3_11,
+            handler="app.handler",
+            timeout=Duration.minutes(5),
+            code=_lambda.Code.from_asset(
+                os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "lex_kb_linker")
+            ),
+        )
+        linker_fn.add_to_role_policy(
+            iam.PolicyStatement(
+                actions=[
+                    "lex:ListIntents",
+                    "lex:DescribeIntent",
+                    "lex:UpdateIntent",
+                ],
+                resources=["*"],
+            )
+        )
+
+        self._lex_kb_link_provider = cr.Provider(
+            self,
+            "LexKbLinkProvider",
+            on_event_handler=linker_fn,
+            log_retention=logs.RetentionDays.ONE_WEEK,
+        )
+        return self._lex_kb_link_provider
+
+    def _schedule_kb_link_updates(
+        self,
+        bot_spec: LexBotSpec,
+        bot: lex.CfnBot,
+        bot_version: lex.CfnBotVersion,
+        kb_refs: Mapping[str, list[Dict[str, Any]]],
+    ) -> None:
+        if not kb_refs:
+            return
+        if not self._knowledge_base_arns:
+            raise ValueError(
+                f"Lex bot '{bot_spec.logical_name}' references a Bedrock knowledge base but no knowledge_base_arns were provided."
+            )
+
+        locale_updates: list[Dict[str, Any]] = []
+        for locale_id, entries in kb_refs.items():
+            intents_payload: list[Dict[str, Any]] = []
+            for entry in entries:
+                legacy_arn = entry.get("legacy_kb_arn")
+                if not legacy_arn:
+                    continue
+                slug = self._domain_resources.legacy_kb_arn_map.get(legacy_arn)
+                if not slug:
+                    raise ValueError(
+                        f"Unmapped Bedrock knowledge base ARN '{legacy_arn}' referenced by bot '{bot_spec.logical_name}'."
+                    )
+                kb_arn = self._knowledge_base_arns.get(slug)
+                if not kb_arn:
+                    raise ValueError(
+                        f"No deployed knowledge base found for slug '{slug}' (bot '{bot_spec.logical_name}')."
+                    )
+                intents_payload.append(
+                    {
+                        "IntentName": entry.get("intent_name"),
+                        "KnowledgeBaseArn": kb_arn,
+                        "ModelArn": entry.get("model_arn"),
+                    }
+                )
+            if intents_payload:
+                locale_updates.append({"LocaleId": locale_id, "Intents": intents_payload})
+
+        if not locale_updates:
+            return
+
+        provider = self._get_kb_link_provider()
+        kb_link = cdk.CustomResource(
+            self,
+            f"{bot_spec.logical_name}KbLink",
+            service_token=provider.service_token,
+            properties={
+                "BotId": bot.attr_id,
+                "LocaleUpdates": locale_updates,
+            },
+        )
+        kb_link.node.add_dependency(bot)
+        bot_version.node.add_dependency(kb_link)
 
 

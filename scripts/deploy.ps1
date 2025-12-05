@@ -1,5 +1,5 @@
 param(
-  [string]$Project = $env:PROJECT,
+  [string[]]$Projects = $null,
   [string]$Environment = $env:ENVIRONMENT,
   [string]$Region = $env:AWS_REGION,
   [string]$Account = $env:AWS_ACCOUNT_ID,
@@ -48,7 +48,19 @@ $scriptsEnv = Join-Path $PSScriptRoot ".env"
 Load-DotEnv -Paths @($parentEnv, $scriptsEnv)
 
 # Backfill missing parameters from environment after .env load
-if ([string]::IsNullOrWhiteSpace($Project)) { $Project = $env:PROJECT }
+if (-not $Projects -or $Projects.Count -eq 0) {
+  $Projects = @("ofos.aws","oft.aws","ocio.aws")
+}
+$expandedProjects = @()
+foreach ($entry in $Projects) {
+  if (-not $entry) { continue }
+  $expandedProjects += ($entry -split ",")
+}
+$Projects = $expandedProjects | ForEach-Object { $_.Trim() } | Where-Object { $_ }
+if ($Projects.Count -eq 0) {
+  Write-Error "No projects specified. Provide at least one project name."
+  exit 1
+}
 if ([string]::IsNullOrWhiteSpace($Environment)) { $Environment = $env:ENVIRONMENT }
 if ([string]::IsNullOrWhiteSpace($Region)) { $Region = $env:AWS_REGION }
 if ([string]::IsNullOrWhiteSpace($Account)) { $Account = $env:AWS_ACCOUNT_ID }
@@ -82,7 +94,6 @@ $UseKmsNormalized = if ($UseKmsBool) { "true" } else { "false" }
 
 # Validate required environment variables (fail fast for missing config)
 $requiredEnv = @(
-  @{ Name = "PROJECT";                Value = $Project },
   @{ Name = "ENVIRONMENT";            Value = $Environment },
   @{ Name = "AWS_REGION";             Value = $Region },
   @{ Name = "AWS_ACCOUNT_ID";         Value = $Account },
@@ -126,6 +137,7 @@ $env:CDK_DEFAULT_REGION = $Region
 if ($AWS_PROFILE -ne "") { $env:AWS_PROFILE = $AWS_PROFILE }
 $env:CODESTAR_CONNECTION_ARN = $CodeStarConnectionArn
 $env:USE_KMS = $UseKmsNormalized
+$env:ENVIRONMENT = $Environment
 
 # Ensure any previous session override is cleared; jsii should use its packaged runtime
 if (Test-Path Env:JSII_RUNTIME) { Remove-Item Env:JSII_RUNTIME -ErrorAction SilentlyContinue }
@@ -147,6 +159,8 @@ if ($UseKmsBool) {
 $env:AWS_REGION = $Region
 $env:AWS_DEFAULT_REGION = $Region
 $env:AWS_SDK_LOAD_CONFIG = '1'
+$projectsContext = ($Projects -join ",")
+$env:PROJECTS = $projectsContext
 
 function Invoke-AwsCli {
   param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Args)
@@ -227,62 +241,68 @@ if (-not $isBootstrapped) {
 }
 
 # Pre-deployment check: Verify no Connect instance exists with the same alias
-# This prevents deployment failures if a previous instance wasn't fully cleaned up
 Write-Host "Checking for existing Connect instances..." -ForegroundColor Cyan
-$instanceAlias = "$Project-$Environment"
-$existingInstance = $null
+$instancesJson = $null
+$instanceSummaries = @()
 try {
   $oldErrorAction = $ErrorActionPreference
   $ErrorActionPreference = "SilentlyContinue"
   $instancesJson = Invoke-AwsCli connect list-instances --region $Region --output json 2>&1
   $ErrorActionPreference = $oldErrorAction
-  
   if ($LASTEXITCODE -eq 0 -and $instancesJson) {
     $instancesObj = $instancesJson | ConvertFrom-Json
-    foreach ($instance in $instancesObj.InstanceSummaryList) {
-      if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
-        $existingInstance = $instance
-        break
-      }
+    if ($instancesObj -and $instancesObj.InstanceSummaryList) {
+      $instanceSummaries = $instancesObj.InstanceSummaryList
     }
   }
 } catch {
   Write-Host "  Warning: Could not check for existing Connect instances: $_" -ForegroundColor Yellow
 }
 
-if ($existingInstance) {
-  Write-Host "  [WARNING] Found existing Connect instance with alias '$instanceAlias':" -ForegroundColor Yellow
-  Write-Host "    Instance ID: $($existingInstance.Id)" -ForegroundColor Yellow
-  Write-Host "    Status: $($existingInstance.InstanceStatus)" -ForegroundColor Yellow
-  Write-Host "    ARN: $($existingInstance.Arn)" -ForegroundColor Gray
-  Write-Host ""
-  Write-Host "  This may cause deployment to fail if the instance is not managed by this CDK stack." -ForegroundColor Yellow
-  Write-Host "  If you just ran destroy.ps1, wait a few minutes for instance deletion to complete." -ForegroundColor Yellow
-  Write-Host "  Or manually delete the instance with:" -ForegroundColor Yellow
-  $__profilePart = if ([string]::IsNullOrWhiteSpace($AWS_PROFILE)) { "" } else { " --profile $AWS_PROFILE" }
-  Write-Host "    aws connect delete-instance --instance-id $($existingInstance.Id) --region $Region$__profilePart" -ForegroundColor Gray
-  Write-Host ""
-  $continue = Read-Host "Continue with deployment anyway? (yes/no)"
-  if ($continue -ne "yes") {
-    Write-Host "Deployment cancelled." -ForegroundColor Yellow
-    exit 0
+foreach ($proj in $Projects) {
+  $instanceAlias = "$proj-$Environment"
+  $existingInstance = $null
+  foreach ($instance in $instanceSummaries) {
+    if (($instance.InstanceAlias -eq $instanceAlias) -or ($instance.InstanceAlias -like "$instanceAlias*")) {
+      $existingInstance = $instance
+      break
+    }
   }
-} else {
-  Write-Host "  [OK] No existing Connect instance found with alias: $instanceAlias" -ForegroundColor Green
+
+  if ($existingInstance) {
+    Write-Host "  [WARNING] Found existing Connect instance with alias '$instanceAlias':" -ForegroundColor Yellow
+    Write-Host "    Instance ID: $($existingInstance.Id)" -ForegroundColor Yellow
+    Write-Host "    Status: $($existingInstance.InstanceStatus)" -ForegroundColor Yellow
+    Write-Host "    ARN: $($existingInstance.Arn)" -ForegroundColor Gray
+    Write-Host ""
+    Write-Host "  This may cause deployment to fail if the instance is not managed by this CDK stack." -ForegroundColor Yellow
+    Write-Host "  If you just ran destroy.ps1, wait a few minutes for instance deletion to complete." -ForegroundColor Yellow
+    Write-Host "  Or manually delete the instance with:" -ForegroundColor Yellow
+    $__profilePart = if ([string]::IsNullOrWhiteSpace($AWS_PROFILE)) { "" } else { " --profile $AWS_PROFILE" }
+    Write-Host "    aws connect delete-instance --instance-id $($existingInstance.Id) --region $Region$__profilePart" -ForegroundColor Gray
+    Write-Host ""
+    $continue = Read-Host "Continue with deployment anyway? (yes/no)"
+    if ($continue -ne "yes") {
+      Write-Host "Deployment cancelled." -ForegroundColor Yellow
+      exit 0
+    }
+  } else {
+    Write-Host "  [OK] No existing Connect instance found with alias: $instanceAlias" -ForegroundColor Green
+  }
 }
 
 Write-Host ""
 
 # Use environment-driven profile; do not pass --profile on the CLI
 Write-Host "Synthesizing CDK stack..." -ForegroundColor Cyan
-cdk synth -c project=$Project -c environment=$Environment -c use_kms=$UseKmsNormalized
+cdk synth -c projects="$projectsContext" -c environment=$Environment -c use_kms=$UseKmsNormalized
 if ($LASTEXITCODE -ne 0) {
   Write-Error "CDK synthesis failed. Check the errors above."
   exit 1
 }
 
 Write-Host "Deploying CDK stack..." -ForegroundColor Cyan
-cdk deploy --require-approval never -c project=$Project -c environment=$Environment -c use_kms=$UseKmsNormalized
+cdk deploy --all --require-approval never -c projects="$projectsContext" -c environment=$Environment -c use_kms=$UseKmsNormalized
 if ($LASTEXITCODE -ne 0) {
   Write-Error "CDK deployment failed. Check the errors above."
   exit 1

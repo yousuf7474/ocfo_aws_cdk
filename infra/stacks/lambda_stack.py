@@ -1,5 +1,6 @@
-from typing import Optional
+from typing import Any, Iterable, Optional
 
+import re
 import aws_cdk as cdk
 from aws_cdk import (
     Duration,
@@ -34,9 +35,24 @@ class LambdaStack(Stack):
         use_kms: bool,
         default_kms_key_arn: str,
         additional_function_names: list[str] | None = None,
+        enabled_lambda_names: Iterable[str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
+
+        requested_lambdas = set(
+            enabled_lambda_names
+            or {
+                "faq-content-retrieval-function",
+                "ad-integration-api",
+                "vip-check-lambda",
+                "zendesk-ticket-status-check-lambda",
+                "ocfo-prompts-lambda",
+                "connect-qic-dynamic-agent",
+            }
+        )
+
+        name_prefix = self._normalize_name_prefix(project, environment_name)
 
         # Import KMS key for Lambda environment variables only when enabled
         kms_key = None
@@ -119,86 +135,92 @@ class LambdaStack(Stack):
         lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "faq_content_retrieval")
 
         skip_docker = os.getenv("SKIP_DOCKER_BUNDLING", "0").lower() in ("1", "true", "yes")
+        asset_excludes = [
+            "*.pyc",
+            "__pycache__",
+            ".pytest_cache",
+            ".venv",
+            "venv",
+            "tests",
+            ".git",
+            ".github",
+            ".idea",
+            ".vscode",
+            "dist",
+            "build",
+        ]
 
-        if skip_docker:
+        def _create_lambda(
+            *,
+            logical_id: str,
+            function_name: str,
+            entry: str,
+            role: iam.IRole,
+            handler: str = "app.lambda_handler",
+            env: dict[str, str] | None = None,
+            timeout_seconds: int = 15,
+            needs_vpc: bool = False,
+            index: str = "app.py",
+        ) -> _lambda.Function:
+            common_kwargs: dict[str, Any] = {
+                "function_name": function_name,
+                "runtime": _lambda.Runtime.PYTHON_3_11,
+                "role": role,
+                "timeout": Duration.seconds(timeout_seconds),
+                "environment": env or {},
+            }
+            if needs_vpc and vpc is not None:
+                common_kwargs["vpc"] = vpc
+                common_kwargs["vpc_subnets"] = vpc_subnet_selection
             if use_kms and kms_key is not None:
-                self.lambda_fn = _lambda.Function(
-                    self,
-                    "FaqContentRetrieval",
-                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
-                    code=_lambda.Code.from_asset(lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment=env,
-                    environment_encryption=kms_key,
-                )
-            else:
-                self.lambda_fn = _lambda.Function(
-                    self,
-                    "FaqContentRetrieval",
-                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
-                    code=_lambda.Code.from_asset(lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment=env,
-                )
-        else:
-            if use_kms and kms_key is not None:
-                self.lambda_fn = lambda_python.PythonFunction(
-                    self,
-                    "FaqContentRetrieval",
-                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
-                    entry=lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment=env,
-                    environment_encryption=kms_key,
-                )
-            else:
-                self.lambda_fn = lambda_python.PythonFunction(
-                    self,
-                    "FaqContentRetrieval",
-                    function_name=f"{project}-{environment_name}-faq-content-retrieval-function",
-                    entry=lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment=env,
-                )
+                common_kwargs["environment_encryption"] = kms_key
 
-        # CloudWatch Logs group for this Lambda (no KMS key)
-        # Set removal policy to RETAIN to prevent deletion hangs
-        logs.LogGroup(
-            self,
-            "FaqContentRetrievalLogGroup",
-            log_group_name=f"/aws/lambda/{self.lambda_fn.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
-        )
+            if skip_docker:
+                return _lambda.Function(
+                    self,
+                    logical_id,
+                    code=_lambda.Code.from_asset(entry, exclude=asset_excludes),
+                    handler=handler,
+                    **common_kwargs,
+                )
+            return lambda_python.PythonFunction(
+                self,
+                logical_id,
+                entry=entry,
+                index=index,
+                handler="lambda_handler",
+                **common_kwargs,
+            )
 
-        # Allow Amazon Connect instance to invoke this Lambda
-        self.lambda_fn.add_permission(
-            "AllowConnectInvoke",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
+        def _finalize_lambda(logical_id: str, permission_id: str, fn: _lambda.Function) -> None:
+            logs.LogGroup(
+                self,
+                f"{logical_id}LogGroup",
+                log_group_name=f"/aws/lambda/{fn.function_name}",
+                retention=logs.RetentionDays.ONE_YEAR,
+                removal_policy=RemovalPolicy.RETAIN,
+            )
+            fn.add_permission(
+                permission_id,
+                principal=iam.ServicePrincipal("connect.amazonaws.com"),
+                source_arn=connect_instance_arn,
+            )
+
+        def _needs_vpc(explicit: bool) -> bool:
+            return explicit and vpc is not None
+
+        if "faq-content-retrieval-function" not in requested_lambdas:
+            raise ValueError("faq-content-retrieval-function is required for every project")
+
+        self.lambda_fn = _create_lambda(
+            logical_id="FaqContentRetrieval",
+            function_name=self._safe_lambda_name(f"{name_prefix}-faq-content-retrieval-function"),
+            entry=lambda_entry,
+            role=role,
+            env=env,
+            needs_vpc=_needs_vpc(False),
         )
+        _finalize_lambda("FaqContentRetrieval", "AllowConnectInvokeFaq", self.lambda_fn)
 
         # Publish SSM param for Lambda ARN to be injected into flows
         self.lambda_arn_param = ssm.StringParameter(
@@ -230,90 +252,27 @@ class LambdaStack(Stack):
             )
         )
 
-        if skip_docker:
-            if use_kms and kms_key is not None:
-                ad_lambda = _lambda.Function(
-                    self,
-                    "AdIntegrationApi",
-                    function_name=f"{project}-{environment_name}-ad-integration-api",
-                    code=_lambda.Code.from_asset(ad_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=ad_role,
-                    timeout=Duration.seconds(30),
-                    environment={
-                        "HTTP_TIMEOUT_SECONDS": "8",
-                        "DEFAULT_COUNTRY_CODE": "+1",
-                    },
-                    environment_encryption=kms_key,
-                )
-            else:
-                ad_lambda = _lambda.Function(
-                    self,
-                    "AdIntegrationApi",
-                    function_name=f"{project}-{environment_name}-ad-integration-api",
-                    code=_lambda.Code.from_asset(ad_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=ad_role,
-                    timeout=Duration.seconds(30),
-                    environment={
-                        "HTTP_TIMEOUT_SECONDS": "8",
-                        "DEFAULT_COUNTRY_CODE": "+1",
-                    },
-                )
-        else:
-            if use_kms and kms_key is not None:
-                ad_lambda = lambda_python.PythonFunction(
-                    self,
-                    "AdIntegrationApi",
-                    function_name=f"{project}-{environment_name}-ad-integration-api",
-                    entry=ad_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=ad_role,
-                    timeout=Duration.seconds(30),
-                    environment={
-                        "HTTP_TIMEOUT_SECONDS": "8",
-                        "DEFAULT_COUNTRY_CODE": "+1",
-                    },
-                    environment_encryption=kms_key,
-                )
-            else:
-                ad_lambda = lambda_python.PythonFunction(
-                    self,
-                    "AdIntegrationApi",
-                    function_name=f"{project}-{environment_name}-ad-integration-api",
-                    entry=ad_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=ad_role,
-                    timeout=Duration.seconds(30),
-                    environment={
-                        "HTTP_TIMEOUT_SECONDS": "8",
-                        "DEFAULT_COUNTRY_CODE": "+1",
-                    },
-                )
-        logs.LogGroup(
-            self,
-            "AdIntegrationApiLogGroup",
-            log_group_name=f"/aws/lambda/{ad_lambda.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
-        )
-        ad_lambda.add_permission(
-            "AllowConnectInvokeAd",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
-        )
-        self.ad_integration_lambda_param = ssm.StringParameter(
-            self,
-            "AdIntegrationLambdaArnParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lambda/ad-integration/arn",
-            string_value=ad_lambda.function_arn,
-        )
+        self.ad_integration_lambda_param = None
+        if "ad-integration-api" in requested_lambdas:
+            ad_lambda = _create_lambda(
+                logical_id="AdIntegrationApi",
+                function_name=self._safe_lambda_name(f"{name_prefix}-ad-integration-api"),
+                entry=ad_lambda_entry,
+                role=ad_role,
+                env={
+                    "HTTP_TIMEOUT_SECONDS": "8",
+                    "DEFAULT_COUNTRY_CODE": "+1",
+                },
+                timeout_seconds=30,
+                needs_vpc=_needs_vpc(True),
+            )
+            _finalize_lambda("AdIntegrationApi", "AllowConnectInvokeAd", ad_lambda)
+            self.ad_integration_lambda_param = ssm.StringParameter(
+                self,
+                "AdIntegrationLambdaArnParam",
+                parameter_name=f"/connect/{project}/{environment_name}/lambda/ad-integration/arn",
+                string_value=ad_lambda.function_arn,
+            )
 
         # ---------------- VIP Check Lambda (deployed from source folder) ----------------
         vip_lambda_role = iam.Role(
@@ -345,94 +304,25 @@ class LambdaStack(Stack):
         # Demo/data diagnostics permissions removed from VIP Lambda as well
 
         vip_lambda_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "vip-check-lambda")
-        if skip_docker:
-            if use_kms and kms_key is not None:
-                vip_lambda = _lambda.Function(
-                    self,
-                    "VipCheckLambda",
-                    function_name=f"{project}-{environment_name}-vip-check-lambda",
-                    code=_lambda.Code.from_asset(vip_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=vip_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment={
-                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
-                    },
-                    environment_encryption=kms_key,
-                )
-            else:
-                vip_lambda = _lambda.Function(
-                    self,
-                    "VipCheckLambda",
-                    function_name=f"{project}-{environment_name}-vip-check-lambda",
-                    code=_lambda.Code.from_asset(vip_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=vip_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment={
-                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
-                    },
-                )
-        else:
-            if use_kms and kms_key is not None:
-                vip_lambda = lambda_python.PythonFunction(
-                    self,
-                    "VipCheckLambda",
-                    function_name=f"{project}-{environment_name}-vip-check-lambda",
-                    entry=vip_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=vip_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment={
-                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
-                    },
-                    environment_encryption=kms_key,
-                )
-            else:
-                vip_lambda = lambda_python.PythonFunction(
-                    self,
-                    "VipCheckLambda",
-                    function_name=f"{project}-{environment_name}-vip-check-lambda",
-                    entry=vip_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=vip_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment={
-                        "TABLE_NAME_PARAM": dynamodb_table_name_param,
-                    },
-                )
-        logs.LogGroup(
-            self,
-            "VipCheckLambdaLogGroup",
-            log_group_name=f"/aws/lambda/{vip_lambda.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
-        )
-        vip_lambda.add_permission(
-            "AllowConnectInvokeVip",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
-        )
-        self.vip_lambda_param = ssm.StringParameter(
-            self,
-            "VipCheckLambdaArnParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lambda/vip-check/arn",
-            string_value=vip_lambda.function_arn,
-        )
+        self.vip_lambda_param = None
+        if "vip-check-lambda" in requested_lambdas:
+            vip_lambda = _create_lambda(
+                logical_id="VipCheckLambda",
+                function_name=self._safe_lambda_name(f"{name_prefix}-vip-check-lambda"),
+                entry=vip_lambda_entry,
+                role=vip_lambda_role,
+                env={
+                    "TABLE_NAME_PARAM": dynamodb_table_name_param,
+                },
+                needs_vpc=_needs_vpc(False),
+            )
+            _finalize_lambda("VipCheckLambda", "AllowConnectInvokeVip", vip_lambda)
+            self.vip_lambda_param = ssm.StringParameter(
+                self,
+                "VipCheckLambdaArnParam",
+                parameter_name=f"/connect/{project}/{environment_name}/lambda/vip-check/arn",
+                string_value=vip_lambda.function_arn,
+            )
 
         # ---------------- Zendesk Ticket Status Lambda (from source folder) ----------------
         zendesk_lambda_role = iam.Role(
@@ -447,82 +337,22 @@ class LambdaStack(Stack):
             zendesk_lambda_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
 
         zendesk_entry = os.path.join(os.path.dirname(__file__), "..", "..", "lambda", "zendesk-ticket-status-check-lambda")
-        if skip_docker:
-            if use_kms and kms_key is not None:
-                zendesk_lambda = _lambda.Function(
-                    self,
-                    "ZendeskStatusLambda",
-                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
-                    code=_lambda.Code.from_asset(zendesk_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=zendesk_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                zendesk_lambda = _lambda.Function(
-                    self,
-                    "ZendeskStatusLambda",
-                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
-                    code=_lambda.Code.from_asset(zendesk_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=zendesk_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        else:
-            if use_kms and kms_key is not None:
-                zendesk_lambda = lambda_python.PythonFunction(
-                    self,
-                    "ZendeskStatusLambda",
-                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
-                    entry=zendesk_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=zendesk_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                zendesk_lambda = lambda_python.PythonFunction(
-                    self,
-                    "ZendeskStatusLambda",
-                    function_name=f"{project}-{environment_name}-zendesk-ticket-status-check-lambda",
-                    entry=zendesk_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=zendesk_lambda_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        logs.LogGroup(
-            self,
-            "ZendeskStatusLambdaLogGroup",
-            log_group_name=f"/aws/lambda/{zendesk_lambda.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
-        )
-        zendesk_lambda.add_permission(
-            "AllowConnectInvokeZendesk",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
-        )
-        self.zendesk_lambda_param = ssm.StringParameter(
-            self,
-            "ZendeskStatusLambdaArnParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lambda/zendesk-status/arn",
-            string_value=zendesk_lambda.function_arn,
-        )
+        self.zendesk_lambda_param = None
+        if "zendesk-ticket-status-check-lambda" in requested_lambdas:
+            zendesk_lambda = _create_lambda(
+                logical_id="ZendeskStatusLambda",
+                function_name=self._safe_lambda_name(f"{name_prefix}-zendesk-ticket-status-check-lambda"),
+                entry=zendesk_entry,
+                role=zendesk_lambda_role,
+                needs_vpc=_needs_vpc(False),
+            )
+            _finalize_lambda("ZendeskStatusLambda", "AllowConnectInvokeZendesk", zendesk_lambda)
+            self.zendesk_lambda_param = ssm.StringParameter(
+                self,
+                "ZendeskStatusLambdaArnParam",
+                parameter_name=f"/connect/{project}/{environment_name}/lambda/zendesk-status/arn",
+                string_value=zendesk_lambda.function_arn,
+            )
 
         # ---------------- Prompts Lambda (ocfo-prompts-lambda) ----------------
         # Used by GreetingModule to retrieve dynamic greeting prompts
@@ -538,76 +368,17 @@ class LambdaStack(Stack):
         if vpc is not None:
             prompts_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
 
-        if skip_docker:
-            if use_kms and kms_key is not None:
-                prompts_lambda = _lambda.Function(
-                    self,
-                    "PromptsLambda",
-                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
-                    code=_lambda.Code.from_asset(prompts_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=prompts_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                prompts_lambda = _lambda.Function(
-                    self,
-                    "PromptsLambda",
-                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
-                    code=_lambda.Code.from_asset(prompts_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=prompts_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        else:
-            if use_kms and kms_key is not None:
-                prompts_lambda = lambda_python.PythonFunction(
-                    self,
-                    "PromptsLambda",
-                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
-                    entry=prompts_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=prompts_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                prompts_lambda = lambda_python.PythonFunction(
-                    self,
-                    "PromptsLambda",
-                    function_name=f"{project}-{environment_name}-ocfo-prompts-lambda",
-                    entry=prompts_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=prompts_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        logs.LogGroup(
-            self,
-            "PromptsLambdaLogGroup",
-            log_group_name=f"/aws/lambda/{prompts_lambda.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
+        if "ocfo-prompts-lambda" not in requested_lambdas:
+            raise ValueError("ocfo-prompts-lambda is required for every project")
+
+        prompts_lambda = _create_lambda(
+            logical_id="PromptsLambda",
+            function_name=self._safe_lambda_name(f"{name_prefix}-ocfo-prompts-lambda"),
+            entry=prompts_lambda_entry,
+            role=prompts_role,
+            needs_vpc=_needs_vpc(False),
         )
-        prompts_lambda.add_permission(
-            "AllowConnectInvokePrompts",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
-        )
+        _finalize_lambda("PromptsLambda", "AllowConnectInvokePrompts", prompts_lambda)
         self.prompts_lambda_param = ssm.StringParameter(
             self,
             "PromptsLambdaArnParam",
@@ -629,94 +400,38 @@ class LambdaStack(Stack):
         if vpc is not None:
             qic_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
 
-        if skip_docker:
-            if use_kms and kms_key is not None:
-                qic_lambda = _lambda.Function(
-                    self,
-                    "QicDynamicAgentLambda",
-                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
-                    code=_lambda.Code.from_asset(qic_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=qic_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                qic_lambda = _lambda.Function(
-                    self,
-                    "QicDynamicAgentLambda",
-                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
-                    code=_lambda.Code.from_asset(qic_lambda_entry),
-                    handler="app.lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=qic_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        else:
-            if use_kms and kms_key is not None:
-                qic_lambda = lambda_python.PythonFunction(
-                    self,
-                    "QicDynamicAgentLambda",
-                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
-                    entry=qic_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=qic_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                    environment_encryption=kms_key,
-                )
-            else:
-                qic_lambda = lambda_python.PythonFunction(
-                    self,
-                    "QicDynamicAgentLambda",
-                    function_name=f"{project}-{environment_name}-connect-qic-dynamic-agent",
-                    entry=qic_lambda_entry,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
-                    role=qic_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
-                )
-        logs.LogGroup(
-            self,
-            "QicDynamicAgentLambdaLogGroup",
-            log_group_name=f"/aws/lambda/{qic_lambda.function_name}",
-            retention=logs.RetentionDays.ONE_YEAR,
-            removal_policy=RemovalPolicy.RETAIN,
-        )
-        qic_lambda.add_permission(
-            "AllowConnectInvokeQic",
-            principal=iam.ServicePrincipal("connect.amazonaws.com"),
-            source_arn=connect_instance_arn,
-        )
-        self.qic_lambda_param = ssm.StringParameter(
-            self,
-            "QicDynamicAgentLambdaArnParam",
-            parameter_name=f"/connect/{project}/{environment_name}/lambda/qic-dynamic-agent/arn",
-            string_value=qic_lambda.function_arn,
-        )
+        self.qic_lambda_param = None
+        if "connect-qic-dynamic-agent" in requested_lambdas:
+            qic_lambda = _create_lambda(
+                logical_id="QicDynamicAgentLambda",
+                function_name=self._safe_lambda_name(f"{name_prefix}-connect-qic-dynamic-agent"),
+                entry=qic_lambda_entry,
+                role=qic_role,
+                needs_vpc=_needs_vpc(True),
+            )
+            _finalize_lambda("QicDynamicAgentLambda", "AllowConnectInvokeQic", qic_lambda)
+            self.qic_lambda_param = ssm.StringParameter(
+                self,
+                "QicDynamicAgentLambdaArnParam",
+                parameter_name=f"/connect/{project}/{environment_name}/lambda/qic-dynamic-agent/arn",
+                string_value=qic_lambda.function_arn,
+            )
 
         # ---------------- Additional discovered Lambda functions ----------------
         # Create simple "hello world" functions for any additional names discovered
         # and publish their ARNs to SSM for flow injection.
         self.lambda_params_by_name: dict[str, ssm.StringParameter] = {
             "faq-content-retrieval-function": self.lambda_arn_param,
-            "ad-integration-api": self.ad_integration_lambda_param,
-            "vip-check-lambda": self.vip_lambda_param,
-            "zendesk-ticket-status-check-lambda": self.zendesk_lambda_param,
             "ocfo-prompts-lambda": self.prompts_lambda_param,
-            "connect-qic-dynamic-agent": self.qic_lambda_param,
         }
+        if self.ad_integration_lambda_param:
+            self.lambda_params_by_name["ad-integration-api"] = self.ad_integration_lambda_param
+        if self.vip_lambda_param:
+            self.lambda_params_by_name["vip-check-lambda"] = self.vip_lambda_param
+        if self.zendesk_lambda_param:
+            self.lambda_params_by_name["zendesk-ticket-status-check-lambda"] = self.zendesk_lambda_param
+        if self.qic_lambda_param:
+            self.lambda_params_by_name["connect-qic-dynamic-agent"] = self.qic_lambda_param
 
         created_names: set[str] = set(self.lambda_params_by_name.keys())
         if additional_function_names:
@@ -743,45 +458,18 @@ class LambdaStack(Stack):
                     add_role.add_managed_policy(iam.ManagedPolicy.from_aws_managed_policy_name("service-role/AWSLambdaVPCAccessExecutionRole"))
 
                 # Create function
-                def _safe_lambda_name(full: str) -> str:
-                    if len(full) <= 64:
-                        return full
-                    # Keep a prefix and add a short hash suffix to preserve uniqueness
-                    suffix = hashlib.sha1(full.encode()).hexdigest()[:6]
-                    return f"{full[:64 - 7]}-{suffix}"
-
-                desired_function_name = f"{project}-{environment_name}-{base_name}"
-                safe_function_name = _safe_lambda_name(desired_function_name)
-                add_lambda = lambda_python.PythonFunction(
-                    self,
-                    f"{base_name.replace('-', '').capitalize()}Fn",
+                desired_function_name = f"{name_prefix}-{base_name}"
+                safe_function_name = self._safe_lambda_name(desired_function_name)
+                logical_id = f"{base_name.replace('-', '').capitalize()}Fn"
+                add_lambda = _create_lambda(
+                    logical_id=logical_id,
                     function_name=safe_function_name,
                     entry=entry_dir,
-                    index="app.py",
-                    handler="lambda_handler",
-                    runtime=_lambda.Runtime.PYTHON_3_11,
                     role=add_role,
-                    timeout=Duration.seconds(15),
-                    vpc=vpc,
-                    vpc_subnets=vpc_subnet_selection,
+                    needs_vpc=_needs_vpc(False),
                 )
-
-                # Allow Connect invoke
-                add_lambda.add_permission(
-                    f"AllowConnectInvoke{base_name.replace('-', '').capitalize()}",
-                    principal=iam.ServicePrincipal("connect.amazonaws.com"),
-                    source_arn=connect_instance_arn,
-                )
-
-                # Logs
-                # Set removal policy to RETAIN to prevent deletion hangs
-                logs.LogGroup(
-                    self,
-                    f"{base_name.replace('-', '').capitalize()}LogGroup",
-                    log_group_name=f"/aws/lambda/{add_lambda.function_name}",
-                    retention=logs.RetentionDays.ONE_YEAR,
-                    removal_policy=RemovalPolicy.RETAIN,
-                )
+                permission_suffix = f"AllowConnectInvoke{base_name.replace('-', '').capitalize()}"
+                _finalize_lambda(logical_id, permission_suffix, add_lambda)
 
                 # SSM param for this function
                 param = ssm.StringParameter(
@@ -792,3 +480,25 @@ class LambdaStack(Stack):
                 )
                 self.lambda_params_by_name[base_name] = param
                 created_names.add(base_name)
+
+    @classmethod
+    def _normalize_name_prefix(cls, project: str, environment_name: str) -> str:
+        return cls._sanitize_lambda_component(f"{project}-{environment_name}")
+
+    @staticmethod
+    def _sanitize_lambda_component(value: str) -> str:
+        sanitized = re.sub(r"[^A-Za-z0-9-_]", "-", value or "")
+        sanitized = re.sub(r"-{2,}", "-", sanitized).strip("-")
+        if not sanitized:
+            sanitized = "lambda"
+        if not sanitized[0].isalpha():
+            sanitized = f"l{sanitized}"
+        return sanitized
+
+    @classmethod
+    def _safe_lambda_name(cls, raw: str) -> str:
+        base = cls._sanitize_lambda_component(raw)
+        if len(base) <= 64:
+            return base
+        suffix = hashlib.sha1(base.encode()).hexdigest()[:6]
+        return f"{base[:64 - 7]}-{suffix}"
