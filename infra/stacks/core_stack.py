@@ -8,6 +8,7 @@ from aws_cdk import (
     Stack,
     aws_connect as connect,
     aws_iam as iam,
+    aws_kinesis as kinesis,
     aws_kms as kms,
     aws_lambda as _lambda,
     aws_kinesisfirehose as firehose,
@@ -315,6 +316,16 @@ class CoreStack(Stack):
             ),
         )
 
+        # Data stream for Agent Events (requires Kinesis Data Streams, Firehose is unsupported)
+        agent_events_stream = kinesis.Stream(
+            self,
+            "AgentEventsStream",
+            stream_name=f"{project}-{environment_name}-agent-events",
+            stream_mode=kinesis.StreamMode.PROVISIONED,
+            shard_count=1,
+            encryption=kinesis.StreamEncryption.MANAGED,
+        )
+
         # Storage config for Contact Trace Records
         ctr_streaming = connect.CfnInstanceStorageConfig(
             self,
@@ -326,20 +337,21 @@ class CoreStack(Stack):
                 firehose_arn=firehose_stream.attr_arn,
             ),
         )
-        # Storage config for Agent Events
+        # Storage config for Agent Events (must target Kinesis Data Streams)
         agent_events_streaming = connect.CfnInstanceStorageConfig(
             self,
             "AgentEventsStreaming",
             instance_arn=self.connect_instance_arn,
             resource_type="AGENT_EVENTS",
-            storage_type="KINESIS_FIREHOSE",
-            kinesis_firehose_config=connect.CfnInstanceStorageConfig.KinesisFirehoseConfigProperty(
-                firehose_arn=firehose_stream.attr_arn,
+            storage_type="KINESIS_STREAM",
+            kinesis_stream_config=connect.CfnInstanceStorageConfig.KinesisStreamConfigProperty(
+                stream_arn=agent_events_stream.stream_arn,
             ),
         )
         if connect_instance_resource:
             firehose_stream.node.add_dependency(connect_instance_resource)
             ctr_streaming.node.add_dependency(connect_instance_resource)
+            agent_events_stream.node.add_dependency(connect_instance_resource)
             agent_events_streaming.node.add_dependency(connect_instance_resource)
 
         # ---------------------------------------------------------------------

@@ -27,7 +27,7 @@ class DeployStage(Stage):
         CoreStack(
             self,
             f"{stack_prefix}-core",
-            stack_name="core",
+            stack_name=f"{stack_prefix}-core",
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
