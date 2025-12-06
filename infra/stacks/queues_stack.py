@@ -107,6 +107,7 @@ class QueuesStack(Stack):
         connect_instance_arn_ssm_param: str,
         hours_arn_lookup: Dict[str, str],
         queue_whitelist: Iterable[str] | None = None,
+        precreated_queue_arns: Dict[str, str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -138,6 +139,8 @@ class QueuesStack(Stack):
         if missing_defs:
             raise ValueError(f"Unknown queue keys requested: {', '.join(sorted(missing_defs))}")
 
+        precreated_queue_arns = precreated_queue_arns or {}
+
         self.queue_param_names: Dict[str, str] = {
             # In-queue flow reference (always available)
             "OCFOCustomerQueue": f"/connect/{project}/{environment_name}/flow/inqueue",
@@ -159,20 +162,25 @@ class QueuesStack(Stack):
             defn = QUEUE_DEFINITIONS[queue_key]
             hours_arn = _resolve_hours(defn)
             queue_name = _queue_name(defn.connect_name)
-            queue_resource = connect.CfnQueue(
-                self,
-                f"{defn.key.replace(' ', '')}Resource",
-                hours_of_operation_arn=hours_arn,
-                instance_arn=instance_arn,
-                name=queue_name,
-                description=defn.description or f"Queue for {defn.connect_name}",
-            )
-            created_queue_arns.append(queue_resource.attr_queue_arn)
+            queue_arn = None
+            if defn.key == "BasicQueue":
+                queue_arn = precreated_queue_arns.get("BasicQueue")
+            if queue_arn is None:
+                queue_resource = connect.CfnQueue(
+                    self,
+                    f"{defn.key.replace(' ', '')}Resource",
+                    hours_of_operation_arn=hours_arn,
+                    instance_arn=instance_arn,
+                    name=queue_name,
+                    description=defn.description or f"Queue for {defn.connect_name}",
+                )
+                queue_arn = queue_resource.attr_queue_arn
+            created_queue_arns.append(queue_arn)
             param = ssm.StringParameter(
                 self,
                 f"{defn.key.replace(' ', '')}Param",
                 parameter_name=f"/connect/{project}/{environment_name}/{defn.ssm_suffix}",
-                string_value=queue_resource.attr_queue_arn,
+                string_value=queue_arn,
             )
             self.queue_param_names[defn.key] = param.parameter_name
 

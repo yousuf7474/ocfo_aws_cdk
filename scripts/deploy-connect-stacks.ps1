@@ -21,7 +21,7 @@ Set-EnvDefault -Name "RETAIN_CONNECT_INSTANCE" -DefaultValue "true"
 Set-EnvDefault -Name "DEPLOY_PIPELINES" -DefaultValue "false"  # Set to "true" to deploy CodePipelines instead of direct core stacks
 Set-EnvDefault -Name "AWS_PROFILE" -DefaultValue "ocfo_test"
 # Optional networking overrides for LambdaStack (leave blank if not needed)
-Set-EnvDefault -Name "VPC_ID" -DefaultValue "vpc-0c61a173fa86ac820"
+Set-EnvDefault -Name "VPC_ID" -DefaultValue "vpc-0b23348fb44d73f9e"
 Set-EnvDefault -Name "SUBNET_TYPE" -DefaultValue ""
 Set-EnvDefault -Name "DDB_ENDPOINT" -DefaultValue ""
 Set-EnvDefault -Name "S3_ENDPOINT" -DefaultValue ""
@@ -54,17 +54,23 @@ Set-EnvDefault -Name "OCIO_AWS_TEST_S3_KMS_KEY_ARN" -DefaultValue "arn:aws:kms:u
 Set-EnvDefault -Name "OCIO_AWS_TEST_DEFAULT_KMS_KEY_ARN" -DefaultValue "arn:aws:kms:us-east-1:061051261798:key/f2a5f8d3-9cdd-4db2-8ec5-b693b419d854"
 
 # Existing Amazon Connect instances (required: CoreStack no longer creates instances)
-Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "71d02cea-c6df-454e-9e55-91ca11a9a93a"
-Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/71d02cea-c6df-454e-9e55-91ca11a9a93a"
+Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82"
+Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82"
 
-Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "224ee5df-1d5c-4a60-923b-2e77bc52eaa0"
-Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/224ee5df-1d5c-4a60-923b-2e77bc52eaa0"
+Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "1f2fbee1-b173-4678-95ee-a3cbeefbafe8"
+Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/1f2fbee1-b173-4678-95ee-a3cbeefbafe8"
 
-Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "daa16d81-dd60-432e-a3c8-360e50dc36fc"
-Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/daa16d81-dd60-432e-a3c8-360e50dc36fc"
+Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "e535f117-c500-4112-a206-4c805ed3515e"
+Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/e535f117-c500-4112-a206-4c805ed3515e"
 
-Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "413efcee-4505-4fec-8211-57c1721c4b77"
-Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/413efcee-4505-4fec-8211-57c1721c4b77"
+Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "02a52970-db5f-4dcc-99d6-6f5cd7567799"
+Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/02a52970-db5f-4dcc-99d6-6f5cd7567799"
+
+# Pre-created BasicQueue ARNs (re-use existing queues instead of creating new ones)
+Set-EnvDefault -Name "OFOS_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82/queue/f99387ee-000d-4b0b-879c-30aa259487c1"
+Set-EnvDefault -Name "OFT_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/02a52970-db5f-4dcc-99d6-6f5cd7567799/queue/d1564df8-5f0d-4be1-bc3a-df4c0791eac2"
+Set-EnvDefault -Name "OCIO_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/e535f117-c500-4112-a206-4c805ed3515e/queue/94d48b30-7acd-42c3-9deb-e0f658162ea5"
+Set-EnvDefault -Name "OTR_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/1f2fbee1-b173-4678-95ee-a3cbeefbafe8/queue/6584bf59-733b-489e-9741-809313797f03"
 
 # Navigate to infra directory
 Set-Location -Path "infra"

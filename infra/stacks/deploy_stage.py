@@ -3,7 +3,7 @@ import os
 from typing import Any, Dict, List
 
 import aws_cdk as cdk
-from aws_cdk import Stage
+from aws_cdk import Stage, custom_resources as cr
 try:
     from config.project_profiles import ProjectProfile
 except ImportError:  # pragma: no cover - fallback when executing as package
@@ -127,6 +127,35 @@ class DeployStage(Stage):
         _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
         connect_instance_id_param = f"/connect/{project}/{environment_name}/instance/id"
         connect_instance_arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+        basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
+        precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
+
+        # Ensure the Connect instance identifiers are published to SSM so downstream stacks do not fail on missing params
+        connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
+        connect_instance_arn = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
+        def _upsert_ssm_param(logical_id: str, name: str, value: str) -> None:
+            cr.AwsCustomResource(
+                self,
+                logical_id,
+                on_create=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                on_update=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                policy=cr.AwsCustomResourcePolicy.from_sdk_calls(
+                    resources=cr.AwsCustomResourcePolicy.ANY_RESOURCE
+                ),
+            )
+
+        _upsert_ssm_param("ConnectInstanceIdParamWriter", connect_instance_id_param, connect_instance_id)
+        _upsert_ssm_param("ConnectInstanceArnParamWriter", connect_instance_arn_param, connect_instance_arn)
         # Hours
         hours = HoursStack(
             self,
@@ -149,6 +178,7 @@ class DeployStage(Stage):
             connect_instance_arn_ssm_param=connect_instance_arn_param,
             hours_arn_lookup=hours.hours_arn_by_key,
             queue_whitelist=profile.queue_whitelist,
+            precreated_queue_arns={"BasicQueue": precreated_basic_queue_arn} if precreated_basic_queue_arn else None,
         )
         # Ensure queues are created after hours so the SSM param exists
         queues.add_dependency(hours)
