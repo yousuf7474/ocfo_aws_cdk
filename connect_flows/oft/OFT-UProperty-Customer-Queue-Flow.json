@@ -1,0 +1,2272 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "LexBot Prompts CBQueue",
+  "Metadata": {
+    "entryPointPosition": {
+      "x": -1120.8,
+      "y": 132
+    },
+    "ActionMetadata": {
+      "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e": {
+        "position": {
+          "x": 60,
+          "y": -96.8
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Wait Time": {
+        "position": {
+          "x": 1210.4,
+          "y": 94.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "f7733ca8-34eb-4d7e-af14-8978f532a21d": {
+        "position": {
+          "x": 3740,
+          "y": 141.6
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "3dafd17d-11a5-48c4-9c3f-5b510d7f68c9",
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "0"
+          }
+        ]
+      },
+      "FAQ1": {
+        "position": {
+          "x": 85.6,
+          "y": 152
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "set0": {
+        "position": {
+          "x": 3456,
+          "y": 212
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Check set6": {
+        "position": {
+          "x": 3084,
+          "y": 258.4
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "ed75acca-bf17-4320-9dd1-6b2fa8bb3789",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "Check set5": {
+        "position": {
+          "x": 2661.6,
+          "y": 297.6
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "a2f40835-d1f1-4e38-ba3b-217cf33d43ef",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "8448b72b-f56b-4d02-a7fb-eb24ba5750f8": {
+        "position": {
+          "x": 1432.8,
+          "y": 304.8
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Check set4": {
+        "position": {
+          "x": 2314.4,
+          "y": 306.4
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "fb988d81-c3a3-46bc-bb24-14f5d54a6ef5",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "Check set2": {
+        "position": {
+          "x": 1696.8,
+          "y": 315.2
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "30f8feba-4cf4-40b1-9f87-6676ddb88289",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "Check set3": {
+        "position": {
+          "x": 1996.8,
+          "y": 316
+        },
+        "isFriendlyName": true,
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "81241a1c-c25f-406e-b772-4620a65dff0c",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "true"
+          }
+        ]
+      },
+      "7b768657-9590-4851-a981-6a8fba59fae6": {
+        "position": {
+          "x": -240,
+          "y": 394.4
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "dfa952bf-12d5-4608-a982-e922613f6570": {
+        "position": {
+          "x": 92,
+          "y": 397.6
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ11": {
+        "position": {
+          "x": 3499.2,
+          "y": 622.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ9": {
+        "position": {
+          "x": 3068.8,
+          "y": 669.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ7": {
+        "position": {
+          "x": 2471.2,
+          "y": 679.2
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ3": {
+        "position": {
+          "x": 1049.6,
+          "y": 702.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ5": {
+        "position": {
+          "x": 1761.6,
+          "y": 742.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "6a8fdb0b-c9e2-419c-9623-a461ace9c0b6": {
+        "position": {
+          "x": 3540.8,
+          "y": 867.2
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "d2b29beb-1171-4215-babc-2f3c04b0a64d": {
+        "position": {
+          "x": 3089.6,
+          "y": 930.4
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "1935e444-96a0-4f62-b82c-d60a61b3b903": {
+        "position": {
+          "x": 2492,
+          "y": 940
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "349dd83f-5af0-4892-b3b2-65f584c895ff": {
+        "position": {
+          "x": 1057.6,
+          "y": 947.2
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "3e413a89-cdd6-4ffe-8d60-c133fdaa0f41": {
+        "position": {
+          "x": 1776,
+          "y": 963.2
+        },
+        "parameters": {
+          "PromptId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ4": {
+        "position": {
+          "x": 1080,
+          "y": 1180
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "798eda1f-f203-4a5b-acc4-21dfb5940057": {
+        "position": {
+          "x": 1452,
+          "y": -1105.6
+        }
+      },
+      "4531fd53-9cd2-4449-8ae7-be7851cb72b5": {
+        "position": {
+          "x": 2467.2,
+          "y": -905.6
+        }
+      },
+      "New Callback Num-copy-1-copy-1": {
+        "position": {
+          "x": 2140.8,
+          "y": -822.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "customer_callback_number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "customer_callback_number"
+        ]
+      },
+      "Error Msg-copy-1": {
+        "position": {
+          "x": 2529.6,
+          "y": -593.6
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Invalid Number-copy-1-copy-1": {
+        "position": {
+          "x": 1892.8,
+          "y": -590.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "5273298e-edba-4de6-be0c-cd1dfe6adaa1": {
+        "position": {
+          "x": 1376.8,
+          "y": -579.2
+        },
+        "dynamicParams": []
+      },
+      "36dce5a5-da54-4f58-862c-e2d27487b597": {
+        "position": {
+          "x": 3867.2,
+          "y": -532
+        }
+      },
+      "e7be75a5-85da-4f63-9da6-85770560eed7": {
+        "position": {
+          "x": 1959.2,
+          "y": -373.6
+        }
+      },
+      "9f0acb70-cb14-4260-93e1-9490ec4405ce": {
+        "position": {
+          "x": 1588.8,
+          "y": -276
+        }
+      },
+      "FAQ6": {
+        "position": {
+          "x": 1778.4,
+          "y": 1202.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ8": {
+        "position": {
+          "x": 2496,
+          "y": 1178.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ10": {
+        "position": {
+          "x": 3067.2,
+          "y": 1218.4
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "FAQ12": {
+        "position": {
+          "x": 3554.4,
+          "y": 1120.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "8989b470-8505-49f3-8fc1-9a6b4287434b": {
+        "position": {
+          "x": -450.4,
+          "y": 634.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "f171eb12-8216-4855-bfdf-23b0b9fa3cd5",
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "0"
+          }
+        ]
+      },
+      "CQ Flow variables": {
+        "position": {
+          "x": -825.6,
+          "y": 756
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "Attributes": {
+            "queuetime": {
+              "useDynamic": true
+            },
+            "Confirmed_Callback_Number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "queuetime",
+          "Confirmed_Callback_Number"
+        ]
+      },
+      "759032db-6fca-4bd0-b79d-b5e41a6497c4": {
+        "position": {
+          "x": 4495.2,
+          "y": -877.6
+        }
+      },
+      "e0a265ff-ca7d-4ffd-b46a-e866ef8b2771": {
+        "position": {
+          "x": 4127.2,
+          "y": -868
+        },
+        "parameters": {
+          "QueueId": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "queue": "$.Attributes.OFT-UProperty-CallbackQueue"
+      },
+      "439a697d-1daa-4fb5-b712-97298b5495af": {
+        "position": {
+          "x": -833.6,
+          "y": 524
+        }
+      },
+      "LexBot Prompts CBQueue": {
+        "position": {
+          "x": -864.8,
+          "y": 211.2
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "FAQ2": {
+        "position": {
+          "x": 102.4,
+          "y": 628
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "Set2": {
+        "position": {
+          "x": 822.4,
+          "y": 1428.8
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Set3": {
+        "position": {
+          "x": 1508.8,
+          "y": 1640
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Set4": {
+        "position": {
+          "x": 2246.4,
+          "y": 1621.6
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Set5": {
+        "position": {
+          "x": 2836.8,
+          "y": 1437.6
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "Set6": {
+        "position": {
+          "x": 3585.6,
+          "y": 1618.4
+        },
+        "isFriendlyName": true,
+        "dynamicParams": []
+      },
+      "fc7051a5-aebb-4483-8a00-f10afdca8f41": {
+        "position": {
+          "x": 444,
+          "y": 430.4
+        },
+        "parameters": {
+          "HoursOfOperationId": {
+            "displayName": "OFT-UProperty-Callback"
+          }
+        },
+        "Hours": {
+          "id": "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/a6c9b111-9df0-4316-83db-c13dec12fcf6",
+          "text": "OFT-UProperty-Callback"
+        }
+      },
+      "64174c0d-4ced-4395-bbae-7d65c50340c8": {
+        "position": {
+          "x": 2916.8,
+          "y": -891.2
+        },
+        "parameters": {
+          "Attributes": {
+            "Confirmed_Callback_Number": {
+              "useDynamic": true
+            }
+          }
+        },
+        "dynamicParams": [
+          "Confirmed_Callback_Number"
+        ]
+      },
+      "7a776fba-ce49-414c-897e-5fc8ca4fad1c": {
+        "position": {
+          "x": 1738.4,
+          "y": -872.8
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true,
+        "conditionMetadata": [],
+        "countryCodePrefix": "+1"
+      },
+      "cc4774a0-d650-4aea-a7a7-17a7388abe0a": {
+        "position": {
+          "x": 3815.2,
+          "y": -904
+        },
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          }
+        },
+        "useDynamic": true
+      },
+      "518d103a-c3f7-45aa-811b-1a9459acdcfe": {
+        "position": {
+          "x": 3383.2,
+          "y": -844
+        },
+        "parameters": {
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "conditionMetadata": [
+          {
+            "id": "e3e6f08b-e383-4f91-a438-86338dc43baf",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "ConfirmNumber"
+          },
+          {
+            "id": "605bf3a3-73e3-4ac5-b2c1-bac974f507b9",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "ReEnterNumber"
+          }
+        ]
+      },
+      "abcce2cb-8e98-48cd-9515-c751f093ef59": {
+        "position": {
+          "x": 1063.2,
+          "y": -986.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "693f4fed-c5e6-46d0-a395-66436e5bac5b",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "Yes"
+          }
+        ]
+      },
+      "Time in Queue-copy-1": {
+        "position": {
+          "x": 1808,
+          "y": 1496
+        },
+        "isFriendlyName": true,
+        "conditions": [
+          {
+            "Condition": {
+              "Operands": [
+                {
+                  "unit": 60000
+                }
+              ]
+            }
+          }
+        ],
+        "conditionMetadata": [
+          {
+            "attribute": {
+              "name": "Time in Queue",
+              "value": "Time in Queue",
+              "internalValue": "CheckQueueTime"
+            },
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "5",
+            "time": "min."
+          }
+        ]
+      },
+      "Time in Queue-copy-1-copy-1-copy-1": {
+        "position": {
+          "x": 2516.8,
+          "y": 1440.8
+        },
+        "isFriendlyName": true,
+        "conditions": [
+          {
+            "Condition": {
+              "Operands": [
+                {
+                  "unit": 60000
+                }
+              ]
+            }
+          }
+        ],
+        "conditionMetadata": [
+          {
+            "attribute": {
+              "name": "Time in Queue",
+              "value": "Time in Queue",
+              "internalValue": "CheckQueueTime"
+            },
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "5",
+            "time": "min."
+          }
+        ]
+      },
+      "Time in Queue-copy-1-copy-1": {
+        "position": {
+          "x": 3070.4,
+          "y": 1579.2
+        },
+        "isFriendlyName": true,
+        "conditions": [
+          {
+            "Condition": {
+              "Operands": [
+                {
+                  "unit": 60000
+                }
+              ]
+            }
+          }
+        ],
+        "conditionMetadata": [
+          {
+            "attribute": {
+              "name": "Time in Queue",
+              "value": "Time in Queue",
+              "internalValue": "CheckQueueTime"
+            },
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "5",
+            "time": "min."
+          }
+        ]
+      },
+      "Time in Queue-copy-1-copy-1-copy-2": {
+        "position": {
+          "x": 3575.2,
+          "y": 1353.6
+        },
+        "isFriendlyName": true,
+        "conditions": [
+          {
+            "Condition": {
+              "Operands": [
+                {
+                  "unit": 60000
+                }
+              ]
+            }
+          }
+        ],
+        "conditionMetadata": [
+          {
+            "attribute": {
+              "name": "Time in Queue",
+              "value": "Time in Queue",
+              "internalValue": "CheckQueueTime"
+            },
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "5",
+            "time": "min."
+          }
+        ]
+      },
+      "00efb7e0-9ee9-46bd-9113-6407e80bdbf5": {
+        "position": {
+          "x": 980.8,
+          "y": 302.4
+        },
+        "conditions": [],
+        "conditionMetadata": [
+          {
+            "id": "26a734f4-d14d-43ed-b042-159511bc0cfa",
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "0"
+          }
+        ]
+      },
+      "Time in Queue": {
+        "position": {
+          "x": 670.4,
+          "y": 162.4
+        },
+        "isFriendlyName": true,
+        "conditions": [
+          {
+            "Condition": {
+              "Operands": [
+                {
+                  "unit": 60000
+                }
+              ]
+            }
+          }
+        ],
+        "conditionMetadata": [
+          {
+            "attribute": {
+              "name": "Time in Queue",
+              "value": "Time in Queue",
+              "internalValue": "CheckQueueTime"
+            },
+            "operator": {
+              "name": "Is greater than",
+              "value": "GreaterThan",
+              "shortDisplay": ">"
+            },
+            "value": "5",
+            "time": "min."
+          }
+        ]
+      },
+      "callback bot": {
+        "position": {
+          "x": 944.8,
+          "y": -288.8
+        },
+        "isFriendlyName": true,
+        "parameters": {
+          "SSML": {
+            "useDynamic": true
+          },
+          "LexV2Bot": {
+            "AliasArn": {
+              "useDynamic": true,
+              "useLexBotDropdown": false
+            }
+          }
+        },
+        "useDynamicLexBotArn": true,
+        "lexV2BotName": "",
+        "useDynamic": true,
+        "conditionMetadata": [
+          {
+            "id": "898582b4-1dd3-445a-bd93-3886f24867b0",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "AffirmativeIntent"
+          },
+          {
+            "id": "301e0112-5371-4e9f-9230-6d5addbe4046",
+            "operator": {
+              "name": "Equals",
+              "value": "Equals",
+              "shortDisplay": "="
+            },
+            "value": "DenialIntent"
+          }
+        ]
+      }
+    },
+    "Annotations": [],
+    "name": "OFT-UProperty-Customer-Queue-Flow",
+    "description": "when a customer is waiting in queue.",
+    "type": "customerQueue",
+    "status": "PUBLISHED",
+    "hash": {}
+  },
+  "Actions": [
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ1",
+        "Errors": [
+          {
+            "NextAction": "FAQ1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCurrentWaitTimeSeconds"
+      },
+      "Identifier": "Wait Time",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "8448b72b-f56b-4d02-a7fb-eb24ba5750f8",
+        "Errors": [
+          {
+            "NextAction": "8448b72b-f56b-4d02-a7fb-eb24ba5750f8",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.queuetime"
+      },
+      "Identifier": "f7733ca8-34eb-4d7e-af14-8978f532a21d",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+        "Conditions": [
+          {
+            "NextAction": "7b768657-9590-4851-a981-6a8fba59fae6",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ1"
+      },
+      "Identifier": "FAQ1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "dfa952bf-12d5-4608-a982-e922613f6570",
+        "Errors": [
+          {
+            "NextAction": "dfa952bf-12d5-4608-a982-e922613f6570",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set2": "false",
+          "set3": "false",
+          "set4": "false",
+          "set5": "false",
+          "set6": "false"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "set0",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "f7733ca8-34eb-4d7e-af14-8978f532a21d",
+        "Errors": [
+          {
+            "NextAction": "f7733ca8-34eb-4d7e-af14-8978f532a21d",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.set6"
+      },
+      "Identifier": "Check set6",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "FAQ11",
+        "Conditions": [
+          {
+            "NextAction": "set0",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "FAQ11",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.set5"
+      },
+      "Identifier": "Check set5",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "FAQ9",
+        "Conditions": [
+          {
+            "NextAction": "Check set6",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "FAQ9",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "8448b72b-f56b-4d02-a7fb-eb24ba5750f8",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Check set2",
+        "Errors": [
+          {
+            "NextAction": "Check set2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.set4"
+      },
+      "Identifier": "Check set4",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "FAQ7",
+        "Conditions": [
+          {
+            "NextAction": "Check set5",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "FAQ7",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.set2"
+      },
+      "Identifier": "Check set2",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "FAQ3",
+        "Conditions": [
+          {
+            "NextAction": "Check set3",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "FAQ3",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.set3"
+      },
+      "Identifier": "Check set3",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "FAQ5",
+        "Conditions": [
+          {
+            "NextAction": "Check set4",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "true"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "FAQ5",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCurrentWaitTimeSeconds"
+      },
+      "Identifier": "7b768657-9590-4851-a981-6a8fba59fae6",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+        "Errors": [
+          {
+            "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "dfa952bf-12d5-4608-a982-e922613f6570",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ2",
+        "Errors": [
+          {
+            "NextAction": "FAQ2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ11"
+      },
+      "Identifier": "FAQ11",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "6a8fdb0b-c9e2-419c-9623-a461ace9c0b6",
+        "Errors": [
+          {
+            "NextAction": "6a8fdb0b-c9e2-419c-9623-a461ace9c0b6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ9"
+      },
+      "Identifier": "FAQ9",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "d2b29beb-1171-4215-babc-2f3c04b0a64d",
+        "Errors": [
+          {
+            "NextAction": "d2b29beb-1171-4215-babc-2f3c04b0a64d",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ7"
+      },
+      "Identifier": "FAQ7",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "1935e444-96a0-4f62-b82c-d60a61b3b903",
+        "Errors": [
+          {
+            "NextAction": "1935e444-96a0-4f62-b82c-d60a61b3b903",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ3"
+      },
+      "Identifier": "FAQ3",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "349dd83f-5af0-4892-b3b2-65f584c895ff",
+        "Errors": [
+          {
+            "NextAction": "349dd83f-5af0-4892-b3b2-65f584c895ff",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ5"
+      },
+      "Identifier": "FAQ5",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "3e413a89-cdd6-4ffe-8d60-c133fdaa0f41",
+        "Errors": [
+          {
+            "NextAction": "3e413a89-cdd6-4ffe-8d60-c133fdaa0f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "6a8fdb0b-c9e2-419c-9623-a461ace9c0b6",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ12",
+        "Errors": [
+          {
+            "NextAction": "FAQ12",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "d2b29beb-1171-4215-babc-2f3c04b0a64d",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ10",
+        "Errors": [
+          {
+            "NextAction": "FAQ10",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "1935e444-96a0-4f62-b82c-d60a61b3b903",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ8",
+        "Errors": [
+          {
+            "NextAction": "FAQ8",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "349dd83f-5af0-4892-b3b2-65f584c895ff",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ4",
+        "Errors": [
+          {
+            "NextAction": "FAQ4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "PromptId": "$.Attributes.shortmusic60sec"
+      },
+      "Identifier": "3e413a89-cdd6-4ffe-8d60-c133fdaa0f41",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "FAQ6",
+        "Errors": [
+          {
+            "NextAction": "FAQ6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ4"
+      },
+      "Identifier": "FAQ4",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Set2",
+        "Errors": [
+          {
+            "NextAction": "Set2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.CustomerEndpoint.Address"
+      },
+      "Identifier": "798eda1f-f203-4a5b-acc4-21dfb5940057",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+        "Errors": [
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.Attributes.customer_callback_number"
+      },
+      "Identifier": "4531fd53-9cd2-4449-8ae7-be7851cb72b5",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "64174c0d-4ced-4395-bbae-7d65c50340c8",
+        "Errors": [
+          {
+            "NextAction": "64174c0d-4ced-4395-bbae-7d65c50340c8",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "Error Msg-copy-1",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "customer_callback_number": "$.StoredCustomerInput"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "New Callback Num-copy-1-copy-1",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "4531fd53-9cd2-4449-8ae7-be7851cb72b5",
+        "Errors": [
+          {
+            "NextAction": "4531fd53-9cd2-4449-8ae7-be7851cb72b5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmError"
+      },
+      "Identifier": "Error Msg-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "36dce5a5-da54-4f58-862c-e2d27487b597",
+        "Errors": [
+          {
+            "NextAction": "36dce5a5-da54-4f58-862c-e2d27487b597",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmInvalidNum"
+      },
+      "Identifier": "Invalid Number-copy-1-copy-1",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "e7be75a5-85da-4f63-9da6-85770560eed7",
+        "Errors": [
+          {
+            "NextAction": "e7be75a5-85da-4f63-9da6-85770560eed7",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "callbackNumber": "+1$.Lex.Slots.RequestCallbackNumber"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "5273298e-edba-4de6-be0c-cd1dfe6adaa1",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "9f0acb70-cb14-4260-93e1-9490ec4405ce",
+        "Errors": [
+          {
+            "NextAction": "9f0acb70-cb14-4260-93e1-9490ec4405ce",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "36dce5a5-da54-4f58-862c-e2d27487b597",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "LoopCount": "2"
+      },
+      "Identifier": "e7be75a5-85da-4f63-9da6-85770560eed7",
+      "Type": "Loop",
+      "Transitions": {
+        "NextAction": "Error Msg-copy-1",
+        "Conditions": [
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ContinueLooping"
+              ]
+            }
+          },
+          {
+            "NextAction": "Error Msg-copy-1",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DoneLooping"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "CallbackNumber": "$.Attributes.callbackNumber"
+      },
+      "Identifier": "9f0acb70-cb14-4260-93e1-9490ec4405ce",
+      "Type": "UpdateContactCallbackNumber",
+      "Transitions": {
+        "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+        "Errors": [
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "ErrorType": "InvalidCallbackNumber"
+          },
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "ErrorType": "CallbackNumberNotDialable"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ6"
+      },
+      "Identifier": "FAQ6",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Time in Queue-copy-1",
+        "Errors": [
+          {
+            "NextAction": "Time in Queue-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ8"
+      },
+      "Identifier": "FAQ8",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Time in Queue-copy-1-copy-1-copy-1",
+        "Errors": [
+          {
+            "NextAction": "Time in Queue-copy-1-copy-1-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ10"
+      },
+      "Identifier": "FAQ10",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Time in Queue-copy-1-copy-1",
+        "Errors": [
+          {
+            "NextAction": "Time in Queue-copy-1-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ12"
+      },
+      "Identifier": "FAQ12",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "Time in Queue-copy-1-copy-1-copy-2",
+        "Errors": [
+          {
+            "NextAction": "Time in Queue-copy-1-copy-1-copy-2",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.queuetime"
+      },
+      "Identifier": "8989b470-8505-49f3-8fc1-9a6b4287434b",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+        "Conditions": [
+          {
+            "NextAction": "7b768657-9590-4851-a981-6a8fba59fae6",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "1b7bb6c7-9e36-49ab-8fb7-f7c93674791e",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "queuetime": "$.Metrics.Queue.OldestContactAge",
+          "shortmusic60sec": "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/prompt/725bfe40-131e-48d8-ba72-b7776bce6bac",
+          "Confirmed_Callback_Number": "$.CallbackNumber",
+          "CallbackLexBot": "arn:aws:lex:us-east-1:538393771272:bot-alias/EBZUUG7QU1/8N1UUOB4MQ",
+          "OFT-UProperty-CallbackQueue": "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/c4133917-ce35-402c-8097-89114737cac0"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "CQ Flow variables",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "8989b470-8505-49f3-8fc1-9a6b4287434b",
+        "Errors": [
+          {
+            "NextAction": "8989b470-8505-49f3-8fc1-9a6b4287434b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "759032db-6fca-4bd0-b79d-b5e41a6497c4",
+      "Type": "DisconnectParticipant",
+      "Transitions": {}
+    },
+    {
+      "Parameters": {
+        "RetryDelaySeconds": "2",
+        "InitialCallDelaySeconds": "0",
+        "MaximumConnectionAttempts": "0",
+        "QueueId": "$.Attributes.OFT-UProperty-CallbackQueue",
+        "CallbackMode": "AgentFirst"
+      },
+      "Identifier": "e0a265ff-ca7d-4ffd-b46a-e866ef8b2771",
+      "Type": "CreateCallbackContact",
+      "Transitions": {
+        "NextAction": "759032db-6fca-4bd0-b79d-b5e41a6497c4",
+        "Errors": [
+          {
+            "NextAction": "759032db-6fca-4bd0-b79d-b5e41a6497c4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {},
+      "Identifier": "439a697d-1daa-4fb5-b712-97298b5495af",
+      "Type": "GetMetricData",
+      "Transitions": {
+        "NextAction": "CQ Flow variables",
+        "Errors": [
+          {
+            "NextAction": "CQ Flow variables",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "prmCallback": "<speak>\n<prosody rate=\"90%\">\nDo you want to get a callback? \nSay yes. Or say no to stay on the line.\n</prosody>\n</speak>",
+          "prmCallbackConfrm": "<speak>\n<prosody rate=\"90%\">\nYou will be called back when the next agent is available. \n</prosody>\n</speak>",
+          "prmInvalidNum": "<speak>\n<prosody rate=\"90%\">\nThe number entered is invalid. Please try again. \n</prosody>\n</speak>",
+          "prmError": "<speak>\n<prosody rate=\"90%\">\nSomething went wrong. Goodbye.\n</prosody>\n</speak>",
+          "prmConfirmCallerNumber": "<speak>\n  <prosody rate=\"90%\">\n    <p>The number you will receive the callback is plus $.Attributes.Confirmed_Callback_Number.</p>\n    <break time=\"100ms\"/>\n    <p>To confirm, press or say 1. Or press or say 2 to enter a different number.</p>\n  </prosody>\n</speak>\n",
+          "prmStoreCustomerInput": "<speak>\n  <prosody rate=\"90%\">\n   Please enter the callback phone number using your keypad.\n  </prosody>\n</speak>",
+          "prmCurrentWaitTimeSeconds": "<speak>\n  <prosody rate=\"95%\">\n    <p>The current wait time is $.Metrics.Queue.OldestContactAge seconds.</p>\n  </prosody>\n</speak>",
+          "prmFAQ1": "<speak>\n<prosody rate=\"95%\">\n<p> Unclaimed Property is mostly money. </p>\n<p> Financial institutions, insurance companies and corporations must report bank accounts, contents of safe deposit boxes, wages, insurance benefits, security deposits, stock dividends \nand other funds to the District of Columbia if they remain unclaimed for three years or more. </p>\n<p> Unclaimed property does not include real estate, boats, or cars. </p>\n</prosody>\n</speak>",
+          "prmFAQ2": "<speak>\n<prosody rate=\"90%\">\nGenerally, most property is presumed abandoned if it has been inactive for three years. Wages become unclaimed after one year. \n</prosody>\n</speak>",
+          "prmFAQ3": "<speak>\n<prosody rate=\"95%\">\n<p> There is no deadline to claim unclaimed property. You can claim the funds any time. </p> \n</prosody>\n</speak>",
+          "prmFAQ4": "<speak>\n<prosody rate=\"90%\">\nThe District of Columbia’s unclaimed property law is custodial, meaning that there is no time limit on claiming the money that is rightfully yours. You can claim the funds any time, and legitimate personal representatives and/or legal authorized representatives can claim the funds after the original owner’s death. \n</prosody>\n</speak>",
+          "prmFAQ5": "<speak>\n<prosody rate=\"90%\">\nTo prevent your property from becoming unclaimed:\n\nKeep your accounts active.\n\nKeep an accurate record of all financial transactions. \n\nNotify all banks and companies of a new address when moving. \n\nAt least once a year, make a deposit or withdrawal on all bank accounts. \n\nPromptly cash all checks received. \n\nContact the company immediately if stock dividends are no longer received. \n\nInform a family member, attorney, or trusted friend of the whereabouts of personal financial records. </prosody>\n</speak>",
+          "prmFAQ6": "<speak>\n<prosody rate=\"90%\">\nReal estate is not considered unclaimed property. \n </prosody>\n</speak>",
+          "prmFAQ7": "<speak>\n<prosody rate=\"90%\">\nUnclaimed property is accounted for by depositing all funds received by the Unclaimed Property Unit into the District's General Fund, and although the money belongs to the owners, who may claim it at any time, the funds may be used in the interim to help defray the District's operating costs.\n </prosody>\n</speak>",
+          "prmFAQ8": "<speak>\n<prosody rate=\"90%\">\nThe District gets involved to locate owners, their personal representatives, or legally authorized representatives and to protect the property rights of absentee owners; to provide a service to District citizens by offering a central repository for unclaimed property, guaranteeing that the property will be held indefinitely until claimed by the rightful owner; and to give the District use of assets that would otherwise become a windfall benefit to businesses and organizations.\n </prosody>\n</speak>",
+          "prmFAQ9": "<speak>\n<prosody rate=\"90%\">\nThere is no fee for finding out if you have unclaimed funds in the Unclaimed Property Office, as the District of Columbia does not charge for searching its records or for helping you claim your money.\n </prosody>\n</speak>",
+          "prmFAQ10": "<speak>\n<prosody rate=\"90%\">\nYou can find this property yourself by first checking with the District of Columbia for yourself, your relatives, and anyone for whom you might be a personal representative, legal authorized representative, or joint owner; then checking with other state unclaimed property offices, beginning with states where you or your relatives may have lived, using our website linked to the National Association of Unclaimed Property Administrators or the databases available at www.naupa.org or www.missingmoney.com.\n </prosody>\n</speak>",
+          "prmFAQ11": "<speak>\n<prosody rate=\"90%\">\nA claim for a deceased owner can be submitted by a court-appointed estate representative, who must obtain Letters of Administration by contacting the Probate Division for instructions on filing a petition for a Small Estate at D.C. Superior Court, Probate Division, 515 5th St., 3rd floor, Washington, DC 20001, telephone (202) 879-9448, and must obtain a copy of the Death Certificate from the Office of Vital Records, 899 North Capitol Street, NE, Washington, DC 20002, phone (202) 442-5955, fax (202) 442-4795, email doh@dc.gov\n, and provide the applicable documents including the Death Certificate, Letters of Administration or Small Estate Papers, a copy of the photo ID of the person claiming the funds, and proof of address or ownership connecting the owner to the fund.\n </prosody>\n</speak>",
+          "prmFAQ12": "<speak>\n<prosody rate=\"90%\">\nThere is no deadline for making a claim, as unclaimed property is kept in custodial capacity until the rightful owner, personal representative, or legally authorized representative can be found.\n </prosody>\n</speak>"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "LexBot Prompts CBQueue",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "439a697d-1daa-4fb5-b712-97298b5495af",
+        "Errors": [
+          {
+            "NextAction": "439a697d-1daa-4fb5-b712-97298b5495af",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmFAQ2"
+      },
+      "Identifier": "FAQ2",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set2": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Set2",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set3": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Set3",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set4": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Set4",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set5": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Set5",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "set6": "true"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "Set6",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "Check set2",
+        "Errors": [
+          {
+            "NextAction": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "HoursOfOperationId": "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/a6c9b111-9df0-4316-83db-c13dec12fcf6"
+      },
+      "Identifier": "fc7051a5-aebb-4483-8a00-f10afdca8f41",
+      "Type": "CheckHoursOfOperation",
+      "Transitions": {
+        "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+        "Conditions": [
+          {
+            "NextAction": "Time in Queue",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "True"
+              ]
+            }
+          },
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "False"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "Attributes": {
+          "Confirmed_Callback_Number": "$.CallbackNumber"
+        },
+        "TargetContact": "Current"
+      },
+      "Identifier": "64174c0d-4ced-4395-bbae-7d65c50340c8",
+      "Type": "UpdateContactAttributes",
+      "Transitions": {
+        "NextAction": "518d103a-c3f7-45aa-811b-1a9459acdcfe",
+        "Errors": [
+          {
+            "NextAction": "Error Msg-copy-1",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "StoreInput": "True",
+        "InputTimeLimitSeconds": "5",
+        "SSML": "$.Attributes.prmStoreCustomerInput",
+        "DTMFConfiguration": {
+          "InterdigitTimeLimitSeconds": "5"
+        },
+        "InputValidation": {
+          "PhoneNumberValidation": {
+            "NumberFormat": "Local",
+            "CountryCode": "US"
+          }
+        }
+      },
+      "Identifier": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+      "Type": "GetParticipantInput",
+      "Transitions": {
+        "NextAction": "New Callback Num-copy-1-copy-1",
+        "Errors": [
+          {
+            "NextAction": "New Callback Num-copy-1-copy-1",
+            "ErrorType": "NoMatchingError"
+          },
+          {
+            "NextAction": "Invalid Number-copy-1-copy-1",
+            "ErrorType": "InvalidPhoneNumber"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCallbackConfrm"
+      },
+      "Identifier": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+      "Type": "MessageParticipant",
+      "Transitions": {
+        "NextAction": "e0a265ff-ca7d-4ffd-b46a-e866ef8b2771",
+        "Errors": [
+          {
+            "NextAction": "e0a265ff-ca7d-4ffd-b46a-e866ef8b2771",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "<speak>\n  <prosody rate=\"90%\">\n    <p>The number you will receive the callback is  $.Attributes.Confirmed_Callback_Number.</p>\n    <break time=\"100ms\"/>\n    <p>To confirm, press or say 1. Or press or say 2 to enter a different number.</p>\n  </prosody>\n</speak>\n",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        }
+      },
+      "Identifier": "518d103a-c3f7-45aa-811b-1a9459acdcfe",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+        "Conditions": [
+          {
+            "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ConfirmNumber"
+              ]
+            }
+          },
+          {
+            "NextAction": "7a776fba-ce49-414c-897e-5fc8ca4fad1c",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "ReEnterNumber"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "cc4774a0-d650-4aea-a7a7-17a7388abe0a",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Lex.Slots.ConfirmOriginalNumber"
+      },
+      "Identifier": "abcce2cb-8e98-48cd-9515-c751f093ef59",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "5273298e-edba-4de6-be0c-cd1dfe6adaa1",
+        "Conditions": [
+          {
+            "NextAction": "798eda1f-f203-4a5b-acc4-21dfb5940057",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Yes"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "5273298e-edba-4de6-be0c-cd1dfe6adaa1",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "MetricType": "OldestContactInQueueAgeSeconds"
+      },
+      "Identifier": "Time in Queue-copy-1",
+      "Type": "CheckMetricData",
+      "Transitions": {
+        "NextAction": "Set3",
+        "Conditions": [
+          {
+            "NextAction": "callback bot",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "300000"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Set3",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Set3",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "MetricType": "OldestContactInQueueAgeSeconds"
+      },
+      "Identifier": "Time in Queue-copy-1-copy-1-copy-1",
+      "Type": "CheckMetricData",
+      "Transitions": {
+        "NextAction": "Set4",
+        "Conditions": [
+          {
+            "NextAction": "callback bot",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "300000"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Set4",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Set4",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "MetricType": "OldestContactInQueueAgeSeconds"
+      },
+      "Identifier": "Time in Queue-copy-1-copy-1",
+      "Type": "CheckMetricData",
+      "Transitions": {
+        "NextAction": "Set5",
+        "Conditions": [
+          {
+            "NextAction": "callback bot",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "300000"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Set5",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Set5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "MetricType": "OldestContactInQueueAgeSeconds"
+      },
+      "Identifier": "Time in Queue-copy-1-copy-1-copy-2",
+      "Type": "CheckMetricData",
+      "Transitions": {
+        "NextAction": "Set6",
+        "Conditions": [
+          {
+            "NextAction": "callback bot",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "300000"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "Set6",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "Set6",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.queuetime"
+      },
+      "Identifier": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+      "Type": "Compare",
+      "Transitions": {
+        "NextAction": "8448b72b-f56b-4d02-a7fb-eb24ba5750f8",
+        "Conditions": [
+          {
+            "NextAction": "Wait Time",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "0"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "8448b72b-f56b-4d02-a7fb-eb24ba5750f8",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "MetricType": "OldestContactInQueueAgeSeconds"
+      },
+      "Identifier": "Time in Queue",
+      "Type": "CheckMetricData",
+      "Transitions": {
+        "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+        "Conditions": [
+          {
+            "NextAction": "callback bot",
+            "Condition": {
+              "Operator": "NumberGreaterThan",
+              "Operands": [
+                "300000"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Parameters": {
+        "SSML": "$.Attributes.prmCallback",
+        "LexV2Bot": {
+          "AliasArn": "$.Attributes.CallbackLexBot"
+        }
+      },
+      "Identifier": "callback bot",
+      "Type": "ConnectParticipantWithLexBot",
+      "Transitions": {
+        "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+        "Conditions": [
+          {
+            "NextAction": "abcce2cb-8e98-48cd-9515-c751f093ef59",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "AffirmativeIntent"
+              ]
+            }
+          },
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "DenialIntent"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "00efb7e0-9ee9-46bd-9113-6407e80bdbf5",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    }
+  ]
+}
