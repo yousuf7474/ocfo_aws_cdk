@@ -146,10 +146,11 @@ class BedrockKnowledgeBaseStack(Stack):
 
             # S3 vector store configuration (supported in us-east-1)
             storage_configuration = {
-                "type": "S3_VECTORS",
-                "s3VectorsConfiguration": {
-                    # Bucket where Bedrock stores vector data for this KB
+                "Type": "S3_VECTORS",
+                "S3VectorsConfiguration": {
                     "BucketArn": vector_bucket_arn,
+                    # Allow Bedrock to access the bucket; reuse the KB execution role
+                    "BucketRoleArn": role.role_arn,
                 },
             }
 
