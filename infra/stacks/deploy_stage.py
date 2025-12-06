@@ -3,7 +3,7 @@ import os
 from typing import Any, Dict, List
 
 import aws_cdk as cdk
-from aws_cdk import Stage, custom_resources as cr
+from aws_cdk import Stage, Stack, custom_resources as cr
 try:
     from config.project_profiles import ProjectProfile
 except ImportError:  # pragma: no cover - fallback when executing as package
@@ -41,6 +41,53 @@ def _require_env(name: str) -> str:
     if not value:
         raise ValueError(f"Required environment variable '{name}' is not set.")
     return value
+
+
+class InstanceParamsStack(Stack):
+    """Ensures Connect instance ID/ARN parameters are present/updated in SSM."""
+
+    def __init__(
+        self,
+        scope: cdk.App | Stage,
+        construct_id: str,
+        *,
+        project: str,
+        environment_name: str,
+        connect_instance_id: str,
+        connect_instance_arn: str,
+        **kwargs,
+    ) -> None:
+        super().__init__(scope, construct_id, **kwargs)
+
+        id_param = f"/connect/{project}/{environment_name}/instance/id"
+        arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+
+        def _upsert_param(logical_id: str, name: str, value: str) -> None:
+            cr.AwsCustomResource(
+                self,
+                logical_id,
+                on_create=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                on_update=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                policy=cr.AwsCustomResourcePolicy.from_sdk_calls(
+                    resources=cr.AwsCustomResourcePolicy.ANY_RESOURCE
+                ),
+            )
+
+        _upsert_param("ConnectInstanceIdParamWriter", id_param, connect_instance_id)
+        _upsert_param("ConnectInstanceArnParamWriter", arn_param, connect_instance_arn)
+
+        self.connect_instance_id_param = id_param
+        self.connect_instance_arn_param = arn_param
 
 
 class DeployStage(Stage):
@@ -121,14 +168,23 @@ class DeployStage(Stage):
             _register_flow_origin(logical_name, relative_path)
             return load_flow(abs_path)
 
-        # Connect instance references are published by an external CDK app; we just point to them.
+        # Connect instance references are published/updated by this stage
         instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
-        _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
-        _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
-        connect_instance_id_param = f"/connect/{project}/{environment_name}/instance/id"
-        connect_instance_arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+        connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
+        connect_instance_arn = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
         basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
         precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
+
+        instance_params = InstanceParamsStack(
+            self,
+            f"{stack_prefix}-instance-params",
+            project=project,
+            environment_name=environment_name,
+            connect_instance_id=connect_instance_id,
+            connect_instance_arn=connect_instance_arn,
+        )
+        connect_instance_id_param = instance_params.connect_instance_id_param
+        connect_instance_arn_param = instance_params.connect_instance_arn_param
 
         # Ensure the Connect instance identifiers are published to SSM so downstream stacks do not fail on missing params
         connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
@@ -182,6 +238,7 @@ class DeployStage(Stage):
         )
         # Ensure queues are created after hours so the SSM param exists
         queues.add_dependency(hours)
+        queues.add_dependency(instance_params)
 
         module_templates: Dict[str, Dict[str, Any]] = {}
         for logical_name, relative_path in domain_resources.module_files.items():
