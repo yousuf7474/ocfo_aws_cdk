@@ -186,32 +186,6 @@ class DeployStage(Stage):
         connect_instance_id_param = instance_params.connect_instance_id_param
         connect_instance_arn_param = instance_params.connect_instance_arn_param
 
-        # Ensure the Connect instance identifiers are published to SSM so downstream stacks do not fail on missing params
-        connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
-        connect_instance_arn = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
-        def _upsert_ssm_param(logical_id: str, name: str, value: str) -> None:
-            cr.AwsCustomResource(
-                self,
-                logical_id,
-                on_create=cr.AwsSdkCall(
-                    service="SSM",
-                    action="putParameter",
-                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
-                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
-                ),
-                on_update=cr.AwsSdkCall(
-                    service="SSM",
-                    action="putParameter",
-                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
-                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
-                ),
-                policy=cr.AwsCustomResourcePolicy.from_sdk_calls(
-                    resources=cr.AwsCustomResourcePolicy.ANY_RESOURCE
-                ),
-            )
-
-        _upsert_ssm_param("ConnectInstanceIdParamWriter", connect_instance_id_param, connect_instance_id)
-        _upsert_ssm_param("ConnectInstanceArnParamWriter", connect_instance_arn_param, connect_instance_arn)
         # Hours
         hours = HoursStack(
             self,
