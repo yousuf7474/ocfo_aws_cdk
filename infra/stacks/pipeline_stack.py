@@ -27,7 +27,7 @@ class PipelineStack(Stack):
         project: str,
         environment_name: str,
         project_profile: ProjectProfile,
-        stack_name_prefix: str,
+        stack_prefix: str,
         domain: str,
         code_connection_arn: str,
         repository_full_name: str,
@@ -154,7 +154,7 @@ class PipelineStack(Stack):
             ],
         )
 
-        pipeline_name = f"{project}-{environment_name}-connect-resources"
+        pipeline_name = f"{project}-{environment_name}-pipeline"
         pipeline = pipelines.CodePipeline(
             self,
             "Pipeline",
@@ -212,10 +212,10 @@ class PipelineStack(Stack):
         # Deploy stage (single environment dev per requirements)
         deploy = DeployStage(
             self,
-            stack_name_prefix,
+            f"{stack_prefix}-deploy",
             project=project,
             environment_name=environment_name,
-            stack_name_prefix=stack_name_prefix,
+            stack_prefix=stack_prefix,
             domain=domain,
             project_profile=project_profile,
             env=cdk.Environment(account=self.account, region=self.region),

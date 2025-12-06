@@ -52,7 +52,7 @@ class DeployStage(Stage):
         project: str,
         environment_name: str,
         project_profile: ProjectProfile,
-        stack_name_prefix: str,
+        stack_prefix: str,
         domain: str,
         use_kms: bool,
         retain_connect_instance: bool,
@@ -64,7 +64,6 @@ class DeployStage(Stage):
         # Kept for API compatibility; Connect instance is managed externally
         self._retain_connect_instance = retain_connect_instance
 
-        stack_prefix = stack_name_prefix
         def load_flow(path: str) -> Dict[str, Any]:
             with open(path, "r", encoding="utf-8") as f:
                 return json.load(f)
@@ -132,7 +131,7 @@ class DeployStage(Stage):
         hours = HoursStack(
             self,
             f"{stack_prefix}-hours",
-            stack_name="hours",
+            stack_name=f"{stack_prefix}-connect-resources-hours",
             project=project,
             environment_name=environment_name,
             # Use literal SSM parameter path to avoid CFN Parameter Default intrinsics
@@ -144,7 +143,7 @@ class DeployStage(Stage):
         queues = QueuesStack(
             self,
             f"{stack_prefix}-queues",
-            stack_name="queues",
+            stack_name=f"{stack_prefix}-connect-resources-queues",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -200,7 +199,7 @@ class DeployStage(Stage):
         inqueue = InQueueFlowStack(
             self,
             f"{stack_prefix}-inqueue",
-            stack_name="inqueue",
+            stack_name=f"{stack_prefix}-connect-resources-inqueue",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -212,7 +211,7 @@ class DeployStage(Stage):
             knowledge_base_stack = BedrockKnowledgeBaseStack(
                 self,
                 f"{stack_prefix}-bedrock-kb",
-                stack_name="bedrock-kb",
+                stack_name=f"{stack_prefix}-connect-resources-bedrock-kb",
                 project=project,
                 environment_name=environment_name,
                 use_kms=use_kms,
@@ -235,7 +234,7 @@ class DeployStage(Stage):
         external = ExternalRefsStack(
             self,
             f"{stack_prefix}-external-refs",
-            stack_name="external-refs",
+            stack_name=f"{stack_prefix}-connect-resources-external-refs",
             project=project,
             environment_name=environment_name,
             domain=domain,
@@ -255,7 +254,7 @@ class DeployStage(Stage):
         ddb = DynamoDbStack(
             self,
             f"{stack_prefix}-ddb",
-            stack_name="ddb",
+            stack_name=f"{stack_prefix}-connect-resources-ddb",
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
@@ -295,7 +294,7 @@ class DeployStage(Stage):
         lambda_stack = LambdaStack(
             self,
             f"{stack_prefix}-lambda",
-            stack_name="lambda",
+            stack_name=f"{stack_prefix}-connect-resources-lambda",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -349,7 +348,7 @@ class DeployStage(Stage):
             modules = ModulesStack(
                 self,
                 f"{stack_prefix}-modules",
-                stack_name="modules",
+                stack_name=f"{stack_prefix}-connect-resources-modules",
                 project=project,
                 environment_name=environment_name,
                 connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -536,7 +535,7 @@ class DeployStage(Stage):
         flows = ContactFlowsStack(
             self,
             f"{stack_prefix}-flows",
-            stack_name="flows",
+            stack_name=f"{stack_prefix}-connect-resources-flows",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,

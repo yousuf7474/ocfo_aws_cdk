@@ -95,12 +95,13 @@ for instance_name in connect_instances:
         base_project_name = instance_name[:-len(f"-{environment_name}")]
     
     stack_project_id = _safe_stack_component(instance_name)
-    # For direct core stack deployment, use instance name as-is (already includes environment)
-    # For pipeline deployment, append environment name
+    # Base prefix used for logical IDs and resource-friendly names (no suffix)
     if deploy_pipelines:
-        stack_name_prefix = f"{stack_project_id}-{environment_name}"
+        stack_prefix = f"{stack_project_id}-{environment_name}"
     else:
-        stack_name_prefix = stack_project_id
+        stack_prefix = stack_project_id
+    # Stack names should carry the connect-resources suffix; resources should not
+    stack_name_prefix = f"{stack_prefix}-connect-resources"
     
     domain_slug = instance_name.split("-", 1)[0]
     profile_key = f"{domain_slug}.aws"
@@ -108,12 +109,13 @@ for instance_name in connect_instances:
 
     PipelineStack(
         app,
-        f"{stack_name_prefix}-pipeline",
+        f"{stack_prefix}-pipeline",
+        stack_name=f"{stack_name_prefix}-pipeline",
         env=env,
         project=base_project_name,
         environment_name=environment_name,
         project_profile=project_profile,
-        stack_name_prefix=stack_name_prefix,
+        stack_prefix=stack_prefix,
         domain=domain_slug,
         code_connection_arn=require_env("CODESTAR_CONNECTION_ARN"),
         repository_full_name=require_env("REPOSITORY_FULL_NAME"),
