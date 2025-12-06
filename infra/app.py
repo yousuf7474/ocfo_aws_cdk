@@ -9,7 +9,6 @@ try:
 except ImportError:  # pragma: no cover - fallback when running via package import
     from infra.config.project_profiles import require_profile  # type: ignore
 from stacks.pipeline_stack import PipelineStack
-from stacks.core_stack import CoreStack
 
 
 app = cdk.App()
