@@ -614,26 +614,67 @@ class CoreStack(Stack):
                 string_value=test_user.user_name,
             )
 
-        # Publish essential parameters
-        self.connect_instance_id_param = ssm.StringParameter(
-            self,
+        # Publish essential parameters with overwrite-friendly custom resources
+        def put_ssm_parameter(logical_id: str, name: str, value: str) -> cr.AwsCustomResource:
+            return cr.AwsCustomResource(
+                self,
+                logical_id,
+                on_create=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={
+                        "Name": name,
+                        "Value": value,
+                        "Type": "String",
+                        "Overwrite": True,
+                        "Tier": "Standard",
+                    },
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{logical_id}-{name}"),
+                ),
+                on_update=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={
+                        "Name": name,
+                        "Value": value,
+                        "Type": "String",
+                        "Overwrite": True,
+                        "Tier": "Standard",
+                    },
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{logical_id}-{name}"),
+                ),
+                policy=cr.AwsCustomResourcePolicy.from_statements(
+                    [
+                        iam.PolicyStatement(
+                            actions=["ssm:PutParameter", "ssm:DeleteParameter"],
+                            resources=[
+                                (
+                                    f"arn:aws:ssm:{self.region}:{self.account}:parameter{name}"
+                                    if name.startswith("/")
+                                    else f"arn:aws:ssm:{self.region}:{self.account}:parameter/{name}"
+                                )
+                            ],
+                        )
+                    ]
+                ),
+            )
+
+        self.connect_instance_id_param = put_ssm_parameter(
             "ConnectInstanceIdParam",
-            parameter_name=f"/connect/{project}/{environment_name}/instance/id",
-            string_value=self.connect_instance_id,
+            f"/connect/{project}/{environment_name}/instance/id",
+            self.connect_instance_id,
         )
-        self.connect_instance_arn_param = ssm.StringParameter(
-            self,
+        self.connect_instance_arn_param = put_ssm_parameter(
             "ConnectInstanceArnParam",
-            parameter_name=f"/connect/{project}/{environment_name}/instance/arn",
-            string_value=self.connect_instance_arn,
+            f"/connect/{project}/{environment_name}/instance/arn",
+            self.connect_instance_arn,
         )
 
         # Artifacts bucket name in SSM
-        self.artifacts_bucket_name_param = ssm.StringParameter(
-            self,
+        self.artifacts_bucket_name_param = put_ssm_parameter(
             "ArtifactsBucketNameParam",
-            parameter_name=f"/connect/{project}/{environment_name}/artifacts/bucket",
-            string_value=self.artifacts_bucket.bucket_name,
+            f"/connect/{project}/{environment_name}/artifacts/bucket",
+            self.artifacts_bucket.bucket_name,
         )
 
 
