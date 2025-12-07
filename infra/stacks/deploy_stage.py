@@ -43,16 +43,6 @@ def _require_env(name: str) -> str:
     return value
 
 
-# Hardcoded BasicQueue ARNs for existing queues in test environment
-# These queues were pre-created and should be referenced rather than recreated
-PRECREATED_BASIC_QUEUE_ARNS: Dict[str, str] = {
-    "OFOS_AWS_TEST": "arn:aws:connect:us-east-1:647132523552:instance/8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82/queue/f99387ee-000d-4b0b-879c-30aa259487c1",
-    "OFT_AWS_TEST": "arn:aws:connect:us-east-1:647132523552:instance/02a52970-db5f-4dcc-99d6-6f5cd7567799/queue/d1564df8-5f0d-4be1-bc3a-df4c0791eac2",
-    "OCIO_AWS_TEST": "arn:aws:connect:us-east-1:647132523552:instance/e535f117-c500-4112-a206-4c805ed3515e/queue/94d48b30-7acd-42c3-9deb-e0f658162ea5",
-    "OTR_AWS_TEST": "arn:aws:connect:us-east-1:647132523552:instance/1f2fbee1-b173-4678-95ee-a3cbeefbafe8/queue/6584bf59-733b-489e-9741-809313797f03",
-}
-
-
 class InstanceParamsStack(Stack):
     """Ensures Connect instance ID/ARN parameters are present/updated in SSM."""
 
@@ -183,8 +173,8 @@ class DeployStage(Stage):
         connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
         connect_instance_arn = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
         basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
-        # Check environment variable first, then fallback to hardcoded mapping
-        precreated_basic_queue_arn = os.getenv(basic_queue_env_var) or PRECREATED_BASIC_QUEUE_ARNS.get(instance_identifier)
+        # Get pre-created BasicQueue ARN from environment variable (passed via pipeline)
+        precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
 
         instance_params = InstanceParamsStack(
             self,

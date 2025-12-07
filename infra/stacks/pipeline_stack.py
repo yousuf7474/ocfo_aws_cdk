@@ -109,11 +109,16 @@ class PipelineStack(Stack):
                     synth_env[upper_key] = value
         # Always propagate existing Connect instance identifiers for every project/environment.
         # These env vars are required because the CoreStack no longer creates Connect instances.
+        # Also propagate pre-created BasicQueue ARNs to avoid re-creating existing queues.
         for key, value in os.environ.items():
             if not value:
                 continue
             upper_key = key.upper()
-            if upper_key.endswith("_CONNECT_INSTANCE_ID") or upper_key.endswith("_CONNECT_INSTANCE_ARN"):
+            if (
+                upper_key.endswith("_CONNECT_INSTANCE_ID")
+                or upper_key.endswith("_CONNECT_INSTANCE_ARN")
+                or upper_key.endswith("_BASIC_QUEUE_ARN")
+            ):
                 synth_env[upper_key] = value
 
         synth = pipelines.CodeBuildStep(
