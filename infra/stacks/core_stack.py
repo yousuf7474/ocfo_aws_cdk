@@ -240,16 +240,13 @@ class CoreStack(Stack):
         )
 
         # Storage configs
-        # Use the "other services" KMS key (default_kms_key) for Amazon Connect
-        # storage configs, while keeping the S3 bucket itself encrypted with
-        # the dedicated S3 KMS key (s3_kms_key). This aligns with the key
-        # policies in Account A, where Connect is allowed to use the
-        # OtherServicesKMSKey but not the S3KMSKey directly.
+        # Use the S3 KMS key for Amazon Connect S3 storage configs to avoid
+        # cross-account KMS policy gaps on the "other-services" key.
         s3_encryption_config = None
-        if self.default_kms_key:
+        if self.s3_kms_key:
             s3_encryption_config = connect.CfnInstanceStorageConfig.EncryptionConfigProperty(
                 encryption_type="KMS",
-                key_id=self.default_kms_key.key_arn,
+                key_id=self.s3_kms_key.key_arn,
             )
 
         def build_prefix(suffix: str) -> str:
