@@ -659,20 +659,21 @@ class CoreStack(Stack):
                 ),
             )
 
+        # Use new logical IDs to avoid resource-type change errors for existing stacks.
         self.connect_instance_id_param = put_ssm_parameter(
-            "ConnectInstanceIdParam",
+            "ConnectInstanceIdParamWriter",
             f"/connect/{project}/{environment_name}/instance/id",
             self.connect_instance_id,
         )
         self.connect_instance_arn_param = put_ssm_parameter(
-            "ConnectInstanceArnParam",
+            "ConnectInstanceArnParamWriter",
             f"/connect/{project}/{environment_name}/instance/arn",
             self.connect_instance_arn,
         )
 
         # Artifacts bucket name in SSM
         self.artifacts_bucket_name_param = put_ssm_parameter(
-            "ArtifactsBucketNameParam",
+            "ArtifactsBucketNameParamWriter",
             f"/connect/{project}/{environment_name}/artifacts/bucket",
             self.artifacts_bucket.bucket_name,
         )
