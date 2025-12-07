@@ -1,7 +1,9 @@
 import json
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
+import boto3
+from botocore.exceptions import ClientError
 import aws_cdk as cdk
 from aws_cdk import Stage, Stack, custom_resources as cr
 try:
@@ -36,11 +38,63 @@ except ImportError:
         from config.lex_specs import iter_alias_specs  # type: ignore
 
 
-def _require_env(name: str) -> str:
-    value = os.getenv(name)
-    if not value:
-        raise ValueError(f"Required environment variable '{name}' is not set.")
-    return value
+# Cache for SSM parameters to avoid repeated API calls during CDK synthesis
+_SSM_CACHE: Dict[str, Optional[str]] = {}
+_SSM_CLIENT = None
+
+
+def _get_ssm_client():
+    """Get or create a cached SSM client."""
+    global _SSM_CLIENT
+    if _SSM_CLIENT is None:
+        region = os.getenv("AWS_REGION") or os.getenv("CDK_DEFAULT_REGION")
+        profile = os.getenv("AWS_PROFILE")
+        
+        session_kwargs = {}
+        if profile:
+            session_kwargs["profile_name"] = profile
+        if region:
+            session_kwargs["region_name"] = region
+        
+        session = boto3.Session(**session_kwargs)
+        _SSM_CLIENT = session.client("ssm")
+    return _SSM_CLIENT
+
+
+def _get_ssm_parameter(param_name: str, region: Optional[str] = None, profile: Optional[str] = None) -> Optional[str]:
+    """Fetch a parameter value from SSM Parameter Store (with caching)."""
+    # Check cache first
+    if param_name in _SSM_CACHE:
+        return _SSM_CACHE[param_name]
+    
+    try:
+        ssm = _get_ssm_client()
+        response = ssm.get_parameter(Name=param_name, WithDecryption=True)
+        value = response["Parameter"]["Value"]
+        _SSM_CACHE[param_name] = value
+        return value
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ParameterNotFound":
+            _SSM_CACHE[param_name] = None
+            return None
+        raise
+
+
+def _get_connect_instance_from_ssm(project: str, environment_name: str) -> tuple[Optional[str], Optional[str]]:
+    """Fetch Connect instance ID and ARN from SSM parameters."""
+    id_param = f"/connect/{project}/{environment_name}/instance/id"
+    arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+    
+    instance_id = _get_ssm_parameter(id_param)
+    instance_arn = _get_ssm_parameter(arn_param)
+    
+    return instance_id, instance_arn
+
+
+def _get_basic_queue_arn_from_ssm(project: str, environment_name: str) -> Optional[str]:
+    """Fetch BasicQueue ARN from SSM parameter."""
+    param_name = f"/connect/{project}/{environment_name}/queue/BasicQueue/arn"
+    return _get_ssm_parameter(param_name)
 
 
 class InstanceParamsStack(Stack):
@@ -168,14 +222,46 @@ class DeployStage(Stage):
             _register_flow_origin(logical_name, relative_path)
             return load_flow(abs_path)
 
-        # Connect instance references are published/updated by this stage
+        # Connect instance references - fetch from SSM (primary) or fall back to env vars
         instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
-        connect_instance_id = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ID")
-        connect_instance_arn = _require_env(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
-        basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
-        # Get pre-created BasicQueue ARN from environment variable (passed via pipeline)
-        precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
+        
+        # Try SSM first for Connect instance ID and ARN
+        connect_instance_id, connect_instance_arn = _get_connect_instance_from_ssm(project, environment_name)
+        
+        if not connect_instance_id or not connect_instance_arn:
+            # Fall back to environment variables if SSM params don't exist
+            env_id = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ID")
+            env_arn = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
+            if env_id and env_arn:
+                print(f"[DeployStage] Connect instance for {project}/{environment_name} not found in SSM, using env vars")
+                connect_instance_id = env_id
+                connect_instance_arn = env_arn
+            else:
+                raise ValueError(
+                    f"Connect instance ID/ARN for '{project}/{environment_name}' not found in SSM "
+                    f"(checked /connect/{project}/{environment_name}/instance/id and /connect/{project}/{environment_name}/instance/arn). "
+                    f"Please ensure the SSM parameters exist or set environment variables "
+                    f"{instance_identifier}_CONNECT_INSTANCE_ID and {instance_identifier}_CONNECT_INSTANCE_ARN."
+                )
+        else:
+            print(f"[DeployStage] Using Connect instance from SSM for {project}/{environment_name}: {connect_instance_id}")
+        
+        # Try SSM first for BasicQueue ARN
+        precreated_basic_queue_arn = _get_basic_queue_arn_from_ssm(project, environment_name)
+        if not precreated_basic_queue_arn:
+            # Fall back to environment variable
+            basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
+            precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
+            if precreated_basic_queue_arn:
+                print(f"[DeployStage] BasicQueue ARN for {project}/{environment_name} not found in SSM, using env var")
+        else:
+            print(f"[DeployStage] Using BasicQueue ARN from SSM for {project}/{environment_name}")
 
+        # SSM parameter paths for Connect instance
+        connect_instance_id_param = f"/connect/{project}/{environment_name}/instance/id"
+        connect_instance_arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+        
+        # Create/update SSM params only if values were provided (ensures they exist for other stacks)
         instance_params = InstanceParamsStack(
             self,
             f"{stack_prefix}-instance-params",
@@ -184,8 +270,6 @@ class DeployStage(Stage):
             connect_instance_id=connect_instance_id,
             connect_instance_arn=connect_instance_arn,
         )
-        connect_instance_id_param = instance_params.connect_instance_id_param
-        connect_instance_arn_param = instance_params.connect_instance_arn_param
 
         # Hours
         hours = HoursStack(
