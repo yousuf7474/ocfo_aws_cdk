@@ -188,10 +188,19 @@ class ExternalRefsStack(Stack):
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        self._knowledge_base_arns = dict(knowledge_base_arns_by_slug or {})
         self._lex_kb_link_provider: Optional[cr.Provider] = None
 
         domain_resources = get_domain_resources(domain)
+        
+        # Build knowledge base ARNs by looking up SSM parameters within this Stack context
+        self._knowledge_base_arns: Dict[str, str] = {}
+        if knowledge_base_arns_by_slug:
+            self._knowledge_base_arns = dict(knowledge_base_arns_by_slug)
+        elif domain_resources.knowledge_bases:
+            for spec in domain_resources.knowledge_bases:
+                param_path = f"/connect/{project}/{environment_name}/bedrock/kb/{spec.slug}/arn"
+                kb_arn = ssm.StringParameter.value_for_string_parameter(self, param_path)
+                self._knowledge_base_arns[spec.slug] = kb_arn
         if domain_resources.slug != domain:
             raise ValueError(
                 f"ExternalRefsStack received mismatched domain '{domain}' (resources define '{domain_resources.slug}')."

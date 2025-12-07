@@ -3,7 +3,7 @@ import os
 from typing import Any, Dict, List
 
 import aws_cdk as cdk
-from aws_cdk import Stage, Stack, custom_resources as cr, aws_ssm as ssm
+from aws_cdk import Stage, Stack, custom_resources as cr
 try:
     from config.project_profiles import ProjectProfile
 except ImportError:  # pragma: no cover - fallback when executing as package
@@ -266,14 +266,6 @@ class DeployStage(Stage):
             connect_instance_arn_ssm_param=connect_instance_arn_param,
         )
 
-        knowledge_base_arns: Dict[str, str] = {}
-        if domain_resources.knowledge_bases:
-            for spec in domain_resources.knowledge_bases:
-                param_path = f"/connect/{project}/{environment_name}/bedrock/kb/{spec.slug}/arn"
-                # Best-effort lookup; will raise if missing
-                kb_arn = ssm.StringParameter.value_for_string_parameter(self, param_path)
-                knowledge_base_arns[spec.slug] = kb_arn
-
         # External references (existing resources published to SSM)
         survey_template = None
         if domain_resources.survey_template:
@@ -298,7 +290,6 @@ class DeployStage(Stage):
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
             lex_alias_whitelist=profile.lex_alias_whitelist,
-            knowledge_base_arns_by_slug=knowledge_base_arns,
         )
 
         # DynamoDB (for Lambda usage)
