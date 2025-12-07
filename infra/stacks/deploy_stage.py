@@ -21,7 +21,7 @@ from .contact_flows_stack import ContactFlowsStack
 from .dynamodb_stack import DynamoDbStack
 from .lambda_stack import LambdaStack
 from .external_refs_stack import ExternalRefsStack
-from .bedrock_kb_stack import BedrockKnowledgeBaseStack
+# from .bedrock_kb_stack import BedrockKnowledgeBaseStack
 try:
     from ..utils.flow_inventory import find_lambda_function_names_in_flows
 except ImportError:
@@ -266,21 +266,13 @@ class DeployStage(Stage):
             connect_instance_arn_ssm_param=connect_instance_arn_param,
         )
 
-        knowledge_base_stack = None
         knowledge_base_arns: Dict[str, str] = {}
         if domain_resources.knowledge_bases:
-            knowledge_base_stack = BedrockKnowledgeBaseStack(
-                self,
-                f"{stack_prefix}-bedrock-kb",
-                stack_name=f"{stack_prefix}-connect-resources-bedrock-kb",
-                project=project,
-                environment_name=environment_name,
-                use_kms=use_kms,
-                s3_kms_key_arn=s3_kms_key_arn,
-                default_kms_key_arn=default_kms_key_arn,
-                knowledge_base_specs=domain_resources.knowledge_bases,
-            )
-            knowledge_base_arns = dict(knowledge_base_stack.knowledge_base_arns_by_slug)
+            for spec in domain_resources.knowledge_bases:
+                param_path = f"/connect/{project}/{environment_name}/bedrock/kb/{spec.slug}/arn"
+                # Best-effort lookup; will raise if missing
+                kb_arn = ssm.StringParameter.value_for_string_parameter(self, param_path)
+                knowledge_base_arns[spec.slug] = kb_arn
 
         # External references (existing resources published to SSM)
         survey_template = None
@@ -308,8 +300,6 @@ class DeployStage(Stage):
             lex_alias_whitelist=profile.lex_alias_whitelist,
             knowledge_base_arns_by_slug=knowledge_base_arns,
         )
-        if knowledge_base_stack:
-            external.add_dependency(knowledge_base_stack)
 
         # DynamoDB (for Lambda usage)
         ddb = DynamoDbStack(
