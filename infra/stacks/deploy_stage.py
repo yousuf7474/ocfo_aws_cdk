@@ -3,7 +3,7 @@ import os
 from typing import Any, Dict, List
 
 import aws_cdk as cdk
-from aws_cdk import Stage, Stack, custom_resources as cr
+from aws_cdk import Stage, Stack, custom_resources as cr, aws_ssm as ssm
 try:
     from config.project_profiles import ProjectProfile
 except ImportError:  # pragma: no cover - fallback when executing as package
