@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from typing import Dict, Sequence
+import os
+from typing import Any, Dict, Sequence, cast
 
 import aws_cdk as cdk
 from aws_cdk import (
@@ -80,6 +81,15 @@ class BedrockKnowledgeBaseStack(Stack):
 
         vector_bucket_arn = document_bucket.bucket_arn
 
+        env_prefix = f"{project}-{environment_name}".replace("-", "_").upper()
+        index_arn_env = os.getenv(f"{env_prefix}_KB_INDEX_ARN", "").strip()
+        index_name_env = os.getenv(f"{env_prefix}_KB_INDEX_NAME", "").strip()
+
+        index_arn_param = f"/connect/{project}/{environment_name}/bedrock/kb/index/arn"
+        index_name_param = f"/connect/{project}/{environment_name}/bedrock/kb/index/name"
+        index_arn_ssm = ssm.StringParameter.value_for_string_parameter(self, index_arn_param)
+        index_name_ssm = ssm.StringParameter.value_for_string_parameter(self, index_name_param)
+
         for spec in knowledge_base_specs:
             kb_name = hyphenated_identifier(f"{project}-{environment_name}-{spec.slug}", fallback="bedrock-kb")
             role_name = self._build_kb_role_name(project, environment_name, spec.slug)
@@ -144,13 +154,26 @@ class BedrockKnowledgeBaseStack(Stack):
                     )
                 )
 
-            # Provide required keys in the shape expected by the typed interface
-            storage_configuration = {
-                "type": "S3_VECTORS",
-                "s3_vectors_configuration": {
-                    "vector_bucket_arn": vector_bucket_arn,
+            # Provide the full CFN shape and bypass missing generated types via Any cast
+            storage_configuration = cast(
+                Any,
+                {
+                    "Type": "S3_VECTORS",
+                    "S3VectorsConfiguration": {
+                        "VectorBucketArn": vector_bucket_arn,
+                        **(
+                            {"IndexArn": index_arn_env or index_arn_ssm}
+                            if (index_arn_env or index_arn_ssm)
+                            else {}
+                        ),
+                        **(
+                            {"IndexName": index_name_env or index_name_ssm}
+                            if (index_name_env or index_name_ssm)
+                            else {}
+                        ),
+                    },
                 },
-            }
+            )
 
             knowledge_base = bedrock.CfnKnowledgeBase(
                 self,
@@ -165,16 +188,6 @@ class BedrockKnowledgeBaseStack(Stack):
                     ),
                 ),
                 storage_configuration=storage_configuration,
-            )
-            # Override to inject the exact CFN shape (CDK version lacks generated types)
-            knowledge_base.add_property_override(
-                "StorageConfiguration",
-                {
-                    "Type": "S3_VECTORS",
-                    "S3VectorsConfiguration": {
-                        "VectorBucketArn": vector_bucket_arn,
-                    },
-                },
             )
 
             data_source = bedrock.CfnDataSource(
