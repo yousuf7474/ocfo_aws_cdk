@@ -144,8 +144,13 @@ class BedrockKnowledgeBaseStack(Stack):
                     )
                 )
 
-            # Minimal placeholder; full schema is applied via override below
-            storage_configuration = {"Type": "S3_VECTORS"}
+            # Provide required keys in the shape expected by the typed interface
+            storage_configuration = {
+                "type": "S3_VECTORS",
+                "s3_vectors_configuration": {
+                    "vector_bucket_arn": vector_bucket_arn,
+                },
+            }
 
             knowledge_base = bedrock.CfnKnowledgeBase(
                 self,
