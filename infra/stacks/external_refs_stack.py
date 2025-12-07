@@ -475,13 +475,48 @@ class ExternalRefsStack(Stack):
 
         # Publish Lex alias ARNs
         # Lex V2 bot alias ARN format: arn:aws:lex:{region}:{account}:bot-alias/{botId}/{botAliasId}
-        artifacts_bucket_name = ssm.StringParameter.from_string_parameter_attributes(
+        
+        # Create artifacts bucket for Connect assets (audio prompts, etc.)
+        # Use a DNS-compliant name with account and region for uniqueness
+        artifacts_bucket_name = f"{project}-{environment_name}-connect-artifacts-{self.account}-{self.region}".lower()
+        # Ensure DNS compliance (max 63 chars, only lowercase alphanumeric and hyphens)
+        artifacts_bucket_name = re.sub(r"[^a-z0-9-]", "-", artifacts_bucket_name)
+        artifacts_bucket_name = re.sub(r"-{2,}", "-", artifacts_bucket_name).strip("-")[:63]
+        
+        if use_kms and s3_kms_key_arn:
+            encryption_key = kms.Key.from_key_arn(self, "ArtifactsBucketKmsKey", s3_kms_key_arn)
+            artifacts_bucket = s3.Bucket(
+                self,
+                "ConnectArtifactsBucket",
+                bucket_name=artifacts_bucket_name,
+                encryption=s3.BucketEncryption.KMS,
+                encryption_key=encryption_key,
+                block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+                enforce_ssl=True,
+                versioned=True,
+                removal_policy=cdk.RemovalPolicy.RETAIN,
+                auto_delete_objects=False,
+            )
+        else:
+            artifacts_bucket = s3.Bucket(
+                self,
+                "ConnectArtifactsBucket",
+                bucket_name=artifacts_bucket_name,
+                encryption=s3.BucketEncryption.S3_MANAGED,
+                block_public_access=s3.BlockPublicAccess.BLOCK_ALL,
+                enforce_ssl=True,
+                versioned=True,
+                removal_policy=cdk.RemovalPolicy.RETAIN,
+                auto_delete_objects=False,
+            )
+        
+        # Publish bucket name to SSM for reference by other stacks/scripts
+        ssm.StringParameter(
             self,
             "ArtifactsBucketNameParam",
             parameter_name=f"/connect/{project}/{environment_name}/artifacts/bucket",
-            simple_name=False,
-        ).string_value
-        artifacts_bucket = s3.Bucket.from_bucket_name(self, "ArtifactsBucketLookup", bucket_name=artifacts_bucket_name)
+            string_value=artifacts_bucket.bucket_name,
+        )
 
         # Deploy audio file to S3
         # Path is relative to repo root (two levels up from infra/stacks directory)

@@ -45,7 +45,9 @@ class HoursStack(Stack):
             simple_name=False,
         ).string_value
 
-        requested_hours = set(enabled_hours or self._ALL_KEYS)
+        # Use provided whitelist if it's not None, otherwise default to all hours
+        # Note: Empty iterable means "no hours" - don't confuse with None (all hours)
+        requested_hours = set(enabled_hours if enabled_hours is not None else self._ALL_KEYS)
         unknown = requested_hours - self._ALL_KEYS
         if unknown:
             raise ValueError(f"Unsupported hours keys requested: {', '.join(sorted(unknown))}")
