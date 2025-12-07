@@ -467,7 +467,7 @@ class ExternalRefsStack(Stack):
             association = connect.CfnIntegrationAssociation(
                 self,
                 f"{alias_resource.node.id}Association",
-                instance_id=instance_id,
+                instance_id=instance_arn,  # CfnIntegrationAssociation expects full instance ARN
                 integration_arn=alias_resource.attr_arn,
                 integration_type="LEX_BOT",
             )
