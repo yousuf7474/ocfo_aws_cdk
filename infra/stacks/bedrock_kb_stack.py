@@ -144,14 +144,8 @@ class BedrockKnowledgeBaseStack(Stack):
                     )
                 )
 
-            # S3 vector store configuration (typed to match CFN schema)
-            storage_configuration = bedrock.CfnKnowledgeBase.StorageConfigurationProperty(
-                type="S3_VECTORS",
-                s3_vectors_configuration=bedrock.CfnKnowledgeBase.S3VectorsConfigurationProperty(
-                    bucket_arn=vector_bucket_arn,
-                    bucket_role_arn=role.role_arn,
-                ),
-            )
+            # Minimal placeholder; full schema is applied via override below
+            storage_configuration = {"Type": "S3_VECTORS"}
 
             knowledge_base = bedrock.CfnKnowledgeBase(
                 self,
@@ -166,6 +160,16 @@ class BedrockKnowledgeBaseStack(Stack):
                     ),
                 ),
                 storage_configuration=storage_configuration,
+            )
+            # Override to inject the exact CFN shape (CDK version lacks generated types)
+            knowledge_base.add_property_override(
+                "StorageConfiguration",
+                {
+                    "Type": "S3_VECTORS",
+                    "S3VectorsConfiguration": {
+                        "VectorBucketArn": vector_bucket_arn,
+                    },
+                },
             )
 
             data_source = bedrock.CfnDataSource(
