@@ -546,19 +546,28 @@ class ContactFlowsStack(Stack):
                             target_param = queue_params_map.get("OCFO_SD_StatusCheck")
                             if target_param:
                                 params["QueueId"] = as_ssm_ref(target_param)
-                    # Note: EventHooks.CustomerQueue requires a direct ARN, not SSM references
-                    # The customer queue flow ARN must be set via attribute rewriting or
-                    # left as-is if the original flow template has a placeholder
+                    # Note: Amazon Connect doesn't support SSM dynamic references in EventHooks
+                    # We need to remove hardcoded ARNs from old account for all EventHook types
                     event_hooks = params.get("EventHooks")
                     if isinstance(event_hooks, dict):
-                        # Remove hardcoded EventHooks.CustomerQueue - it will be set by the
-                        # flow's attribute rewriting or left to use the default customer queue
-                        if "CustomerQueue" in event_hooks:
-                            # Check if it's a hardcoded ARN from old account
-                            cq_val = event_hooks.get("CustomerQueue", "")
-                            if isinstance(cq_val, str) and "538393771272" in cq_val:
-                                # Remove invalid cross-account reference
-                                del event_hooks["CustomerQueue"]
+                        # Check all EventHook types for old account ARNs
+                        should_remove_hooks = False
+                        for hook_key, hook_val in list(event_hooks.items()):
+                            if isinstance(hook_val, str) and "538393771272" in hook_val:
+                                should_remove_hooks = True
+                                break
+                            elif isinstance(hook_val, dict):
+                                # displayName format or complex object - check for old ARNs
+                                if "id" in hook_val and "538393771272" in str(hook_val.get("id", "")):
+                                    should_remove_hooks = True
+                                    break
+                                elif "displayName" in hook_val:
+                                    # References old resource by name - remove
+                                    should_remove_hooks = True
+                                    break
+                        if should_remove_hooks:
+                            # Remove the entire EventHooks - Connect will use defaults
+                            del params["EventHooks"]
                     flow_module_id = params.get("FlowModuleId")
                     if isinstance(flow_module_id, str):
                         identifier = str(action.get("Identifier", "")).lower()
