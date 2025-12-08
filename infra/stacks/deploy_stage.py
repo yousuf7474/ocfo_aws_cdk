@@ -340,6 +340,9 @@ class DeployStage(Stage):
         _maybe_map("oft_callback")
         _maybe_map("ccu_callback")
         _maybe_map("ocio_callback", "sd_callback")
+        _maybe_map("difs")
+        _maybe_map("difs_callback")
+        _maybe_map("ocio")
 
         # In-queue
         inqueue = InQueueFlowStack(

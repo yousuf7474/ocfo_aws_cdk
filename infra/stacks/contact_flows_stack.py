@@ -319,47 +319,29 @@ class ContactFlowsStack(Stack):
             "OFT_CCU_GeneralQueue": [
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/173f1e34-9323-4291-96ff-ad30e74a1e67",
             ],
-            # OCIO-SD Queues
+            # OCIO-SD Queues (merged OCFO_ and OCIO_ prefixes - both reference same queues)
             "OCFO_SD_ApplicationRequest": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/f87f6aba-7775-409e-ac3c-3941d8cd458c",
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/077a23ed-512d-48cc-8648-41363e3dc4b4",
-            ],
-            "OCIO_SD_ApplicationRequest": [
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/077a23ed-512d-48cc-8648-41363e3dc4b4",
             ],
             "OCFO_SD_EquipmentRequest": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/2c8bb91b-3345-4586-b3a9-7051eb44d24d",
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/07c83ac6-9c9b-4d21-889f-8e0e1e55e9d3",
             ],
-            "OCIO_SD_EquipmentRequest": [
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/07c83ac6-9c9b-4d21-889f-8e0e1e55e9d3",
-            ],
             "OCFO_SD_OtherRequests": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/81a3fd0b-a932-4ea9-909e-e5105052e115",
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/0f024c92-9349-4d49-9b7b-7b6614aea0fa",
-            ],
-            "OCIO_SD_OtherRequests": [
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/0f024c92-9349-4d49-9b7b-7b6614aea0fa",
             ],
             "OCFO_SD_VIPQueue": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/fcef8b6a-2b56-440a-af39-e6e24aec0bee",
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/17cab1fa-c1f6-488c-b9d4-34cffc78d19f",
             ],
-            "OCIO_SD_VIPQueue": [
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/17cab1fa-c1f6-488c-b9d4-34cffc78d19f",
-            ],
             "OCFO_SD_VPNQuery": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/0b04380b-1e3b-4861-b509-6b1b4bc2997f",
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/1e848fae-2d3c-4eec-8881-3e67264c6bef",
             ],
-            "OCIO_SD_VPNQuery": [
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/1e848fae-2d3c-4eec-8881-3e67264c6bef",
-            ],
             "OCFO_SD_StatusCheck": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/9336cd06-e052-4dbc-a205-f7ca3f49a0e9",
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/2130f699-0346-4293-b492-4f177aebb30d",
-            ],
-            "OCIO_SD_StatusCheck": [
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/2130f699-0346-4293-b492-4f177aebb30d",
             ],
             "ServiceDeskDefaultQueue": [
@@ -386,13 +368,44 @@ class ContactFlowsStack(Stack):
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/6f7b76a4-942e-481f-8f84-b376317d64c4",
             ],
             # Additional queues from 538393771272 that need mapping
-            "GenericQueue1": [
+            # OFT-UProperty callback queue (maps to OFT_UnclaimedProperty_CallbackQueue)
+            "OFT_UProperty_Callback": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/fa7270af-e658-44ca-91ba-a3dd90a1e342",
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/c4133917-ce35-402c-8097-89114737cac0",
             ],
-            "GenericQueue2": [
-                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/fcb2bccb-8d43-4379-a59b-0d9dc3c03a7e",
+            # OFT-UProperty queues
+            "OFT_UProperty_SearchProperty": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/d7e37f81-5bd9-40be-8880-e980073db327",
+            ],
+            "OFT_UProperty_ClaimProperty": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/cb2f7550-9779-4022-92ec-36de6650992f",
+            ],
+            "OFT_UProperty_HolderReporting": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/dedf4a14-b826-4817-9af6-e6948d2d637b",
+            ],
+            "OFT_UProperty_AuditLetter": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/d1e1373b-c076-4b7e-bc4f-a268ae6e3cd7",
+            ],
+            "OFT_UProperty_OtherLetters": [
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/f89452e9-e244-427c-848f-3775971cfae0",
             ],
         }
+        # Also create mappings from OFT_UProperty_ names to OFT_ queue params
+        oft_queue_aliases = {
+            "OFT_UProperty_Callback": "OFT_UnclaimedProperty_CallbackQueue",
+            "OFT_UProperty_SearchProperty": "SearchQueue",
+            "OFT_UProperty_ClaimProperty": "ClaimsPropertyQueue",
+            "OFT_UProperty_HolderReporting": "HolderReportQueue",
+            "OFT_UProperty_AuditLetter": "AuditLetterQueue",
+            "OFT_UProperty_OtherLetters": "OtherLettersQueue",
+        }
+        for alias_name, canonical_name in oft_queue_aliases.items():
+            param_name = queue_params.get(canonical_name)
+            if param_name:
+                legacy_arns = legacy_queue_arn_map.get(alias_name, [])
+                for legacy_arn in legacy_arns:
+                    arn_mapping[legacy_arn] = param_name
+                    arn_mapping[legacy_arn.split("/")[-1]] = param_name
         for queue_name, param_name in queue_params.items():
             if not param_name:
                 continue
@@ -400,6 +413,13 @@ class ContactFlowsStack(Stack):
             for legacy_arn in legacy_arns:
                 arn_mapping[legacy_arn] = param_name
                 arn_mapping[legacy_arn.split("/")[-1]] = param_name
+            # Handle OCFO_/OCIO_ prefix variations for SD queues
+            if queue_name.startswith("OCFO_SD_"):
+                ocio_variant = queue_name.replace("OCFO_SD_", "OCIO_SD_")
+                ocio_legacy_arns = legacy_queue_arn_map.get(ocio_variant, [])
+                for legacy_arn in ocio_legacy_arns:
+                    arn_mapping[legacy_arn] = param_name
+                    arn_mapping[legacy_arn.split("/")[-1]] = param_name
             if queue_name == "ServiceDeskDefaultQueue":
                 arn_mapping["Service Desk Default Queue"] = param_name
             if queue_name == "BasicQueue":

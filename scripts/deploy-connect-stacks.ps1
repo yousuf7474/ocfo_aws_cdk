@@ -18,7 +18,7 @@ function Set-EnvDefault {
 Set-EnvDefault -Name "ENVIRONMENT" -DefaultValue "test"
 Set-EnvDefault -Name "USE_KMS" -DefaultValue "true"
 Set-EnvDefault -Name "RETAIN_CONNECT_INSTANCE" -DefaultValue "true"
-Set-EnvDefault -Name "DEPLOY_PIPELINES" -DefaultValue "false"  # Set to "true" to deploy CodePipelines instead of direct core stacks
+Set-EnvDefault -Name "DEPLOY_PIPELINES" -DefaultValue "true"  # Set to "true" to deploy CodePipelines instead of direct core stacks
 Set-EnvDefault -Name "AWS_PROFILE" -DefaultValue "ocfo_test"
 # Optional networking overrides for LambdaStack (leave blank if not needed)
 Set-EnvDefault -Name "VPC_ID" -DefaultValue "vpc-0b23348fb44d73f9e"
@@ -53,24 +53,12 @@ Set-EnvDefault -Name "OFT_AWS_TEST_DEFAULT_KMS_KEY_ARN" -DefaultValue "arn:aws:k
 Set-EnvDefault -Name "OCIO_AWS_TEST_S3_KMS_KEY_ARN" -DefaultValue "arn:aws:kms:us-east-1:061051261798:key/cdf2375d-caea-4571-af1c-623ce31c62c1"
 Set-EnvDefault -Name "OCIO_AWS_TEST_DEFAULT_KMS_KEY_ARN" -DefaultValue "arn:aws:kms:us-east-1:061051261798:key/f2a5f8d3-9cdd-4db2-8ec5-b693b419d854"
 
-# Existing Amazon Connect instances (required: CoreStack no longer creates instances)
-Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82"
-Set-EnvDefault -Name "OFOS_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82"
-
-Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "1f2fbee1-b173-4678-95ee-a3cbeefbafe8"
-Set-EnvDefault -Name "OTR_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/1f2fbee1-b173-4678-95ee-a3cbeefbafe8"
-
-Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "e535f117-c500-4112-a206-4c805ed3515e"
-Set-EnvDefault -Name "OCIO_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/e535f117-c500-4112-a206-4c805ed3515e"
-
-Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ID" -DefaultValue "02a52970-db5f-4dcc-99d6-6f5cd7567799"
-Set-EnvDefault -Name "OFT_AWS_TEST_CONNECT_INSTANCE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/02a52970-db5f-4dcc-99d6-6f5cd7567799"
-
-# Pre-created BasicQueue ARNs (re-use existing queues instead of creating new ones)
-Set-EnvDefault -Name "OFOS_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/8ffcbeac-c0ab-4657-9a30-bd8ec06fcd82/queue/f99387ee-000d-4b0b-879c-30aa259487c1"
-Set-EnvDefault -Name "OFT_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/02a52970-db5f-4dcc-99d6-6f5cd7567799/queue/d1564df8-5f0d-4be1-bc3a-df4c0791eac2"
-Set-EnvDefault -Name "OCIO_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/e535f117-c500-4112-a206-4c805ed3515e/queue/94d48b30-7acd-42c3-9deb-e0f658162ea5"
-Set-EnvDefault -Name "OTR_AWS_TEST_BASIC_QUEUE_ARN" -DefaultValue "arn:aws:connect:us-east-1:647132523552:instance/1f2fbee1-b173-4678-95ee-a3cbeefbafe8/queue/6584bf59-733b-489e-9741-809313797f03"
+# NOTE: Connect Instance IDs/ARNs and BasicQueue ARNs are now fetched from SSM Parameter Store.
+# Run .\scripts\get-connect-basic-queues.ps1 first to populate SSM parameters.
+# SSM paths used:
+#   /connect/{project}-aws-{env}/{env}/instance/id
+#   /connect/{project}-aws-{env}/{env}/instance/arn
+#   /connect/{project}-aws-{env}/{env}/queue/BasicQueue/arn
 
 # Navigate to infra directory
 Set-Location -Path "infra"

@@ -94,12 +94,11 @@ for instance_name in connect_instances:
     if instance_name.endswith(f"-{environment_name}"):
         base_project_name = instance_name[:-len(f"-{environment_name}")]
     
-    stack_project_id = _safe_stack_component(instance_name)
-    # Base prefix used for logical IDs and resource-friendly names (no suffix)
-    if deploy_pipelines:
-        stack_prefix = f"{stack_project_id}-{environment_name}"
-    else:
-        stack_prefix = stack_project_id
+    # Use base_project_name for stack_project_id to avoid duplicate environment suffix
+    stack_project_id = _safe_stack_component(base_project_name)
+    # Base prefix used for logical IDs and resource-friendly names
+    # Always include environment_name to ensure unique stack names across environments
+    stack_prefix = f"{stack_project_id}-{environment_name}"
     # Stack names should carry the connect-resources suffix; resources should not
     stack_name_prefix = f"{stack_prefix}-connect-resources"
     

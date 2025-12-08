@@ -253,14 +253,14 @@ class ExternalRefsStack(Stack):
                     "Description": "Service-linked role required for Amazon Lex V2 bots managed by Connect pipelines",
                 },
                 physical_resource_id=cr.PhysicalResourceId.of("EnsureLexV2ServiceLinkedRole"),
-                ignore_error_codes_matching="AccessDenied|InvalidInput|EntityAlreadyExists",
+                ignore_error_codes_matching="AccessDenied|InvalidInput|InvalidInputException|EntityAlreadyExists",
             ),
             on_update=cr.AwsSdkCall(
                 service="IAM",
                 action="createServiceLinkedRole",
                 parameters={"AWSServiceName": "lexv2.amazonaws.com"},
                 physical_resource_id=cr.PhysicalResourceId.of("EnsureLexV2ServiceLinkedRole"),
-                ignore_error_codes_matching="AccessDenied|InvalidInput|EntityAlreadyExists",
+                ignore_error_codes_matching="AccessDenied|InvalidInput|InvalidInputException|EntityAlreadyExists",
             ),
             policy=cr.AwsCustomResourcePolicy.from_statements(
                 [
