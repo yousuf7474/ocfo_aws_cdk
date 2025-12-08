@@ -493,6 +493,11 @@ class ContactFlowsStack(Stack):
             "a61a3833-577c-4662-a13c-119011be762c": "$.Attributes.OCFO_SD_ApplicationRequest",
             "d6691c01-1dc1-4191-a44c-5ef569ff5c89": "$.Attributes.OCFO_SD_OtherRequests",
         }
+        # Queue ARNs from old account (538393771272) that should be replaced with OCFO_SD_StatusCheck in SD flows
+        SD_STATUS_QUEUE_ARNS = {
+            "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/dedf4a14-b826-4817-9af6-e6948d2d637b",
+            "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/2130f699-0346-4293-b492-4f177aebb30d",
+        }
 
         def _sd_action_transform(
             *,
@@ -531,13 +536,29 @@ class ContactFlowsStack(Stack):
                         redirect = SD_QUEUE_REDIRECTS.get(identifier)
                         if redirect:
                             params["QueueId"] = redirect
-                        elif identifier == "Status Check Queue":
+                        # Handle both "Status Check Queue" and "Status-Check-Queue" identifiers
+                        elif identifier in ("Status Check Queue", "Status-Check-Queue"):
                             target_param = queue_params_map.get("OCFO_SD_StatusCheck")
                             if target_param:
                                 params["QueueId"] = as_ssm_ref(target_param)
+                        # Replace specific queue ARNs from old account that should be StatusCheck
+                        elif queue_id in SD_STATUS_QUEUE_ARNS:
+                            target_param = queue_params_map.get("OCFO_SD_StatusCheck")
+                            if target_param:
+                                params["QueueId"] = as_ssm_ref(target_param)
+                    # Note: EventHooks.CustomerQueue requires a direct ARN, not SSM references
+                    # The customer queue flow ARN must be set via attribute rewriting or
+                    # left as-is if the original flow template has a placeholder
                     event_hooks = params.get("EventHooks")
-                    if isinstance(event_hooks, dict) and sd_customer_queue_param_name:
-                        event_hooks["CustomerQueue"] = as_ssm_ref(sd_customer_queue_param_name)
+                    if isinstance(event_hooks, dict):
+                        # Remove hardcoded EventHooks.CustomerQueue - it will be set by the
+                        # flow's attribute rewriting or left to use the default customer queue
+                        if "CustomerQueue" in event_hooks:
+                            # Check if it's a hardcoded ARN from old account
+                            cq_val = event_hooks.get("CustomerQueue", "")
+                            if isinstance(cq_val, str) and "538393771272" in cq_val:
+                                # Remove invalid cross-account reference
+                                del event_hooks["CustomerQueue"]
                     flow_module_id = params.get("FlowModuleId")
                     if isinstance(flow_module_id, str):
                         identifier = str(action.get("Identifier", "")).lower()
