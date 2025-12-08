@@ -533,11 +533,52 @@ class ExternalRefsStack(Stack):
             )
         
         # Publish bucket name to SSM for reference by other stacks/scripts
-        ssm.StringParameter(
+        # Use Custom Resource to handle existing parameters (put with overwrite)
+        artifacts_bucket_param_name = f"/connect/{project}/{environment_name}/artifacts/bucket"
+        cr.AwsCustomResource(
             self,
             "ArtifactsBucketNameParam",
-            parameter_name=f"/connect/{project}/{environment_name}/artifacts/bucket",
-            string_value=artifacts_bucket.bucket_name,
+            on_create=cr.AwsSdkCall(
+                service="SSM",
+                action="putParameter",
+                parameters={
+                    "Name": artifacts_bucket_param_name,
+                    "Value": artifacts_bucket.bucket_name,
+                    "Type": "String",
+                    "Overwrite": True,
+                    "Description": f"Connect artifacts bucket for {project}/{environment_name}",
+                },
+                physical_resource_id=cr.PhysicalResourceId.of(artifacts_bucket_param_name),
+            ),
+            on_update=cr.AwsSdkCall(
+                service="SSM",
+                action="putParameter",
+                parameters={
+                    "Name": artifacts_bucket_param_name,
+                    "Value": artifacts_bucket.bucket_name,
+                    "Type": "String",
+                    "Overwrite": True,
+                    "Description": f"Connect artifacts bucket for {project}/{environment_name}",
+                },
+                physical_resource_id=cr.PhysicalResourceId.of(artifacts_bucket_param_name),
+            ),
+            # Don't delete on stack deletion - retain for reuse
+            on_delete=cr.AwsSdkCall(
+                service="SSM",
+                action="getParameter",
+                parameters={"Name": artifacts_bucket_param_name},
+                physical_resource_id=cr.PhysicalResourceId.of(artifacts_bucket_param_name),
+                ignore_error_codes_matching="ParameterNotFound",
+            ),
+            policy=cr.AwsCustomResourcePolicy.from_statements(
+                [
+                    iam.PolicyStatement(
+                        actions=["ssm:PutParameter", "ssm:GetParameter", "ssm:DeleteParameter"],
+                        resources=[f"arn:aws:ssm:{self.region}:{self.account}:parameter{artifacts_bucket_param_name}"],
+                    )
+                ]
+            ),
+            install_latest_aws_sdk=False,
         )
 
         # Deploy audio file to S3
