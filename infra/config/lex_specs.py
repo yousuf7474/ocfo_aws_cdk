@@ -1,4 +1,4 @@
-"""Central catalog for Lex bot and alias metadata."""
+"""Central catalog for Lex bot and alias metadata, organized by domain/project."""
 
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ class LexBotSpec:
     alias_specs: Tuple[LexAliasSpec, ...]
     locales: Tuple[str, ...] = ("en_US",)
     idle_session_ttl: int = 300
+    domain: str = ""  # Domain this bot belongs to (oft, ofos, ocio, otr)
 
 
 def _alias(
@@ -46,258 +47,479 @@ def _alias(
     )
 
 
-LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
-    # CCU Main Menu (English + Spanish aliases)
+# =============================================================================
+# OFT Domain Lex Bots (CCU + Unclaimed Property)
+# =============================================================================
+OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
+    # OFT-CCU Lex Bots
     LexBotSpec(
-        logical_name="CcuMainMenu",
-        bot_id="00XJ0SQDIM",
-        bot_name_suffix="ccu-main-menu",
+        logical_name="OftCcuFaqBot",
+        bot_id="OFT_CCU_FAQ_Bot",
+        bot_name_suffix="OFT-CCU-FAQ-Bot",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_ccu_main_menu",
-                "lex/ccu/mainmenu/aliasOrBot",
-                "ccu-mainmenu-en",
-                attribute_keys=("MainMenuBotEnglish",),
+                "lex_oft_ccu_faq",
+                "lex/oft/ccu/faq/alias",
+                "oft-ccu-faq",
+                attribute_keys=("FAQBotEnglish", "OFT_CCU_FAQ_Bot"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/00XJ0SQDIM/NTOMK17ZY1",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/EBZUUG7QU1/8N1UUOB4MQ",
                 ),
             ),
         ),
     ),
     LexBotSpec(
-        logical_name="CcuMainMenuEs",
-        bot_id=None,
-        bot_name_suffix="ccu-main-menu-es",
-        locales=("es_US",),
+        logical_name="OftCcuGetReferenceNumber",
+        bot_id="OFT_CCU_GetReferenceNumber",
+        bot_name_suffix="OFT-CCU-GetReferenceNumber",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_ccu_main_menu_es",
-                "lex/ccu/mainmenu/es/alias",
-                "ccu-mainmenu-es",
-                attribute_keys=("MainMenuBotSpanish",),
+                "lex_oft_ccu_reference_number",
+                "lex/oft/ccu/reference-number/alias",
+                "oft-ccu-reference-number",
+                attribute_keys=("GetReferenceBotEnglish", "OFT_CCU_GetReferenceNumber"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/00XJ0SQDIM/OMUBGBAB0S",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/JYDODLAIMJ/Q1AM5A1KWS",
                 ),
             ),
         ),
     ),
-    # CCU FAQ (English + Spanish)
     LexBotSpec(
-        logical_name="CcuFaq",
-        bot_id="47RGPFICWG",
-        bot_name_suffix="ccu-faq",
+        logical_name="OftCcuLanguageSelection",
+        bot_id="OFT-CCU-Language_Selection",
+        bot_name_suffix="OFT-CCU-Language-Selection",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_ccu_faq_alias",
-                "lex/ccu/faq/alias",
-                "ccu-faq-en",
-                attribute_keys=("FAQBotEnglish",),
+                "lex_oft_ccu_language",
+                "lex/oft/ccu/language/alias",
+                "oft-ccu-language",
+                attribute_keys=("LanguageCheckBotARN", "OFT_CCU_Language_Selection"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV",
-                ),
-            ),
-            _alias(
-                "lex_ccu_faq_es_alias",
-                "lex/ccu/faq/es/alias",
-                "ccu-faq-es",
-                attribute_keys=("FAQBotSpanish",),
-                legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/JEBWUMGF05",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/FZOUWZ3OBT/U1VM8TEYXX",
                 ),
             ),
         ),
     ),
-    # Language selection bot
     LexBotSpec(
-        logical_name="LanguageSelection",
-        bot_id="J0UZRSYJYF",
-        bot_name_suffix="language-selection",
+        logical_name="OftCcuMenuSelectionBot",
+        bot_id="OFT_CCU_MenuSelectionBot",
+        bot_name_suffix="OFT-CCU-MenuSelection",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_language_selection",
-                "lex/language-selection/alias",
-                "language-selection",
-                attribute_keys=("LanguageCheckBotARN",),
+                "lex_oft_ccu_menu",
+                "lex/oft/ccu/menu/alias",
+                "oft-ccu-menu",
+                attribute_keys=("MainMenuBotEnglish", "OFT_CCU_MenuSelectionBot"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/J0UZRSYJYF/0VHJUWHX1Z",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/VMQL66LJ1Q/PO5L2BLSSQ",
                 ),
             ),
         ),
     ),
-    # OFT menu bot
     LexBotSpec(
-        logical_name="OftMenu",
-        bot_id="GMDZOTMTJI",
-        bot_name_suffix="oft-menu",
+        logical_name="CallbackBotCcu",
+        bot_id="CallBack-Bot-CCU",
+        bot_name_suffix="CallBack-Bot-CCU",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_oft_menu_alias",
-                "lex/oft/menu/alias",
-                "oft-menu",
-                attribute_keys=("MenuSelectionLexBot", "OFT_LexBot"),
+                "lex_oft_ccu_callback",
+                "lex/oft/ccu/callback/alias",
+                "callback-ccu",
+                attribute_keys=("CallbackLexBot", "CallBack-Bot-CCU"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/GMDZOTMTJI/W2PGSZTMBW",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/DHIAD2IQP0/4YBZLRKDGU",
                 ),
             ),
         ),
     ),
-    # OFT - Get Letter ID bot
     LexBotSpec(
-        logical_name="GetLetterId",
-        bot_id="LGMWUQBUQ3",
-        bot_name_suffix="oft-get-letter-id",
+        logical_name="PostCallSurveyBotCcu",
+        bot_id="PostCall-SurveyBot-CCU",
+        bot_name_suffix="PostCall-SurveyBot-CCU",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_get_letter_id",
-                "lex/oft/getletterid/alias",
-                "oft-get-letter-id",
-                attribute_keys=("GetLetterID_LexBot",),
+                "lex_oft_ccu_survey",
+                "lex/oft/ccu/survey/alias",
+                "survey-ccu",
+                attribute_keys=("PostCallSurveyBot", "PostCall-SurveyBot-CCU"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/LGMWUQBUQ3/RIDZLO90JV",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/RKKYRBHO3C/LWKBOJDK1X",
                 ),
             ),
         ),
     ),
-    # CCU Reference Number bot (English + Spanish)
+    # OFT-UProperty (Unclaimed Property) Lex Bots
     LexBotSpec(
-        logical_name="CcuReferenceNumber",
-        bot_id="EQE9XDVGCZ",
-        bot_name_suffix="ccu-reference-number",
+        logical_name="OftUpropertyMenuSelection",
+        bot_id="OFT_Unclaimed_Property_MenuSelection",
+        bot_name_suffix="OFT-UProperty-MenuSelection",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_reference_number_en",
-                "lex/ccu/reference-number/en/alias",
-                "ccu-reference-number-en",
-                attribute_keys=("GetReferenceBotEnglish",),
+                "lex_oft_uproperty_menu",
+                "lex/oft/uproperty/menu/alias",
+                "oft-uproperty-menu",
+                attribute_keys=("MenuSelectionLexBot", "OFT_Unclaimed_Property_MenuSelection"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/EQE9XDVGCZ/QODLFKPGS1",
-                ),
-            ),
-            _alias(
-                "lex_reference_number_es",
-                "lex/ccu/reference-number/es/alias",
-                "ccu-reference-number-es",
-                attribute_keys=("GetReferenceBotSpanish",),
-                legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/EQE9XDVGCZ/DZKJKIZBQG",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/RUMDJHHY8E/S5IKG3JLK1",
                 ),
             ),
         ),
     ),
-    # QiC Service Desk classification bot
     LexBotSpec(
-        logical_name="QicServiceDesk",
-        bot_id="WONQ6G3M35",
-        bot_name_suffix="qic-service-desk",
+        logical_name="OftUpropertyLettersSubMenu",
+        bot_id="OFT_UProperty_LettersSubMenuSelection",
+        bot_name_suffix="OFT-UProperty-LettersSubMenu",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_qic_service_desk",
-                "lex/sd/qic/alias",
-                "qic-service-desk",
+                "lex_oft_uproperty_letters_submenu",
+                "lex/oft/uproperty/letters-submenu/alias",
+                "oft-uproperty-letters",
+                attribute_keys=("LettersSubMenuBot", "OFT_UProperty_LettersSubMenuSelection"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/WONQ6G3M35/I4TAFD7TDM",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/XRAO5U6NY9/03KQXUAUX1",
                 ),
             ),
         ),
     ),
-    # Service Desk main menu bot
     LexBotSpec(
-        logical_name="SdMainMenu",
-        bot_id="FVQ3ZTNMMO",
-        bot_name_suffix="sd-main-menu",
+        logical_name="OftUpropertyGetLetterId",
+        bot_id="OFT_Unclaimed_Property_GetLetterID",
+        bot_name_suffix="OFT-UProperty-GetLetterID",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_sd_main_menu",
-                "lex/sd/mainmenu/alias",
-                "sd-mainmenu",
-                attribute_keys=("MainMenuBot",),
+                "lex_oft_uproperty_getletterid",
+                "lex/oft/uproperty/getletterid/alias",
+                "oft-uproperty-getletterid",
+                attribute_keys=("GetLetterID_LexBot", "OFT_Unclaimed_Property_GetLetterID"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/FVQ3ZTNMMO/YFQUZQ3VCV",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/PAOEZXTWEZ/DMVGXJNBVT",
                 ),
             ),
         ),
     ),
-    # Service Desk other help bot
     LexBotSpec(
-        logical_name="SdOtherHelp",
-        bot_id="SOVM3TGXHB",
-        bot_name_suffix="sd-other-help",
+        logical_name="CallbackBotUproperty",
+        bot_id="CallBack-Bot-UProperty",
+        bot_name_suffix="CallBack-Bot-UProperty",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_sd_other_help",
-                "lex/sd/other-help/alias",
-                "sd-other-help",
+                "lex_oft_uproperty_callback",
+                "lex/oft/uproperty/callback/alias",
+                "callback-uproperty",
+                attribute_keys=("CallbackLexBot", "CallBack-Bot-UProperty"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/SOVM3TGXHB/OBIPUPCHM4",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/JROQA5VMRU/BCS7O3RECV",
                 ),
             ),
         ),
     ),
-    # Zendesk ticket details bot
     LexBotSpec(
-        logical_name="SdTicketDetails",
-        bot_id="WDO1IM5KLI",
-        bot_name_suffix="sd-ticket-details",
+        logical_name="PostCallSurveyBotUproperty",
+        bot_id="PostCall-SurveyBot-UProperty",
+        bot_name_suffix="PostCall-SurveyBot-UProperty",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_sd_ticket_details",
-                "lex/sd/ticket-details/alias",
-                "sd-ticket-details",
+                "lex_oft_uproperty_survey",
+                "lex/oft/uproperty/survey/alias",
+                "survey-uproperty",
+                attribute_keys=("PostCallSurveyBot", "PostCall-SurveyBot-UProperty"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/WDO1IM5KLI/WA9G2D5XRH",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/VX1UN8ZPSN/TYPWCBQODD",
                 ),
             ),
         ),
     ),
-    # Global callback bot
     LexBotSpec(
-        logical_name="CallbackBot",
-        bot_id="T2IBMPC1MG",
-        bot_name_suffix="callback",
+        logical_name="SendSmsBotUproperty",
+        bot_id="SendSMS-Bot-UProperty",
+        bot_name_suffix="SendSMS-Bot-UProperty",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_callback_alias",
-                "lex/callback/alias",
-                "callback",
-                attribute_keys=("CallbackLexBot",),
+                "lex_oft_uproperty_sms",
+                "lex/oft/uproperty/sms/alias",
+                "sms-uproperty",
+                attribute_keys=("SendSMSBot", "SendSMS-Bot-UProperty"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/U5YPWR3TV3/5WXUKMSYER",
                 ),
             ),
         ),
     ),
-    # QiC DIFS classification bot
     LexBotSpec(
-        logical_name="QicDifs",
-        bot_id="TENC0GAVYV",
-        bot_name_suffix="qic-difs",
+        logical_name="OftUproprtySmsConnectAgent",
+        bot_id="OFT_Unclaimed_Property_SMS_ConnectAgent",
+        bot_name_suffix="OFT-UProperty-SMS-ConnectAgent",
+        domain="oft",
         alias_specs=(
             _alias(
-                "lex_qic_difs",
-                "lex/difs/qic/alias",
-                "qic-difs",
-                attribute_keys=("DIFS_LexBot",),
+                "lex_oft_uproperty_sms_agent",
+                "lex/oft/uproperty/sms-agent/alias",
+                "sms-agent-uproperty",
+                attribute_keys=("SMSConnectAgentBot", "OFT_Unclaimed_Property_SMS_ConnectAgent"),
                 legacy_arns=(
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/TENC0GAVYV/UYGYQNNVXF",
-                    "arn:aws:lex:us-west-2:648867426675:bot-alias/WVBWY072XC/9DI2QUQBQT",
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/MIEIQGSSFH/APKQAWRII1",
                 ),
-            ),
-        ),
-    ),
-    # SMS Bot (future use)
-    LexBotSpec(
-        logical_name="SmsBot",
-        bot_id="PJ9IGDOXOY",
-        bot_name_suffix="sms-bot",
-        alias_specs=(
-            _alias(
-                "lex_sms_bot",
-                "lex/sms/alias",
-                "sms-bot",
             ),
         ),
     ),
 )
+
+# =============================================================================
+# OFOS Domain Lex Bots (DIFS)
+# =============================================================================
+OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
+    LexBotSpec(
+        logical_name="DifsMenuSelectionBot",
+        bot_id="DIFS_Menu_Selection_Bot",
+        bot_name_suffix="DIFS-Menu-Selection",
+        domain="ofos",
+        alias_specs=(
+            _alias(
+                "lex_ofos_difs_menu",
+                "lex/ofos/difs/menu/alias",
+                "difs-menu",
+                attribute_keys=("MainMenuBot", "DIFS_Menu_Selection_Bot"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/IIFGFCQ42E/M7CEGZJCOL",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="DifsFaqBot",
+        bot_id="DIFS-FAQ-Bot",
+        bot_name_suffix="DIFS-FAQ-Bot",
+        domain="ofos",
+        alias_specs=(
+            _alias(
+                "lex_ofos_difs_faq",
+                "lex/ofos/difs/faq/alias",
+                "difs-faq",
+                attribute_keys=("FAQBot", "DIFS-FAQ-Bot"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/DHJHLAJ1R5/WHPLOB607W",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="CallbackBotDifs",
+        bot_id="CallBack-Bot-DIFS",
+        bot_name_suffix="CallBack-Bot-DIFS",
+        domain="ofos",
+        alias_specs=(
+            _alias(
+                "lex_ofos_difs_callback",
+                "lex/ofos/difs/callback/alias",
+                "callback-difs",
+                attribute_keys=("CallbackLexBot", "CallBack-Bot-DIFS"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/UYGWYHFRSO/W1OMOZSAOV",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="PostCallSurveyBotDifs",
+        bot_id="PostCall-SurveyBot-DIFS",
+        bot_name_suffix="PostCall-SurveyBot-DIFS",
+        domain="ofos",
+        alias_specs=(
+            _alias(
+                "lex_ofos_difs_survey",
+                "lex/ofos/difs/survey/alias",
+                "survey-difs",
+                attribute_keys=("PostCallSurveyBot", "PostCall-SurveyBot-DIFS"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/4WWAWIX4MI/0GATF3CLIY",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SendSmsBotDifs",
+        bot_id="SendSMS-Bot-DIFS",
+        bot_name_suffix="SendSMS-Bot-DIFS",
+        domain="ofos",
+        alias_specs=(
+            _alias(
+                "lex_ofos_difs_sms",
+                "lex/ofos/difs/sms/alias",
+                "sms-difs",
+                attribute_keys=("SendSMSBot", "SendSMS-Bot-DIFS"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/FEFGEGT0HF/RBTITAQEK8",
+                ),
+            ),
+        ),
+    ),
+)
+
+# =============================================================================
+# OCIO Domain Lex Bots (Service Desk)
+# =============================================================================
+OCIO_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
+    LexBotSpec(
+        logical_name="SdMenuSelectionBot",
+        bot_id="OCIO_ServiceDesk_MenuSelection",
+        bot_name_suffix="SD-Menu-Selection",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_menu",
+                "lex/ocio/sd/menu/alias",
+                "sd-menu",
+                attribute_keys=("MainMenuBot", "OCIO_ServiceDesk_MenuSelection"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/IG5YKJBP1G/99BBIJ9ID6",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SdFaqBot",
+        bot_id="ServiceDesk-FAQ-Bot",
+        bot_name_suffix="ServiceDesk-FAQ-Bot",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_faq",
+                "lex/ocio/sd/faq/alias",
+                "sd-faq",
+                attribute_keys=("FAQBot", "ServiceDesk-FAQ-Bot"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/UNT6CD7H9C/XJAE7F66ML",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SdCollectTicketDetails",
+        bot_id="ServiceDesk-CollectTicketDetails",
+        bot_name_suffix="ServiceDesk-CollectTicketDetails",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_ticket_details",
+                "lex/ocio/sd/ticket-details/alias",
+                "sd-ticket-details",
+                attribute_keys=("TicketDetailsBot", "ServiceDesk-CollectTicketDetails"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/JHCTNEFWWF/RIRCLBM02T",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SdOtherHelp",
+        bot_id="OCIO_ServiceDesk_OtherHelp",
+        bot_name_suffix="SD-OtherHelp",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_other_help",
+                "lex/ocio/sd/other-help/alias",
+                "sd-other-help",
+                attribute_keys=("OtherHelpBot", "OCIO_ServiceDesk_OtherHelp"),
+                legacy_arns=(),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SdTicketNumberStatus",
+        bot_id="SDTicketNumberStatus",
+        bot_name_suffix="SD-TicketNumberStatus",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_ticket_status",
+                "lex/ocio/sd/ticket-status/alias",
+                "sd-ticket-status",
+                attribute_keys=("TicketStatusBot", "SDTicketNumberStatus"),
+                legacy_arns=(),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="CallbackBotSd",
+        bot_id="CallBack-Bot-SD",
+        bot_name_suffix="CallBack-Bot-SD",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_callback",
+                "lex/ocio/sd/callback/alias",
+                "callback-sd",
+                attribute_keys=("CallbackLexBot", "CallBack-Bot-SD"),
+                legacy_arns=(
+                    "arn:aws:lex:us-east-1:538393771272:bot-alias/YIBNJZMLQE/KAVLZXST67",
+                ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="PostCallSurveyBotSd",
+        bot_id="PostCall-SurveyBot-SD",
+        bot_name_suffix="PostCall-SurveyBot-SD",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_survey",
+                "lex/ocio/sd/survey/alias",
+                "survey-sd",
+                attribute_keys=("PostCallSurveyBot", "PostCall-SurveyBot-SD"),
+                legacy_arns=(),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="SendSmsBotSd",
+        bot_id="SendSMS-Bot-SD",
+        bot_name_suffix="SendSMS-Bot-SD",
+        domain="ocio",
+        alias_specs=(
+            _alias(
+                "lex_ocio_sd_sms",
+                "lex/ocio/sd/sms/alias",
+                "sms-sd",
+                attribute_keys=("SendSMSBot", "SendSMS-Bot-SD"),
+                legacy_arns=(),
+            ),
+        ),
+    ),
+)
+
+# =============================================================================
+# Combined LEX_BOT_SPECS for backward compatibility
+# =============================================================================
+LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = OFT_LEX_BOT_SPECS + OFOS_LEX_BOT_SPECS + OCIO_LEX_BOT_SPECS
+
+
+def get_lex_bot_specs_for_domain(domain: str) -> Tuple[LexBotSpec, ...]:
+    """Get Lex bot specs for a specific domain."""
+    if domain == "oft":
+        return OFT_LEX_BOT_SPECS
+    elif domain == "ofos":
+        return OFOS_LEX_BOT_SPECS
+    elif domain == "ocio":
+        return OCIO_LEX_BOT_SPECS
+    elif domain == "otr":
+        # OTR doesn't have its own Lex bots
+        return ()
+    else:
+        raise ValueError(f"Unknown domain: {domain}")
 
 
 def iter_alias_specs() -> Iterator[tuple[LexBotSpec, LexAliasSpec]]:
@@ -306,4 +528,10 @@ def iter_alias_specs() -> Iterator[tuple[LexBotSpec, LexAliasSpec]]:
         for alias_spec in bot_spec.alias_specs:
             yield bot_spec, alias_spec
 
+
+def iter_alias_specs_for_domain(domain: str) -> Iterator[tuple[LexBotSpec, LexAliasSpec]]:
+    """Iterate over every alias for a specific domain."""
+    for bot_spec in get_lex_bot_specs_for_domain(domain):
+        for alias_spec in bot_spec.alias_specs:
+            yield bot_spec, alias_spec
 

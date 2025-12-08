@@ -73,12 +73,27 @@ def _normalize_connect_instance_id(raw_value: str) -> str:
     return value
 
 try:
-    from ..config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec
+    from ..config.lex_specs import (
+        LEX_BOT_SPECS,
+        LexAliasSpec,
+        LexBotSpec,
+        get_lex_bot_specs_for_domain,
+    )
 except ImportError:
     try:
-        from infra.config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec  # type: ignore
+        from infra.config.lex_specs import (  # type: ignore
+            LEX_BOT_SPECS,
+            LexAliasSpec,
+            LexBotSpec,
+            get_lex_bot_specs_for_domain,
+        )
     except ImportError:
-        from config.lex_specs import LEX_BOT_SPECS, LexAliasSpec, LexBotSpec  # type: ignore
+        from config.lex_specs import (  # type: ignore
+            LEX_BOT_SPECS,
+            LexAliasSpec,
+            LexBotSpec,
+            get_lex_bot_specs_for_domain,
+        )
 
 
 def _discover_lex_locales(bot_root: str) -> tuple[str, ...]:
@@ -316,10 +331,12 @@ class ExternalRefsStack(Stack):
 
         def _create_bot_from_spec(
             bot_spec: LexBotSpec,
+            bot_name_override: str | None = None,
         ) -> tuple[lex.CfnBot, lex.CfnBotVersion, tuple[str, ...], Dict[str, list[Dict[str, Any]]]]:
             export_meta = lex_exports.get(bot_spec.bot_id) if bot_spec.bot_id else None
 
-            desired_bot_name = bot_spec.bot_name_suffix or bot_spec.logical_name or "lex-bot"
+            # Use override name if provided, otherwise use the spec's bot_name_suffix
+            desired_bot_name = bot_name_override or bot_spec.bot_name_suffix or bot_spec.logical_name or "lex-bot"
             bot_name = _sanitize_lex_name(desired_bot_name, fallback=desired_bot_name)
             locales = export_meta["locales"] if export_meta and export_meta.get("locales") else bot_spec.locales
             kb_refs = export_meta.get("kb_references", {}) if export_meta else {}
@@ -423,7 +440,10 @@ class ExternalRefsStack(Stack):
 
         allowed_alias_keys = None if lex_alias_whitelist is None else set(lex_alias_whitelist)
 
-        for bot_spec in LEX_BOT_SPECS:
+        # Get domain-specific Lex bot specs
+        domain_bot_specs = get_lex_bot_specs_for_domain(domain)
+        
+        for bot_spec in domain_bot_specs:
             alias_specs = (
                 bot_spec.alias_specs
                 if allowed_alias_keys is None
@@ -431,7 +451,9 @@ class ExternalRefsStack(Stack):
             )
             if not alias_specs:
                 continue
-            bot, bot_version, locales, kb_refs = _create_bot_from_spec(bot_spec)
+            # Add project suffix to bot name for uniqueness across instances
+            bot_name_with_project = f"{bot_spec.bot_name_suffix}-{project}-{environment_name}"
+            bot, bot_version, locales, kb_refs = _create_bot_from_spec(bot_spec, bot_name_override=bot_name_with_project)
             self._schedule_kb_link_updates(bot_spec, bot, bot_version, kb_refs)
             for alias_spec in alias_specs:
                 param, alias_resource = _create_alias(bot_spec, alias_spec, bot, bot_version, locales)
