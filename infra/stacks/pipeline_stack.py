@@ -81,6 +81,8 @@ class PipelineStack(Stack):
             "REPOSITORY_BRANCH": branch_name,
             "PROJECT": project,
             "ENVIRONMENT": environment_name,
+            # CRITICAL: Must set DEPLOY_PIPELINES=true so app.py produces correct stack names
+            "DEPLOY_PIPELINES": "true",
             # Network and local endpoints (used by stacks at synth time)
             "VPC_ID": os.getenv("VPC_ID", ""),
             "SUBNET_TYPE": os.getenv("SUBNET_TYPE", ""),
