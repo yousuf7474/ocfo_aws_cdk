@@ -58,7 +58,7 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 }
             ),
         ),
-        queue_whitelist=frozenset({"DIFSGeneralQueue", "DIFS_CallbackQueue", "BasicQueue", "OFOS_DIFS_General_Inquiry", "OFOS_DIFS_Callback"}),
+        queue_whitelist=frozenset({"DIFSGeneralQueue", "DIFS_CallbackQueue", "BasicQueue"}),
         hours_whitelist=frozenset({"ccu", "ccu_callback", "difs", "difs_callback"}),
         lex_alias_whitelist=frozenset({
             # OFOS-DIFS Lex bots (domain-specific)
@@ -102,15 +102,6 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "OtherLettersQueue",
                 "OFT_UnclaimedProperty_CallbackQueue",
                 "BasicQueue",
-                # New queue names for 538393771272 account
-                "OFT_UProperty_Callback",
-                "OFT_UProperty_SearchProperty",
-                "OFT_UProperty_ClaimProperty",
-                "OFT_UProperty_HolderReporting",
-                "OFT_UProperty_AuditLetter",
-                "OFT_UProperty_OtherLetters",
-                "OFT_CCU_CallbackQueue",
-                "OFT_CCU_GeneralQueue",
             }
         ),
         hours_whitelist=frozenset({"ccu", "ccu_callback", "oft", "oft_callback"}),
@@ -162,13 +153,6 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "ServiceDeskDefaultQueue",
                 "OFT_UnclaimedProperty_CallbackQueue",
                 "BasicQueue",
-                # New queue names for 538393771272 account
-                "OCIO_SD_ApplicationRequest",
-                "OCIO_SD_EquipmentRequest",
-                "OCIO_SD_OtherRequests",
-                "OCIO_SD_VIPQueue",
-                "OCIO_SD_VPNQuery",
-                "OCIO_SD_StatusCheck",
             }
         ),
         hours_whitelist=frozenset({"ocio", "ocio_callback", "sd_callback"}),
