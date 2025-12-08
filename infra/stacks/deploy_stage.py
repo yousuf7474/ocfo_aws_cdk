@@ -30,12 +30,12 @@ except ImportError:
     from utils.flow_inventory import find_lambda_function_names_in_flows  # type: ignore
 
 try:
-    from ..config.lex_specs import iter_alias_specs
+    from ..config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain
 except ImportError:
     try:
-        from infra.config.lex_specs import iter_alias_specs  # type: ignore
+        from infra.config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain  # type: ignore
     except ImportError:
-        from config.lex_specs import iter_alias_specs  # type: ignore
+        from config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain  # type: ignore
 
 
 # Cache for SSM parameters to avoid repeated API calls during CDK synthesis
@@ -448,7 +448,8 @@ class DeployStage(Stage):
         alias_params = external.lex_alias_params
         lex_arn_params: Dict[str, str] = {}
         lex_attribute_params: Dict[str, str] = {}
-        for _bot_spec, alias_spec in iter_alias_specs():
+        # Use domain-specific alias specs to avoid cross-domain key mismatches
+        for _bot_spec, alias_spec in iter_alias_specs_for_domain(domain_resources.slug):
             param_obj = alias_params.get(alias_spec.key)
             if not param_obj:
                 continue
