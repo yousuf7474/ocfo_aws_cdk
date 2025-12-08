@@ -109,7 +109,7 @@ for instance_name in connect_instances:
 
     PipelineStack(
         app,
-        f"{stack_prefix}-pipeline",
+        f"{stack_name_prefix}-pipeline",
         stack_name=f"{stack_name_prefix}-pipeline",
         env=env,
         project=base_project_name,
