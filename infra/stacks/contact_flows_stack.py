@@ -331,6 +331,8 @@ class ContactFlowsStack(Stack):
             "OCFO_SD_OtherRequests": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/81a3fd0b-a932-4ea9-909e-e5105052e115",
                 "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/0f024c92-9349-4d49-9b7b-7b6614aea0fa",
+                # SD general fallback queue (for "didn't understand, transfer to agent" scenarios)
+                "arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/queue/f89452e9-e244-427c-848f-3775971cfae0",
             ],
             "OCFO_SD_VIPQueue": [
                 "arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/queue/fcef8b6a-2b56-440a-af39-e6e24aec0bee",
@@ -492,6 +494,8 @@ class ContactFlowsStack(Stack):
             "f26c2535-b40c-4d9c-89af-116bd00f2ba3": "$.Attributes.OCFO_SD_VPNQuery",
             "a61a3833-577c-4662-a13c-119011be762c": "$.Attributes.OCFO_SD_ApplicationRequest",
             "d6691c01-1dc1-4191-a44c-5ef569ff5c89": "$.Attributes.OCFO_SD_OtherRequests",
+            # Fallback "didn't understand, transfer to agent" queue
+            "08b9a00b-f937-49bf-822c-28693f602c9e": "$.Attributes.OCFO_SD_OtherRequests",
         }
         # Queue ARNs from old account (538393771272) that should be replaced with OCFO_SD_StatusCheck in SD flows
         SD_STATUS_QUEUE_ARNS = {
