@@ -514,6 +514,20 @@ class ContactFlowsStack(Stack):
                 actions = data.get("Actions")
                 if not isinstance(actions, list):
                     return data
+                
+                # For StatusCheck flow, inject required attributes into "Flow Variables" action
+                if not is_main_flow and sd_customer_queue_param_name:
+                    for action in actions:
+                        if not isinstance(action, dict):
+                            continue
+                        if action.get("Identifier") == "Flow Variables" and action.get("Type") == "UpdateContactAttributes":
+                            params = action.get("Parameters", {})
+                            attrs = params.get("Attributes", {})
+                            if isinstance(attrs, dict):
+                                # Add customer queue flow reference using SSM dynamic reference
+                                attrs["OCFOSDCustomerQueue"] = as_ssm_ref(sd_customer_queue_param_name)
+                            break
+                
                 for action in actions:
                     if not isinstance(action, dict):
                         continue
@@ -547,26 +561,37 @@ class ContactFlowsStack(Stack):
                             if target_param:
                                 params["QueueId"] = as_ssm_ref(target_param)
                     # Note: Amazon Connect doesn't support SSM dynamic references in EventHooks
-                    # We need to remove hardcoded ARNs from old account for all EventHook types
+                    # For UpdateContactEventHooks actions, EventHooks is REQUIRED
+                    # Replace hardcoded ARNs with contact attribute references
                     event_hooks = params.get("EventHooks")
+                    action_type = action.get("Type", "")
                     if isinstance(event_hooks, dict):
-                        # Check all EventHook types for old account ARNs
-                        should_remove_hooks = False
                         for hook_key, hook_val in list(event_hooks.items()):
+                            needs_replacement = False
                             if isinstance(hook_val, str) and "538393771272" in hook_val:
-                                should_remove_hooks = True
-                                break
+                                needs_replacement = True
                             elif isinstance(hook_val, dict):
-                                # displayName format or complex object - check for old ARNs
                                 if "id" in hook_val and "538393771272" in str(hook_val.get("id", "")):
-                                    should_remove_hooks = True
-                                    break
+                                    needs_replacement = True
                                 elif "displayName" in hook_val:
-                                    # References old resource by name - remove
-                                    should_remove_hooks = True
-                                    break
-                        if should_remove_hooks:
-                            # Remove the entire EventHooks - Connect will use defaults
+                                    needs_replacement = True
+                            
+                            if needs_replacement:
+                                # Map EventHook types to their attribute references
+                                attr_map = {
+                                    "CustomerQueue": "$.Attributes.OCFOSDCustomerQueue",
+                                    "AgentWhisper": "$.Attributes.OCFOAgentWhisperFlow",
+                                    "CustomerRemaining": "$.Attributes.OCFOSurveyFlow",
+                                    "DefaultAgentUI": "$.Attributes.SD_TicketDetails_Popup_Flow",
+                                }
+                                if hook_key in attr_map:
+                                    event_hooks[hook_key] = attr_map[hook_key]
+                                elif action_type != "UpdateContactEventHooks":
+                                    # Only delete EventHooks from non-UpdateContactEventHooks actions
+                                    del event_hooks[hook_key]
+                        
+                        # If EventHooks is now empty and action is NOT UpdateContactEventHooks, remove it
+                        if not event_hooks and action_type != "UpdateContactEventHooks":
                             del params["EventHooks"]
                     flow_module_id = params.get("FlowModuleId")
                     if isinstance(flow_module_id, str):
