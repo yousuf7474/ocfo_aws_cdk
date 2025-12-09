@@ -462,6 +462,7 @@ class ExternalRefsStack(Stack):
         # Get domain-specific Lex bot specs
         domain_bot_specs = get_lex_bot_specs_for_domain(domain)
         
+        previous_bot_resource = None
         for bot_spec in domain_bot_specs:
             alias_specs = (
                 bot_spec.alias_specs
@@ -473,6 +474,10 @@ class ExternalRefsStack(Stack):
             # Add project suffix to bot name for uniqueness across instances
             bot_name_with_project = f"{bot_spec.bot_name_suffix}-{project}-{environment_name}"
             bot, bot_version, locales, kb_refs = _create_bot_from_spec(bot_spec, bot_name_override=bot_name_with_project)
+            if previous_bot_resource:
+                # Serialize Lex bot creation to reduce concurrent BuildBotLocale calls and avoid account-level quota errors
+                bot.node.add_dependency(previous_bot_resource)
+            previous_bot_resource = bot
             self._schedule_kb_link_updates(bot_spec, bot, bot_version, kb_refs)
             for alias_spec in alias_specs:
                 param, alias_resource = _create_alias(bot_spec, alias_spec, bot, bot_version, locales)
