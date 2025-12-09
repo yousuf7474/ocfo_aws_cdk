@@ -8,13 +8,24 @@ lex = boto3.client("lexv2-models")
 
 def _list_intent_ids(bot_id: str, locale_id: str) -> Dict[str, str]:
     intent_map: Dict[str, str] = {}
-    paginator = lex.get_paginator("list_intents")
-    for page in paginator.paginate(botId=bot_id, botVersion="DRAFT", localeId=locale_id):
+    next_token = None
+    while True:
+        args = {
+            "botId": bot_id,
+            "botVersion": "DRAFT",
+            "localeId": locale_id,
+        }
+        if next_token:
+            args["nextToken"] = next_token
+        page = lex.list_intents(**args)
         for summary in page.get("intentSummaries", []):
             name = summary.get("intentName")
             intent_id = summary.get("intentId")
             if name and intent_id:
                 intent_map[name] = intent_id
+        next_token = page.get("nextToken")
+        if not next_token:
+            break
     return intent_map
 
 
