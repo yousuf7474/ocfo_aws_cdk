@@ -147,7 +147,12 @@ class PipelineStack(Stack):
             ],
         )
 
-        pipeline = pipelines.CodePipeline(self, "Pipeline", synth=synth)
+        pipeline = pipelines.CodePipeline(
+            self,
+            "Pipeline",
+            synth=synth,
+            self_mutation=False,  # disable self-mutate to avoid build/update churn; updates happen via redeploy
+        )
         # Ensure pipeline waits for SLR attempt (or graceful noop)
         pipeline.node.add_dependency(ensure_cb_slr)
 
