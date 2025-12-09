@@ -37,10 +37,43 @@ param(
     [string] $IndexName = "",
     [string] $Region = "us-east-1",
     [string] $AwsProfile = "",
+    # Fixed role to assume (mirrors deploy-amazon-q-connect-domains.ps1)
+    [string] $AssumeRoleArn = "arn:aws:iam::647132523552:role/cdk-hnb659fds-cfn-exec-role-647132523552-us-east-1",
     [switch] $Destroy
 )
 
 $ErrorActionPreference = "Stop"
+
+# If a role is provided, assume it and export temporary credentials for all subsequent AWS CLI calls.
+if (-not [string]::IsNullOrWhiteSpace($AssumeRoleArn)) {
+    Write-Host "Assuming role: $AssumeRoleArn" -ForegroundColor Cyan
+    $sessionName = "DeployBedrockKb-$(Get-Date -Format 'yyyyMMddHHmmss')"
+    $assumeCmd = "aws sts assume-role --role-arn `"$AssumeRoleArn`" --role-session-name `"$sessionName`""
+    if ($AwsProfile) { $assumeCmd += " --profile $AwsProfile" }
+    if ($Region) { $assumeCmd += " --region $Region" }
+
+    # Run via cmd to avoid NativeCommandError when AWS CLI writes to stderr
+    $oldErrAction = $ErrorActionPreference
+    $ErrorActionPreference = "SilentlyContinue"
+    $assumeOut = & cmd /c "$assumeCmd 2>&1"
+    $exitCode = $LASTEXITCODE
+    $ErrorActionPreference = $oldErrAction
+
+    if ($exitCode -ne 0) {
+        Write-Host "ERROR: Failed to assume role (exit $exitCode): $assumeOut" -ForegroundColor Red
+        exit 1
+    }
+    try {
+        $assumed = $assumeOut | ConvertFrom-Json
+        $env:AWS_ACCESS_KEY_ID = $assumed.Credentials.AccessKeyId
+        $env:AWS_SECRET_ACCESS_KEY = $assumed.Credentials.SecretAccessKey
+        $env:AWS_SESSION_TOKEN = $assumed.Credentials.SessionToken
+        Write-Host "Assumed role credentials set. Expires: $($assumed.Credentials.Expiration)" -ForegroundColor Green
+    } catch {
+        Write-Host "ERROR: Could not parse assume-role response." -ForegroundColor Red
+        exit 1
+    }
+}
 
 # Helper to run AWS CLI with profile/region
 function Run-Aws {

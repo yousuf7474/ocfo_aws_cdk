@@ -36,7 +36,8 @@ param(
     [string] $Profile = "ocfo_test",
     [string] $Region = "us-east-1",
     [string] $Environment = "test",
-    [string] $AssumeRoleArn = ""  # Role ARN to assume for KMS access
+    # Fixed role to assume for KMS access
+    [string] $AssumeRoleArn = "arn:aws:iam::647132523552:role/cdk-hnb659fds-cfn-exec-role-647132523552-us-east-1"
 )
 
 # Don't stop on AWS CLI stderr output - we check $LASTEXITCODE manually
@@ -572,13 +573,8 @@ if ($script:LastCliExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($script:Accou
 }
 Write-Log "AWS Account ID: $script:AccountId" "White"
 
-# Assume role if specified (required for cross-account KMS access)
-if ([string]::IsNullOrWhiteSpace($AssumeRoleArn)) {
-    # Default to the CDK CloudFormation execution role for KMS access
-    $AssumeRoleArn = "arn:aws:iam::${script:AccountId}:role/cdk-hnb659fds-cfn-exec-role-${script:AccountId}-${Region}"
-    Write-Log "Using default CDK execution role for KMS access" "Cyan"
-}
-
+# Assume role (fixed to specified ARN for KMS access)
+Write-Log "Using fixed assume role for KMS access: $AssumeRoleArn" "Cyan"
 $roleAssumed = Initialize-AssumedRole -RoleArn $AssumeRoleArn
 if (-not $roleAssumed) {
     Write-Log "WARNING: Could not assume role. Proceeding without assumed role credentials." "Yellow"
