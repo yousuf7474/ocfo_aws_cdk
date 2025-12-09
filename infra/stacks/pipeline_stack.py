@@ -167,6 +167,7 @@ class PipelineStack(Stack):
             "Pipeline",
             synth=synth,
             pipeline_name=pipeline_name,
+            self_mutation=False,  # prevent endless Build⇄UpdatePipeline churn; update pipeline via explicit deploy
         )
         # Ensure pipeline waits for SLR attempt (or graceful noop)
         pipeline.node.add_dependency(ensure_cb_slr)
