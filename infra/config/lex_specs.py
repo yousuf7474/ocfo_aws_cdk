@@ -88,7 +88,7 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
     ),
     LexBotSpec(
         logical_name="OftCcuLanguageSelection",
-        bot_id="OFT-CCU-Language_Selection",
+        bot_id="OFT_CCU_Language_Selection",
         bot_name_suffix="OFT-CCU-Language-Selection",
         domain="oft",
         alias_specs=(
@@ -151,6 +151,21 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/RKKYRBHO3C/LWKBOJDK1X",
                 ),
+            ),
+        ),
+    ),
+    LexBotSpec(
+        logical_name="OftCcuSmsBot",
+        bot_id="OFT-CCU-SMS-Bot",
+        bot_name_suffix="OFT-CCU-SMS-Bot",
+        domain="oft",
+        alias_specs=(
+            _alias(
+                "lex_oft_ccu_sms",
+                "lex/oft/ccu/sms/alias",
+                "oft-ccu-sms",
+                attribute_keys=("SMSBot", "OFT-CCU-SMS-Bot"),
+                legacy_arns=(),
             ),
         ),
     ),

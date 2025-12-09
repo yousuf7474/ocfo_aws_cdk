@@ -114,6 +114,12 @@ def _discover_lex_locales(bot_root: str) -> tuple[str, ...]:
 
 
 def _discover_lex_exports(base_dir: str) -> Dict[str, Dict[str, Any]]:
+    """
+    Discover Lex bot exports from the lex_bots directory.
+    
+    Returns a dictionary keyed by bot name (from Bot.json) for matching with lex_specs.py.
+    Also includes the original bot identifier for reference.
+    """
     exports: Dict[str, Dict[str, Any]] = {}
     if not os.path.isdir(base_dir):
         return exports
@@ -134,11 +140,14 @@ def _discover_lex_exports(base_dir: str) -> Dict[str, Dict[str, Any]]:
                 bot_doc = json.load(f)
         except Exception:
             continue
+        # Use bot name for matching with lex_specs.py (not the identifier which is the Lex bot ID)
+        bot_name = bot_doc.get("name")
         identifier = bot_doc.get("identifier")
-        if not identifier:
+        if not bot_name:
             continue
-        exports[identifier] = {
+        exports[bot_name] = {
             "path": folder,
+            "identifier": identifier,  # Keep original Lex bot ID for reference
             "idle_session_ttl": bot_doc.get("idleSessionTTLInSeconds", 300),
             "locales": _discover_lex_locales(bot_root),
             "kb_references": _discover_kb_references(bot_root),
@@ -278,7 +287,11 @@ class ExternalRefsStack(Stack):
         )
         service_linked_role_arn = f"arn:aws:iam::{self.account}:role/aws-service-role/lexv2.amazonaws.com/AWSServiceRoleForLexV2Bots"
 
-        lex_exports = _discover_lex_exports(os.path.join(os.path.dirname(__file__), "..", "..", "lex_bots"))
+        lex_bots_path = os.path.join(os.path.dirname(__file__), "..", "..", "lex_bots")
+        print(f"[DEBUG] Looking for lex_bots at: {os.path.abspath(lex_bots_path)}")
+        print(f"[DEBUG] Path exists: {os.path.isdir(lex_bots_path)}")
+        lex_exports = _discover_lex_exports(lex_bots_path)
+        print(f"[DEBUG] Discovered {len(lex_exports)} lex bot exports: {list(lex_exports.keys())}")
         filtered_exports: Dict[str, Dict[str, Any]] = {}
         for identifier, metadata in lex_exports.items():
             folder_name = os.path.basename(metadata["path"])
@@ -290,7 +303,9 @@ class ExternalRefsStack(Stack):
                 )
             if inferred == domain_resources.slug:
                 filtered_exports[identifier] = metadata
+                print(f"[DEBUG] Bot '{identifier}' matched domain '{domain_resources.slug}'")
         lex_exports = filtered_exports
+        print(f"[DEBUG] Filtered to {len(lex_exports)} bots for domain '{domain_resources.slug}': {list(lex_exports.keys())}")
 
         self.lex_alias_params: Dict[str, ssm.StringParameter] = {}
         self.lex_alias_resources: Dict[str, lex.CfnBotAlias] = {}
@@ -334,6 +349,10 @@ class ExternalRefsStack(Stack):
             bot_name_override: str | None = None,
         ) -> tuple[lex.CfnBot, lex.CfnBotVersion, tuple[str, ...], Dict[str, list[Dict[str, Any]]]]:
             export_meta = lex_exports.get(bot_spec.bot_id) if bot_spec.bot_id else None
+            if export_meta:
+                print(f"[DEBUG] ✓ Bot '{bot_spec.bot_id}' FOUND in exports - will use S3 import with {len(export_meta.get('locales', []))} locales")
+            else:
+                print(f"[DEBUG] ✗ Bot '{bot_spec.bot_id}' NOT FOUND in exports (available: {list(lex_exports.keys())}) - using FALLBACK with 2 intents")
 
             # Use override name if provided, otherwise use the spec's bot_name_suffix
             desired_bot_name = bot_name_override or bot_spec.bot_name_suffix or bot_spec.logical_name or "lex-bot"

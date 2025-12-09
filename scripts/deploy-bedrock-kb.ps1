@@ -320,8 +320,8 @@ $kmsKeys = @{
         Default = "arn:aws:kms:us-east-1:061051261798:key/0465b6a9-86ca-4720-958f-b0940c825521"
     }
     "OFOS_AWS_TEST" = @{
-        S3 = "arn:aws:kms:us-east-1:061051261798:key/2b7325eb-8428-4901-add3-26eb18ada43b"
-        Default = "arn:aws:kms:us-east-1:061051261798:key/a9e736f1-cd7c-4ba1-be51-355e1d43d2a1"
+        S3 = "arn:aws:kms:us-east-1:061051261798:key/adeec607-34a4-466e-a799-5b915b8b8345"
+        Default = "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a"
     }
     "OFT_AWS_TEST" = @{
         S3 = "arn:aws:kms:us-east-1:061051261798:key/8d06f4d3-fc10-45df-9e64-961059f44eae"
