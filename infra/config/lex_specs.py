@@ -62,9 +62,12 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_oft_ccu_faq",
                 "lex/oft/ccu/faq/alias",
                 "oft-ccu-faq",
-                attribute_keys=("FAQBotEnglish", "OFT_CCU_FAQ_Bot"),
+                attribute_keys=("FAQBotEnglish", "OFT_CCU_FAQ_Bot", "CCU-FAQ-Bot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/EBZUUG7QU1/8N1UUOB4MQ",
+                    # Old account (648867426675) - FAQBotEnglish and FAQBotSpanish
+                    "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/QJ3ZE2YYKV",
+                    "arn:aws:lex:us-west-2:648867426675:bot-alias/47RGPFICWG/JEBWUMGF05",
                 ),
             ),
         ),
@@ -79,7 +82,7 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_oft_ccu_reference_number",
                 "lex/oft/ccu/reference-number/alias",
                 "oft-ccu-reference-number",
-                attribute_keys=("GetReferenceBotEnglish", "OFT_CCU_GetReferenceNumber"),
+                attribute_keys=("GetReferenceBotEnglish", "OFT_CCU_GetReferenceNumber", "GetReferenceBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/JYDODLAIMJ/Q1AM5A1KWS",
                 ),
@@ -133,6 +136,8 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 attribute_keys=("CallbackLexBot", "CallBack-Bot-CCU"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/DHIAD2IQP0/4YBZLRKDGU",
+                    # Old account (648867426675)
+                    "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS",
                 ),
             ),
         ),
@@ -197,7 +202,7 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_oft_uproperty_letters_submenu",
                 "lex/oft/uproperty/letters-submenu/alias",
                 "oft-uproperty-letters",
-                attribute_keys=("LettersSubMenuBot", "OFT_UProperty_LettersSubMenuSelection"),
+                attribute_keys=("LettersSubMenuBot", "OFT_UProperty_LettersSubMenuSelection", "OFT_LexBot-SubMenu"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/XRAO5U6NY9/03KQXUAUX1",
                 ),
@@ -265,7 +270,7 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_oft_uproperty_sms",
                 "lex/oft/uproperty/sms/alias",
                 "sms-uproperty",
-                attribute_keys=("SendSMSBot", "SendSMS-Bot-UProperty"),
+                attribute_keys=("SendSMSBot", "SendSMS-Bot-UProperty", "SMS-Bot-UProperty", "OFT_LexBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/U5YPWR3TV3/5WXUKMSYER",
                 ),
@@ -282,7 +287,7 @@ OFT_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_oft_uproperty_sms_agent",
                 "lex/oft/uproperty/sms-agent/alias",
                 "sms-agent-uproperty",
-                attribute_keys=("SMSConnectAgentBot", "OFT_Unclaimed_Property_SMS_ConnectAgent"),
+                attribute_keys=("SMSConnectAgentBot", "OFT_Unclaimed_Property_SMS_ConnectAgent", "OFT_LexBot-SMS-Agent-Menu"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/MIEIQGSSFH/APKQAWRII1",
                 ),
@@ -305,7 +310,7 @@ OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ofos_difs_menu",
                 "lex/ofos/difs/menu/alias",
                 "difs-menu",
-                attribute_keys=("MainMenuBot", "DIFS_Menu_Selection_Bot"),
+                attribute_keys=("MainMenuBot", "DIFS_Menu_Selection_Bot", "DIFS_LexBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/IIFGFCQ42E/M7CEGZJCOL",
                 ),
@@ -322,7 +327,7 @@ OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ofos_difs_faq",
                 "lex/ofos/difs/faq/alias",
                 "difs-faq",
-                attribute_keys=("FAQBot", "DIFS-FAQ-Bot"),
+                attribute_keys=("FAQBot", "DIFS-FAQ-Bot", "DIFS-FAQ-LexBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/DHJHLAJ1R5/WHPLOB607W",
                 ),
@@ -339,7 +344,7 @@ OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ofos_difs_callback",
                 "lex/ofos/difs/callback/alias",
                 "callback-difs",
-                attribute_keys=("CallbackLexBot", "CallBack-Bot-DIFS"),
+                attribute_keys=("CallbackLexBot-DIFS", "CallBack-Bot-DIFS"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/UYGWYHFRSO/W1OMOZSAOV",
                 ),
@@ -356,7 +361,7 @@ OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ofos_difs_survey",
                 "lex/ofos/difs/survey/alias",
                 "survey-difs",
-                attribute_keys=("PostCallSurveyBot", "PostCall-SurveyBot-DIFS"),
+                attribute_keys=("PostCallSurveyBot-DIFS", "PostCall-SurveyBot-DIFS", "OFOS-DIFS-Survey-LexBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/4WWAWIX4MI/0GATF3CLIY",
                 ),
@@ -373,7 +378,7 @@ OFOS_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ofos_difs_sms",
                 "lex/ofos/difs/sms/alias",
                 "sms-difs",
-                attribute_keys=("SendSMSBot", "SendSMS-Bot-DIFS"),
+                attribute_keys=("SendSMSBot-DIFS", "SendSMS-Bot-DIFS", "SMS-Bot-DIFS"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/FEFGEGT0HF/RBTITAQEK8",
                 ),
@@ -396,7 +401,7 @@ OCIO_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ocio_sd_menu",
                 "lex/ocio/sd/menu/alias",
                 "sd-menu",
-                attribute_keys=("MainMenuBot", "OCIO_ServiceDesk_MenuSelection"),
+                attribute_keys=("MainMenuBot", "OCIO_ServiceDesk_MenuSelection", "SDMainMenuBot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/IG5YKJBP1G/99BBIJ9ID6",
                 ),
@@ -413,7 +418,7 @@ OCIO_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ocio_sd_faq",
                 "lex/ocio/sd/faq/alias",
                 "sd-faq",
-                attribute_keys=("FAQBot", "ServiceDesk-FAQ-Bot"),
+                attribute_keys=("FAQBot", "ServiceDesk-FAQ-Bot", "SD-FAQ-Bot"),
                 legacy_arns=(
                     "arn:aws:lex:us-east-1:538393771272:bot-alias/UNT6CD7H9C/XJAE7F66ML",
                 ),
@@ -447,7 +452,7 @@ OCIO_LEX_BOT_SPECS: Tuple[LexBotSpec, ...] = (
                 "lex_ocio_sd_other_help",
                 "lex/ocio/sd/other-help/alias",
                 "sd-other-help",
-                attribute_keys=("OtherHelpBot", "OCIO_ServiceDesk_OtherHelp"),
+                attribute_keys=("OtherHelpBot", "OCIO_ServiceDesk_OtherHelp", "SD-OtherHelpBot", "SD-Other-Help-Bot"),
                 legacy_arns=(),
             ),
         ),

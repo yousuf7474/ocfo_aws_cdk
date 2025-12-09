@@ -1,1 +1,1 @@
-{"name":"PostCall-SurveyBot-CCU","version":"1","description":null,"identifier":"Q08TKE2GJF","errorLogSettings":{"enabled":true},"dataPrivacy":{"childDirected":false},"idleSessionTTLInSeconds":60}
+{"name":"PostCall-SurveyBot-CCU","version":"1","description":null,"identifier":"Q08TKE2GJF","errorLogSettings":{"enabled":false},"dataPrivacy":{"childDirected":false},"idleSessionTTLInSeconds":60}

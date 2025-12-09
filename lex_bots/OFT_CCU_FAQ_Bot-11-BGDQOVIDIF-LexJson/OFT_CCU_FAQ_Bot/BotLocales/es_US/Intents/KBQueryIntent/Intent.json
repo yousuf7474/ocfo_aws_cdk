@@ -1,0 +1,39 @@
+{
+  "name": "KBQueryIntent",
+  "identifier": "QGZCZ6QXOT",
+  "displayName": null,
+  "description": "Spanish locale placeholder - Amazon QnAIntent is not supported",
+  "parentIntentSignature": null,
+  "sampleUtterances": [
+    {"utterance": "pregunta frecuente"},
+    {"utterance": "faq"},
+    {"utterance": "otra pregunta"}
+  ],
+  "intentConfirmationSetting": null,
+  "intentClosingSetting": {
+    "closingResponse": {
+      "messageGroupsList": [
+        {
+          "message": {
+            "plainTextMessage": {
+              "value": "Las respuestas automaticas de la base de conocimiento no estan disponibles en espanol todavia. Se transferira a un agente."
+            }
+          },
+          "variations": null
+        }
+      ],
+      "allowInterrupt": true
+    }
+  },
+  "initialResponseSetting": null,
+  "inputContexts": null,
+  "outputContexts": null,
+  "kendraConfiguration": null,
+  "qnAIntentConfiguration": null,
+  "bedrockAgentIntentConfiguration": null,
+  "qInConnectIntentConfiguration": null,
+  "dialogCodeHook": null,
+  "fulfillmentCodeHook": null,
+  "slotPriorities": []
+}
+

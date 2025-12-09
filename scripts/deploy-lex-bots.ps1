@@ -525,10 +525,33 @@ function New-LexBotFromExport {
     
     try {
         Write-Status "Creating zip archive..." -Type Debug
-        # Use .NET ZipFile for better directory structure handling
+        
+        # Debug: List contents of export directory
+        Write-Status "Export directory contents:" -Type Debug
+        Get-ChildItem -Path $ExportInfo.Path -Recurse | ForEach-Object {
+            $relativePath = $_.FullName.Substring($ExportInfo.Path.Length + 1)
+            Write-Status "  $relativePath" -Type Debug
+        }
+        
+        # Use .NET ZipArchive for precise control over the zip structure
         Add-Type -AssemblyName System.IO.Compression.FileSystem
+        Add-Type -AssemblyName System.IO.Compression
+        
         if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-        [System.IO.Compression.ZipFile]::CreateFromDirectory($ExportInfo.Path, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+        
+        # Create zip and add all files maintaining relative paths
+        $zip = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+        try {
+            Get-ChildItem -Path $ExportInfo.Path -Recurse -File | ForEach-Object {
+                $relativePath = $_.FullName.Substring($ExportInfo.Path.Length + 1).Replace('\', '/')
+                Write-Status "  Adding to zip: $relativePath" -Type Debug
+                [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $relativePath, [System.IO.Compression.CompressionLevel]::Optimal) | Out-Null
+            }
+        } finally {
+            $zip.Dispose()
+        }
+        
+        Write-Status "Zip created at: $zipPath" -Type Debug
         
         # Create upload URL first
         $cliArgs = @(

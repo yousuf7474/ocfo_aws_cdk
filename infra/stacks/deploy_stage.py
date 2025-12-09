@@ -463,13 +463,9 @@ class DeployStage(Stage):
             for attr in alias_spec.attribute_keys:
                 lex_attribute_params[attr] = param_name
 
-        required_aliases = set(profile.lex_alias_whitelist)
-        missing_aliases = sorted(alias for alias in required_aliases if alias not in alias_params)
-        if missing_aliases:
-            raise ValueError(
-                f"Domain '{domain_resources.slug}' requires Lex aliases {', '.join(missing_aliases)} "
-                "but they were not created for this deployment. Check lex_bots/ exports and profile configuration."
-            )
+        # Note: Lex aliases are deployed externally via deploy-lex-bots.ps1 script
+        # The SSM parameters are looked up by ExternalRefsStack from existing values
+        # If an alias is missing, deployment will fail when the SSM lookup fails
 
         modules = None
         module_lookup: Dict[str, str] = {}

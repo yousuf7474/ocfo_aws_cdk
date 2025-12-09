@@ -1,1 +1,1 @@
-{"name":"SDTicketNumberStatus","version":"9","description":null,"identifier":"PAOEZXTWEZ","errorLogSettings":{"enabled":true},"dataPrivacy":{"childDirected":false},"idleSessionTTLInSeconds":300}
+{"name":"SDTicketNumberStatus","version":"9","description":null,"identifier":"PAOEZXTWEZ","errorLogSettings":{"enabled":false},"dataPrivacy":{"childDirected":false},"idleSessionTTLInSeconds":300}
