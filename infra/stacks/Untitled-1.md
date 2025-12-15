@@ -1,0 +1,19 @@
+./scripts/deploy-core-stacks.ps1 `
+  -Environment "test" `
+  -AwsAccountId "647132523552" `
+  -AwsRegion "us-east-1" `
+  -OtrAwsS3KmsArn "arn:aws:kms:us-east-1:061051261798:key/de49148d-bd92-4340-9ddd-864f40c9eb29" `
+  -OtrAwsDefaultKmsArn "arn:aws:kms:us-east-1:061051261798:key/0465b6a9-86ca-4720-958f-b0940c825521" `
+  -OfosAwsS3KmsArn "arn:aws:kms:us-east-1:061051261798:key/2b7325eb-8428-4901-add3-26eb18ada43b" `
+  -OfosAwsDefaultKmsArn "arn:aws:kms:us-east-1:061051261798:key/a9e736f1-cd7c-4ba1-be51-355e1d43d2a1" `
+  -OftAwsS3KmsArn "arn:aws:kms:us-east-1:061051261798:key/8d06f4d3-fc10-45df-9e64-961059f44eae" `
+  -OftAwsDefaultKmsArn "arn:aws:kms:us-east-1:061051261798:key/6a187304-bad7-4d9a-9b24-75e6f9d5618f" `
+  -OcioAwsS3KmsArn "arn:aws:kms:us-east-1:061051261798:key/cdf2375d-caea-4571-af1c-623ce31c62c1" `
+  -OcioAwsDefaultKmsArn "arn:aws:kms:us-east-1:061051261798:key/f2a5f8d3-9cdd-4db2-8ec5-b693b419d854" `
+  -UseKms $true `
+  -RetainConnectInstance $true `
+  -DeployPipelines $true `
+  -CodeStarConnectionArn "arn:aws:codeconnections:us-east-1:647132523552:connection/6e97110f-d140-41fa-b8d5-71789cdb95fc" `
+  -RepositoryFullName "OCFO/Ocio_Aws_Connect" `
+  -RepositoryBranch "test-connect" `
+  -AwsProfile "ocfo_test"

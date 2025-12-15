@@ -1,10 +1,30 @@
-from typing import Dict
+from __future__ import annotations
+
+from typing import Dict, Iterable, List
 
 import aws_cdk as cdk
 from aws_cdk import Stack, aws_connect as connect, aws_ssm as ssm
 
 
+def _nyc_schedule(start_hour: int, start_minute: int, end_hour: int, end_minute: int) -> List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty]:
+    """Helper to build a Monday–Friday schedule."""
+    props: List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty] = []
+    for day in ("MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"):
+        props.append(
+            connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                day=day,
+                start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=start_hour, minutes=start_minute),
+                end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=end_hour, minutes=end_minute),
+            )
+        )
+    return props
+
+
 class HoursStack(Stack):
+    """Creates only the hours-of-operation resources needed for a given project profile."""
+
+    _ALL_KEYS = frozenset({"ccu", "ccu_callback", "oft", "oft_callback", "ocio", "ocio_callback"})
+
     def __init__(
         self,
         scope: cdk.App,
@@ -13,6 +33,7 @@ class HoursStack(Stack):
         project: str,
         environment_name: str,
         connect_instance_arn_ssm_param: str,
+        enabled_hours: Iterable[str] | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -24,200 +45,112 @@ class HoursStack(Stack):
             simple_name=False,
         ).string_value
 
-        # Simplified business hours definitions matching what flows expect
-        self.ccu_hours = connect.CfnHoursOfOperation(
-            self,
-            "CcuHours",
-            instance_arn=instance_arn,
-            config=[
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="MONDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=15),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="TUESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=15),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="WEDNESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=15),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="THURSDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=15),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="FRIDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=15),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-            ],
-            name=f"{project}-{environment_name}-ccu-hours",
-            time_zone="America/New_York",
-        )
+        requested_hours = set(enabled_hours or self._ALL_KEYS)
+        unknown = requested_hours - self._ALL_KEYS
+        if unknown:
+            raise ValueError(f"Unsupported hours keys requested: {', '.join(sorted(unknown))}")
 
-        # OFT hours differ slightly (8:00 AM – 4:30 PM)
-        self.oft_hours = connect.CfnHoursOfOperation(
-            self,
-            "OftHours",
-            instance_arn=instance_arn,
-            config=[
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="MONDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="TUESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="WEDNESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="THURSDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="FRIDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-            ],
-            name=f"{project}-{environment_name}-oft-hours",
-            time_zone="America/New_York",
-        )
+        self.hours_param_names: Dict[str, str] = {}
+        self.hours_id_param_names: Dict[str, str] = {}
+        self.hours_arn_by_key: Dict[str, str] = {}
 
-        self.ccu_hours_param = ssm.StringParameter(
-            self,
-            "CcuHoursParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/ccu",
-            string_value=self.ccu_hours.attr_hours_of_operation_arn,
-        )
-        self.ccu_hours_id_param = ssm.StringParameter(
-            self,
-            "CcuHoursIdParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/ccu/id",
-            string_value=self.ccu_hours.ref,
-        )
-        self.oft_hours_param = ssm.StringParameter(
-            self,
-            "OftHoursParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/oft",
-            string_value=self.oft_hours.attr_hours_of_operation_arn,
-        )
-        self.oft_hours_id_param = ssm.StringParameter(
-            self,
-            "OftHoursIdParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/oft/id",
-            string_value=self.oft_hours.ref,
-        )
+        def _ssm_path(suffix: str) -> str:
+            return f"/connect/{project}/{environment_name}/{suffix}"
 
-        # OCIO Service Desk hours (8:00 AM – 5:00 PM)
-        self.ocio_hours = connect.CfnHoursOfOperation(
-            self,
-            "OcioHours",
-            instance_arn=instance_arn,
-            config=[
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="MONDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=17, minutes=0),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="TUESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=17, minutes=0),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="WEDNESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=17, minutes=0),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="THURSDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=17, minutes=0),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="FRIDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=17, minutes=0),
-                ),
-            ],
-            name=f"{project}-{environment_name}-ocio-hours",
-            time_zone="America/New_York",
-        )
+        def _create_hours(
+            *,
+            key: str,
+            logical_id: str,
+            display_name: str,
+            ssm_suffix: str,
+            config: List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty],
+            time_zone: str = "America/New_York",
+        ) -> connect.CfnHoursOfOperation:
+            resource = connect.CfnHoursOfOperation(
+                self,
+                logical_id,
+                instance_arn=instance_arn,
+                name=display_name,
+                config=config,
+                time_zone=time_zone,
+            )
+            arn_param = ssm.StringParameter(
+                self,
+                f"{logical_id}ArnParam",
+                parameter_name=_ssm_path(ssm_suffix),
+                string_value=resource.attr_hours_of_operation_arn,
+            )
+            id_param = ssm.StringParameter(
+                self,
+                f"{logical_id}IdParam",
+                parameter_name=_ssm_path(f"{ssm_suffix}/id"),
+                string_value=resource.ref,
+            )
+            self.hours_param_names[key] = arn_param.parameter_name
+            self.hours_id_param_names[key] = id_param.parameter_name
+            self.hours_arn_by_key[key] = resource.attr_hours_of_operation_arn
+            return resource
 
-        self.ocio_hours_param = ssm.StringParameter(
-            self,
-            "OcioHoursParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/ocio",
-            string_value=self.ocio_hours.attr_hours_of_operation_arn,
-        )
-        self.ocio_hours_id_param = ssm.StringParameter(
-            self,
-            "OcioHoursIdParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/ocio/id",
-            string_value=self.ocio_hours.ref,
-        )
+        # CCU weekday hours (08:15–16:30 ET)
+        self.ccu_hours = None
+        if "ccu" in requested_hours:
+            self.ccu_hours = _create_hours(
+                key="ccu",
+                logical_id="CcuHours",
+                display_name="CCU-Hours",
+                ssm_suffix="hours/ccu",
+                config=_nyc_schedule(8, 15, 16, 30),
+            )
 
-        # OFT-Unclaimed Property - Callback Hours (used by OFT Customer Queue flow)
-        # Same hours as OFT but may differ in practice - using same config for now
-        self.oft_callback_hours = connect.CfnHoursOfOperation(
-            self,
-            "OftCallbackHours",
-            instance_arn=instance_arn,
-            config=[
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="MONDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="TUESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="WEDNESDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="THURSDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-                connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
-                    day="FRIDAY",
-                    start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=8, minutes=0),
-                    end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(hours=16, minutes=30),
-                ),
-            ],
-            name=f"{project}-{environment_name}-oft-callback-hours",
-            time_zone="America/New_York",
-        )
+        self.ccu_callback_hours = None
+        if "ccu_callback" in requested_hours:
+            self.ccu_callback_hours = _create_hours(
+                key="ccu_callback",
+                logical_id="CcuCallbackHours",
+                display_name="CCU-Callback-Hours",
+                ssm_suffix="hours/ccu/callback",
+                config=_nyc_schedule(8, 15, 16, 30),
+            )
 
-        self.oft_callback_hours_param = ssm.StringParameter(
-            self,
-            "OftCallbackHoursParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/oft/callback",
-            string_value=self.oft_callback_hours.attr_hours_of_operation_arn,
-        )
-        self.oft_callback_hours_id_param = ssm.StringParameter(
-            self,
-            "OftCallbackHoursIdParam",
-            parameter_name=f"/connect/{project}/{environment_name}/hours/oft/callback/id",
-            string_value=self.oft_callback_hours.ref,
-        )
+        # OFT weekday hours (08:00–16:30 ET)
+        self.oft_hours = None
+        if "oft" in requested_hours:
+            self.oft_hours = _create_hours(
+                key="oft",
+                logical_id="OftHours",
+                display_name="OFT-Hours",
+                ssm_suffix="hours/oft",
+                config=_nyc_schedule(8, 0, 16, 30),
+            )
 
+        self.oft_callback_hours = None
+        if "oft_callback" in requested_hours:
+            self.oft_callback_hours = _create_hours(
+                key="oft_callback",
+                logical_id="OftCallbackHours",
+                display_name="OFT-Callback-Hours",
+                ssm_suffix="hours/oft/callback",
+                config=_nyc_schedule(8, 0, 16, 30),
+            )
+
+        # OCIO Service Desk weekday hours (08:00–17:00 ET)
+        self.ocio_hours = None
+        if "ocio" in requested_hours:
+            self.ocio_hours = _create_hours(
+                key="ocio",
+                logical_id="OcioHours",
+                display_name="OCIO-Hours",
+                ssm_suffix="hours/ocio",
+                config=_nyc_schedule(8, 0, 17, 0),
+            )
+
+        self.ocio_callback_hours = None
+        if "ocio_callback" in requested_hours:
+            self.ocio_callback_hours = _create_hours(
+                key="ocio_callback",
+                logical_id="OcioCallbackHours",
+                display_name="OCIO-Callback-Hours",
+                ssm_suffix="hours/ocio/callback",
+                config=_nyc_schedule(8, 0, 17, 0),
+            )
 
