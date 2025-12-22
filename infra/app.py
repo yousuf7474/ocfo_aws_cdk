@@ -63,12 +63,12 @@ retain_connect_instance = _parse_bool(
     default=False,
 )
 
-# Define the 4 Connect instances to deploy (test environment)
+# Define the 4 Connect instances to deploy (dev environment)
 connect_instances = [
-    "otr-aws-test",
-    "ofos-aws-test",
-    "oft-aws-test",
-    "ocio-aws-test",
+    "otr-aws-dev",
+    "ofos-aws-dev",
+    "oft-aws-dev",
+    "ocio-aws-dev",
 ]
 
 # Check if we should deploy pipelines or just core stacks
