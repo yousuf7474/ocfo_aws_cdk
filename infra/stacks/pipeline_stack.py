@@ -130,7 +130,6 @@ class PipelineStack(Stack):
                 "python -m venv .venv",
                 ". .venv/bin/activate",
                 "python -m pip install --upgrade pip",
-                "pip install -r requirements.txt",
                 "cd infra",
                 "pip install -r requirements.txt",
                 "npm install -g aws-cdk@2",
