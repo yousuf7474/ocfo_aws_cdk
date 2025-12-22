@@ -140,6 +140,8 @@ class PipelineStack(Stack):
                         "ssm:GetParameters",
                         "ssm:GetParametersByPath",
                         "ssm:DescribeParameters",
+                        # Allow Connect instance lookups during synthesis
+                        "connect:ListInstances"
                     ],
                     resources=["*"],
                 ),
