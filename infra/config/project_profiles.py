@@ -59,9 +59,20 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             ),
         ),
         queue_whitelist=frozenset({"DIFSGeneralQueue", "DIFS_CallbackQueue", "BasicQueue"}),
-        hours_whitelist=frozenset({"ccu", "ccu_callback"}),
-        lex_alias_whitelist=frozenset({"lex_qic_difs", "lex_callback_alias"}),
-        lambda_whitelist=CORE_LAMBDAS | SHARED_SMS_LAMBDAS | frozenset({"connect-qic-dynamic-agent"}),
+        hours_whitelist=frozenset({"ccu", "ccu_callback", "difs", "difs_callback"}),
+        lex_alias_whitelist=frozenset({
+            # OFOS-DIFS Lex bots (domain-specific)
+            "lex_ofos_difs_menu",
+            "lex_ofos_difs_faq",
+            "lex_ofos_difs_callback",
+            "lex_ofos_difs_survey",
+            "lex_ofos_difs_sms",
+        }),
+        lambda_whitelist=CORE_LAMBDAS | SHARED_SMS_LAMBDAS | frozenset({
+            "connect-qic-dynamic-agent",
+            "phone-number-validation",
+            "phone-number-validation-sms",
+        }),
     ),
     "oft.aws": ProjectProfile(
         project_name="oft.aws",
@@ -96,16 +107,21 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
         hours_whitelist=frozenset({"ccu", "ccu_callback", "oft", "oft_callback"}),
         lex_alias_whitelist=frozenset(
             {
-                "lex_ccu_main_menu",
-                "lex_ccu_main_menu_es",
-                "lex_ccu_faq_alias",
-                "lex_ccu_faq_es_alias",
-                "lex_language_selection",
-                "lex_oft_menu_alias",
-                "lex_get_letter_id",
-                "lex_reference_number_en",
-                "lex_reference_number_es",
-                "lex_callback_alias",
+                # OFT-CCU Lex bots (domain-specific)
+                "lex_oft_ccu_faq",
+                "lex_oft_ccu_reference_number",
+                "lex_oft_ccu_language",
+                "lex_oft_ccu_menu",
+                "lex_oft_ccu_callback",
+                "lex_oft_ccu_survey",
+                # OFT-UProperty Lex bots (domain-specific)
+                "lex_oft_uproperty_menu",
+                "lex_oft_uproperty_letters_submenu",
+                "lex_oft_uproperty_getletterid",
+                "lex_oft_uproperty_callback",
+                "lex_oft_uproperty_survey",
+                "lex_oft_uproperty_sms",
+                "lex_oft_uproperty_sms_agent",
             }
         ),
         lambda_whitelist=CORE_LAMBDAS
@@ -114,6 +130,8 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             {
                 "connect-qic-dynamic-agent",
                 "dc-ocfo-callrecording-controls",
+                "phone-number-validation",
+                "phone-number-validation-sms",
             }
         ),
     ),
@@ -137,14 +155,18 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "BasicQueue",
             }
         ),
-        hours_whitelist=frozenset({"ocio", "ocio_callback"}),
+        hours_whitelist=frozenset({"ocio", "ocio_callback", "sd_callback"}),
         lex_alias_whitelist=frozenset(
             {
-                "lex_qic_service_desk",
-                "lex_sd_main_menu",
-                "lex_sd_other_help",
-                "lex_sd_ticket_details",
-                "lex_callback_alias",
+                # OCIO-SD Lex bots (domain-specific)
+                "lex_ocio_sd_menu",
+                "lex_ocio_sd_faq",
+                "lex_ocio_sd_ticket_details",
+                "lex_ocio_sd_other_help",
+                "lex_ocio_sd_ticket_status",
+                "lex_ocio_sd_callback",
+                "lex_ocio_sd_survey",
+                "lex_ocio_sd_sms",
             }
         ),
         lambda_whitelist=CORE_LAMBDAS
@@ -157,6 +179,9 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "sc-ocfo-dev-vip-check-lambda",
                 "ocfo-dc-cdk-dev-zendesk-ticket-status-check-lambda",
                 "dc-ocfo-zendesk-ticket-creation-lambda-test",
+                "ad-integration-api",
+                "phone-number-validation",
+                "phone-number-validation-sms",
             }
         ),
     ),

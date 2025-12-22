@@ -8,13 +8,24 @@ lex = boto3.client("lexv2-models")
 
 def _list_intent_ids(bot_id: str, locale_id: str) -> Dict[str, str]:
     intent_map: Dict[str, str] = {}
-    paginator = lex.get_paginator("list_intents")
-    for page in paginator.paginate(botId=bot_id, botVersion="DRAFT", localeId=locale_id):
+    next_token = None
+    while True:
+        args = {
+            "botId": bot_id,
+            "botVersion": "DRAFT",
+            "localeId": locale_id,
+        }
+        if next_token:
+            args["nextToken"] = next_token
+        page = lex.list_intents(**args)
         for summary in page.get("intentSummaries", []):
             name = summary.get("intentName")
             intent_id = summary.get("intentId")
             if name and intent_id:
                 intent_map[name] = intent_id
+        next_token = page.get("nextToken")
+        if not next_token:
+            break
     return intent_map
 
 
@@ -36,22 +47,32 @@ def _update_intent(bot_id: str, intent_id: str, locale_id: str, intent_name: str
         model_config["modelArn"] = model_arn
         qna_config["bedrockModelConfiguration"] = model_config
 
-    lex.update_intent(
-        botId=bot_id,
-        botVersion="DRAFT",
-        intentId=intent_id,
-        intentName=intent_name,
-        localeId=locale_id,
-        description=current.get("description"),
-        dialogCodeHook=current.get("dialogCodeHook"),
-        fulfillmentCodeHook=current.get("fulfillmentCodeHook"),
-        intentClosingSetting=current.get("intentClosingSetting"),
-        intentConfirmationSetting=current.get("intentConfirmationSetting"),
-        parentIntentSignature=current.get("parentIntentSignature"),
-        qnAIntentConfiguration=qna_config,
-        sampleUtterances=current.get("sampleUtterances"),
-        slotPriorities=current.get("slotPriorities"),
-    )
+    # Build update params, only including optional fields if they have values
+    update_params = {
+        "botId": bot_id,
+        "botVersion": "DRAFT",
+        "intentId": intent_id,
+        "intentName": intent_name,
+        "localeId": locale_id,
+        "qnAIntentConfiguration": qna_config,
+    }
+    # Optional fields - only include if present (boto3 rejects None values)
+    optional_fields = [
+        "description",
+        "dialogCodeHook",
+        "fulfillmentCodeHook",
+        "intentClosingSetting",
+        "intentConfirmationSetting",
+        "parentIntentSignature",
+        "sampleUtterances",
+        "slotPriorities",
+    ]
+    for field in optional_fields:
+        value = current.get(field)
+        if value is not None:
+            update_params[field] = value
+
+    lex.update_intent(**update_params)
 
 
 def handler(event, _context):

@@ -23,7 +23,13 @@ def _nyc_schedule(start_hour: int, start_minute: int, end_hour: int, end_minute:
 class HoursStack(Stack):
     """Creates only the hours-of-operation resources needed for a given project profile."""
 
-    _ALL_KEYS = frozenset({"ccu", "ccu_callback", "oft", "oft_callback", "ocio", "ocio_callback"})
+    _ALL_KEYS = frozenset({
+        "ccu", "ccu_callback",
+        "oft", "oft_callback",
+        "ocio", "ocio_callback",
+        "difs", "difs_callback",
+        "sd_callback",
+    })
 
     def __init__(
         self,
@@ -45,7 +51,9 @@ class HoursStack(Stack):
             simple_name=False,
         ).string_value
 
-        requested_hours = set(enabled_hours or self._ALL_KEYS)
+        # Use provided whitelist if it's not None, otherwise default to all hours
+        # Note: Empty iterable means "no hours" - don't confuse with None (all hours)
+        requested_hours = set(enabled_hours if enabled_hours is not None else self._ALL_KEYS)
         unknown = requested_hours - self._ALL_KEYS
         if unknown:
             raise ValueError(f"Unsupported hours keys requested: {', '.join(sorted(unknown))}")
@@ -151,6 +159,38 @@ class HoursStack(Stack):
                 logical_id="OcioCallbackHours",
                 display_name="OCIO-Callback-Hours",
                 ssm_suffix="hours/ocio/callback",
+                config=_nyc_schedule(8, 0, 17, 0),
+            )
+
+        # DIFS weekday hours (08:30–16:30 ET)
+        self.difs_hours = None
+        if "difs" in requested_hours:
+            self.difs_hours = _create_hours(
+                key="difs",
+                logical_id="DifsHours",
+                display_name="DIFS-Hours",
+                ssm_suffix="hours/difs",
+                config=_nyc_schedule(8, 30, 16, 30),
+            )
+
+        self.difs_callback_hours = None
+        if "difs_callback" in requested_hours:
+            self.difs_callback_hours = _create_hours(
+                key="difs_callback",
+                logical_id="DifsCallbackHours",
+                display_name="DIFS-Callback-Hours",
+                ssm_suffix="hours/difs/callback",
+                config=_nyc_schedule(8, 30, 16, 30),
+            )
+
+        # Service Desk Callback hours (alias for ocio_callback, same schedule)
+        self.sd_callback_hours = None
+        if "sd_callback" in requested_hours:
+            self.sd_callback_hours = _create_hours(
+                key="sd_callback",
+                logical_id="SdCallbackHours",
+                display_name="SD-Callback-Hours",
+                ssm_suffix="hours/sd/callback",
                 config=_nyc_schedule(8, 0, 17, 0),
             )
 

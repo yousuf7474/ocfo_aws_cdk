@@ -1,14 +1,11 @@
 import json
 import os
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
+import boto3
+from botocore.exceptions import ClientError
 import aws_cdk as cdk
-from aws_cdk import Stage, Environment
-try:
-    from botocore.session import Session  # type: ignore
-except ImportError:  # pragma: no cover
-    Session = None  # type: ignore
-
+from aws_cdk import Stage, Stack, custom_resources as cr
 try:
     from config.project_profiles import ProjectProfile
 except ImportError:  # pragma: no cover - fallback when executing as package
@@ -18,7 +15,6 @@ try:
 except ImportError:  # pragma: no cover
     from infra.config.domain_resources import get_domain_resources  # type: ignore
 
-from .core_stack import CoreStack
 from .hours_stack import HoursStack
 from .queues_stack import QueuesStack
 from .modules_stack import ModulesStack
@@ -27,38 +23,125 @@ from .contact_flows_stack import ContactFlowsStack
 from .dynamodb_stack import DynamoDbStack
 from .lambda_stack import LambdaStack
 from .external_refs_stack import ExternalRefsStack
-from .bedrock_kb_stack import BedrockKnowledgeBaseStack
+# from .bedrock_kb_stack import BedrockKnowledgeBaseStack
 try:
     from ..utils.flow_inventory import find_lambda_function_names_in_flows
 except ImportError:
     from utils.flow_inventory import find_lambda_function_names_in_flows  # type: ignore
 
 try:
-    from ..config.lex_specs import iter_alias_specs
+    from ..config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain
 except ImportError:
     try:
-        from infra.config.lex_specs import iter_alias_specs  # type: ignore
+        from infra.config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain  # type: ignore
     except ImportError:
-        from config.lex_specs import iter_alias_specs  # type: ignore
+        from config.lex_specs import iter_alias_specs, iter_alias_specs_for_domain  # type: ignore
 
 
-def _lookup_existing_connect_instance(instance_alias: str, region: str) -> tuple[str, str]:
-    if Session is None:
-        raise RuntimeError("botocore is required to look up existing Amazon Connect instances.")
-    session = Session()
-    client = session.create_client("connect", region_name=region)
-    paginator = client.get_paginator("list_instances")
-    for page in paginator.paginate():
-        for summary in page.get("InstanceSummaryList", []):
-            if summary.get("InstanceAlias") == instance_alias:
-                instance_id = summary.get("Id")
-                instance_arn = summary.get("Arn")
-                if not instance_id or not instance_arn:
-                    break
-                return instance_id, instance_arn
-    raise ValueError(
-        f"Unable to locate existing Amazon Connect instance with alias '{instance_alias}' in region '{region}'."
-    )
+# Cache for SSM parameters to avoid repeated API calls during CDK synthesis
+_SSM_CACHE: Dict[str, Optional[str]] = {}
+_SSM_CLIENT = None
+
+
+def _get_ssm_client():
+    """Get or create a cached SSM client."""
+    global _SSM_CLIENT
+    if _SSM_CLIENT is None:
+        region = os.getenv("AWS_REGION") or os.getenv("CDK_DEFAULT_REGION")
+        profile = os.getenv("AWS_PROFILE")
+        
+        session_kwargs = {}
+        if profile:
+            session_kwargs["profile_name"] = profile
+        if region:
+            session_kwargs["region_name"] = region
+        
+        session = boto3.Session(**session_kwargs)
+        _SSM_CLIENT = session.client("ssm")
+    return _SSM_CLIENT
+
+
+def _get_ssm_parameter(param_name: str, region: Optional[str] = None, profile: Optional[str] = None) -> Optional[str]:
+    """Fetch a parameter value from SSM Parameter Store (with caching)."""
+    # Check cache first
+    if param_name in _SSM_CACHE:
+        return _SSM_CACHE[param_name]
+    
+    try:
+        ssm = _get_ssm_client()
+        response = ssm.get_parameter(Name=param_name, WithDecryption=True)
+        value = response["Parameter"]["Value"]
+        _SSM_CACHE[param_name] = value
+        return value
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ParameterNotFound":
+            _SSM_CACHE[param_name] = None
+            return None
+        raise
+
+
+def _get_connect_instance_from_ssm(project: str, environment_name: str) -> tuple[Optional[str], Optional[str]]:
+    """Fetch Connect instance ID and ARN from SSM parameters."""
+    id_param = f"/connect/{project}/{environment_name}/instance/id"
+    arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+    
+    instance_id = _get_ssm_parameter(id_param)
+    instance_arn = _get_ssm_parameter(arn_param)
+    
+    return instance_id, instance_arn
+
+
+def _get_basic_queue_arn_from_ssm(project: str, environment_name: str) -> Optional[str]:
+    """Fetch BasicQueue ARN from SSM parameter."""
+    param_name = f"/connect/{project}/{environment_name}/queue/BasicQueue/arn"
+    return _get_ssm_parameter(param_name)
+
+
+class InstanceParamsStack(Stack):
+    """Ensures Connect instance ID/ARN parameters are present/updated in SSM."""
+
+    def __init__(
+        self,
+        scope: cdk.App | Stage,
+        construct_id: str,
+        *,
+        project: str,
+        environment_name: str,
+        connect_instance_id: str,
+        connect_instance_arn: str,
+        **kwargs,
+    ) -> None:
+        super().__init__(scope, construct_id, **kwargs)
+
+        id_param = f"/connect/{project}/{environment_name}/instance/id"
+        arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+
+        def _upsert_param(logical_id: str, name: str, value: str) -> None:
+            cr.AwsCustomResource(
+                self,
+                logical_id,
+                on_create=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                on_update=cr.AwsSdkCall(
+                    service="SSM",
+                    action="putParameter",
+                    parameters={"Name": name, "Value": value, "Type": "String", "Overwrite": True},
+                    physical_resource_id=cr.PhysicalResourceId.of(f"{name}-param"),
+                ),
+                policy=cr.AwsCustomResourcePolicy.from_sdk_calls(
+                    resources=cr.AwsCustomResourcePolicy.ANY_RESOURCE
+                ),
+            )
+
+        _upsert_param("ConnectInstanceIdParamWriter", id_param, connect_instance_id)
+        _upsert_param("ConnectInstanceArnParamWriter", arn_param, connect_instance_arn)
+
+        self.connect_instance_id_param = id_param
+        self.connect_instance_arn_param = arn_param
 
 
 class DeployStage(Stage):
@@ -70,7 +153,7 @@ class DeployStage(Stage):
         project: str,
         environment_name: str,
         project_profile: ProjectProfile,
-        stack_name_prefix: str,
+        stack_prefix: str,
         domain: str,
         use_kms: bool,
         retain_connect_instance: bool,
@@ -79,11 +162,8 @@ class DeployStage(Stage):
         **kwargs,
     ) -> None:
         super().__init__(scope, id, **kwargs)
-
-        stack_prefix = stack_name_prefix
-        stage_region = self.region
-        if cdk.Token.is_unresolved(stage_region):
-            stage_region = os.getenv("CDK_DEFAULT_REGION") or os.getenv("AWS_REGION") or "us-east-1"
+        # Kept for API compatibility; Connect instance is managed externally
+        self._retain_connect_instance = retain_connect_instance
 
         def load_flow(path: str) -> Dict[str, Any]:
             with open(path, "r", encoding="utf-8") as f:
@@ -142,55 +222,82 @@ class DeployStage(Stage):
             _register_flow_origin(logical_name, relative_path)
             return load_flow(abs_path)
 
-        # Core stack
-        existing_instance_id = None
-        existing_instance_arn = None
-        if project in {"ocio-aws", "oft-aws"}:
-            alias = f"{project}-{environment_name}"
-            existing_instance_id, existing_instance_arn = _lookup_existing_connect_instance(alias, stage_region)
+        # Connect instance references - fetch from SSM (primary) or fall back to env vars
+        instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
+        
+        # Try SSM first for Connect instance ID and ARN
+        connect_instance_id, connect_instance_arn = _get_connect_instance_from_ssm(project, environment_name)
+        
+        if not connect_instance_id or not connect_instance_arn:
+            # Fall back to environment variables if SSM params don't exist
+            env_id = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ID")
+            env_arn = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
+            if env_id and env_arn:
+                print(f"[DeployStage] Connect instance for {project}/{environment_name} not found in SSM, using env vars")
+                connect_instance_id = env_id
+                connect_instance_arn = env_arn
+            else:
+                raise ValueError(
+                    f"Connect instance ID/ARN for '{project}/{environment_name}' not found in SSM "
+                    f"(checked /connect/{project}/{environment_name}/instance/id and /connect/{project}/{environment_name}/instance/arn). "
+                    f"Please ensure the SSM parameters exist or set environment variables "
+                    f"{instance_identifier}_CONNECT_INSTANCE_ID and {instance_identifier}_CONNECT_INSTANCE_ARN."
+                )
+        else:
+            print(f"[DeployStage] Using Connect instance from SSM for {project}/{environment_name}: {connect_instance_id}")
+        
+        # Try SSM first for BasicQueue ARN
+        precreated_basic_queue_arn = _get_basic_queue_arn_from_ssm(project, environment_name)
+        if not precreated_basic_queue_arn:
+            # Fall back to environment variable
+            basic_queue_env_var = f"{instance_identifier}_BASIC_QUEUE_ARN"
+            precreated_basic_queue_arn = os.getenv(basic_queue_env_var)
+            if precreated_basic_queue_arn:
+                print(f"[DeployStage] BasicQueue ARN for {project}/{environment_name} not found in SSM, using env var")
+        else:
+            print(f"[DeployStage] Using BasicQueue ARN from SSM for {project}/{environment_name}")
 
-        core = CoreStack(
+        # SSM parameter paths for Connect instance
+        connect_instance_id_param = f"/connect/{project}/{environment_name}/instance/id"
+        connect_instance_arn_param = f"/connect/{project}/{environment_name}/instance/arn"
+        
+        # Create/update SSM params only if values were provided (ensures they exist for other stacks)
+        instance_params = InstanceParamsStack(
             self,
-            f"{stack_prefix}-core",
-            stack_name=f"{stack_prefix}-core",
+            f"{stack_prefix}-instance-params",
             project=project,
             environment_name=environment_name,
-            use_kms=use_kms,
-            retain_connect_instance=retain_connect_instance,
-            s3_kms_key_arn=s3_kms_key_arn,
-            default_kms_key_arn=default_kms_key_arn,
-            existing_instance_id=existing_instance_id,
-            existing_instance_arn=existing_instance_arn,
+            connect_instance_id=connect_instance_id,
+            connect_instance_arn=connect_instance_arn,
         )
-        connect_instance_arn_param = core.connect_instance_arn_param.parameter_name
-        connect_instance_id_param = core.connect_instance_id_param.parameter_name
+
         # Hours
         hours = HoursStack(
             self,
             f"{stack_prefix}-hours",
-            stack_name=f"{stack_prefix}-hours",
+            stack_name=f"{stack_prefix}-connect-resources-hours",
             project=project,
             environment_name=environment_name,
             # Use literal SSM parameter path to avoid CFN Parameter Default intrinsics
             connect_instance_arn_ssm_param=connect_instance_arn_param,
             enabled_hours=profile.hours_whitelist,
         )
-        hours.add_dependency(core)
 
         # Queues
         queues = QueuesStack(
             self,
             f"{stack_prefix}-queues",
-            stack_name=f"{stack_prefix}-queues",
+            stack_name=f"{stack_prefix}-connect-resources-queues",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
             hours_arn_lookup=hours.hours_arn_by_key,
             queue_whitelist=profile.queue_whitelist,
+            precreated_queue_arns={"BasicQueue": precreated_basic_queue_arn} if precreated_basic_queue_arn else None,
         )
-        queues.add_dependency(core)
         # Ensure queues are created after hours so the SSM param exists
         queues.add_dependency(hours)
+        queues.add_dependency(instance_params)
 
         module_templates: Dict[str, Dict[str, Any]] = {}
         for logical_name, relative_path in domain_resources.module_files.items():
@@ -233,34 +340,19 @@ class DeployStage(Stage):
         _maybe_map("oft_callback")
         _maybe_map("ccu_callback")
         _maybe_map("ocio_callback", "sd_callback")
+        _maybe_map("difs")
+        _maybe_map("difs_callback")
+        _maybe_map("ocio")
 
         # In-queue
         inqueue = InQueueFlowStack(
             self,
             f"{stack_prefix}-inqueue",
-            stack_name=f"{stack_prefix}-inqueue",
+            stack_name=f"{stack_prefix}-connect-resources-inqueue",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
         )
-        inqueue.add_dependency(core)
-
-        knowledge_base_stack = None
-        knowledge_base_arns: Dict[str, str] = {}
-        if domain_resources.knowledge_bases:
-            knowledge_base_stack = BedrockKnowledgeBaseStack(
-                self,
-                f"{stack_prefix}-bedrock-kb",
-                stack_name=f"{stack_prefix}-bedrock-kb",
-                project=project,
-                environment_name=environment_name,
-                use_kms=use_kms,
-                s3_kms_key_arn=s3_kms_key_arn,
-                default_kms_key_arn=default_kms_key_arn,
-                knowledge_base_specs=domain_resources.knowledge_bases,
-            )
-            knowledge_base_stack.add_dependency(core)
-            knowledge_base_arns = dict(knowledge_base_stack.knowledge_base_arns_by_slug)
 
         # External references (existing resources published to SSM)
         survey_template = None
@@ -275,7 +367,7 @@ class DeployStage(Stage):
         external = ExternalRefsStack(
             self,
             f"{stack_prefix}-external-refs",
-            stack_name=f"{stack_prefix}-external-refs",
+            stack_name=f"{stack_prefix}-connect-resources-external-refs",
             project=project,
             environment_name=environment_name,
             domain=domain,
@@ -286,23 +378,18 @@ class DeployStage(Stage):
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
             lex_alias_whitelist=profile.lex_alias_whitelist,
-            knowledge_base_arns_by_slug=knowledge_base_arns,
         )
-        external.add_dependency(core)
-        if knowledge_base_stack:
-            external.add_dependency(knowledge_base_stack)
 
         # DynamoDB (for Lambda usage)
         ddb = DynamoDbStack(
             self,
             f"{stack_prefix}-ddb",
-            stack_name=f"{stack_prefix}-ddb",
+            stack_name=f"{stack_prefix}-connect-resources-ddb",
             project=project,
             environment_name=environment_name,
             use_kms=use_kms,
             default_kms_key_arn=default_kms_key_arn,
         )
-        ddb.add_dependency(core)
 
         # Lambda inside VPC (imported), with bundling and env vars
         # Discover any additional lambdas required by flows/modules
@@ -337,7 +424,7 @@ class DeployStage(Stage):
         lambda_stack = LambdaStack(
             self,
             f"{stack_prefix}-lambda",
-            stack_name=f"{stack_prefix}-lambda",
+            stack_name=f"{stack_prefix}-connect-resources-lambda",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -352,7 +439,6 @@ class DeployStage(Stage):
             enabled_lambda_names=profile.lambda_whitelist,
         )
         lambda_stack.add_dependency(ddb)
-        lambda_stack.add_dependency(core)
 
         vip_lambda_param_name = (
             lambda_stack.vip_lambda_param.parameter_name if lambda_stack.vip_lambda_param else None
@@ -365,7 +451,8 @@ class DeployStage(Stage):
         alias_params = external.lex_alias_params
         lex_arn_params: Dict[str, str] = {}
         lex_attribute_params: Dict[str, str] = {}
-        for _bot_spec, alias_spec in iter_alias_specs():
+        # Use domain-specific alias specs to avoid cross-domain key mismatches
+        for _bot_spec, alias_spec in iter_alias_specs_for_domain(domain_resources.slug):
             param_obj = alias_params.get(alias_spec.key)
             if not param_obj:
                 continue
@@ -376,13 +463,9 @@ class DeployStage(Stage):
             for attr in alias_spec.attribute_keys:
                 lex_attribute_params[attr] = param_name
 
-        required_aliases = set(profile.lex_alias_whitelist)
-        missing_aliases = sorted(alias for alias in required_aliases if alias not in alias_params)
-        if missing_aliases:
-            raise ValueError(
-                f"Domain '{domain_resources.slug}' requires Lex aliases {', '.join(missing_aliases)} "
-                "but they were not created for this deployment. Check lex_bots/ exports and profile configuration."
-            )
+        # Note: Lex aliases are deployed externally via deploy-lex-bots.ps1 script
+        # The SSM parameters are looked up by ExternalRefsStack from existing values
+        # If an alias is missing, deployment will fail when the SSM lookup fails
 
         modules = None
         module_lookup: Dict[str, str] = {}
@@ -392,7 +475,7 @@ class DeployStage(Stage):
             modules = ModulesStack(
                 self,
                 f"{stack_prefix}-modules",
-                stack_name=f"{stack_prefix}-modules",
+                stack_name=f"{stack_prefix}-connect-resources-modules",
                 project=project,
                 environment_name=environment_name,
                 connect_instance_arn_ssm_param=connect_instance_arn_param,
@@ -403,7 +486,7 @@ class DeployStage(Stage):
                 extra_modules=extra_modules,
                 lex_attribute_params=lex_attribute_params,
             )
-            modules.add_dependency(core)
+            modules.add_dependency(external)
             modules.add_dependency(lambda_stack)
             modules.add_dependency(queues)
 
@@ -579,7 +662,7 @@ class DeployStage(Stage):
         flows = ContactFlowsStack(
             self,
             f"{stack_prefix}-flows",
-            stack_name=f"{stack_prefix}-flows",
+            stack_name=f"{stack_prefix}-connect-resources-flows",
             project=project,
             environment_name=environment_name,
             connect_instance_arn_ssm_param=connect_instance_arn_param,

@@ -27,7 +27,7 @@ class PipelineStack(Stack):
         project: str,
         environment_name: str,
         project_profile: ProjectProfile,
-        stack_name_prefix: str,
+        stack_prefix: str,
         domain: str,
         code_connection_arn: str,
         repository_full_name: str,
@@ -81,6 +81,8 @@ class PipelineStack(Stack):
             "REPOSITORY_BRANCH": branch_name,
             "PROJECT": project,
             "ENVIRONMENT": environment_name,
+            # CRITICAL: Must set DEPLOY_PIPELINES=true so app.py produces correct stack names
+            "DEPLOY_PIPELINES": "true",
             # Network and local endpoints (used by stacks at synth time)
             "VPC_ID": os.getenv("VPC_ID", ""),
             "SUBNET_TYPE": os.getenv("SUBNET_TYPE", ""),
@@ -107,6 +109,19 @@ class PipelineStack(Stack):
                 upper_key = key.upper()
                 if upper_key.endswith("_S3_KMS_KEY_ARN") or upper_key.endswith("_DEFAULT_KMS_KEY_ARN"):
                     synth_env[upper_key] = value
+        # Always propagate existing Connect instance identifiers for every project/environment.
+        # These env vars are required because the CoreStack no longer creates Connect instances.
+        # Also propagate pre-created BasicQueue ARNs to avoid re-creating existing queues.
+        for key, value in os.environ.items():
+            if not value:
+                continue
+            upper_key = key.upper()
+            if (
+                upper_key.endswith("_CONNECT_INSTANCE_ID")
+                or upper_key.endswith("_CONNECT_INSTANCE_ARN")
+                or upper_key.endswith("_BASIC_QUEUE_ARN")
+            ):
+                synth_env[upper_key] = value
 
         synth = pipelines.CodeBuildStep(
             "Synth",
@@ -140,16 +155,20 @@ class PipelineStack(Stack):
                         "ssm:GetParameters",
                         "ssm:GetParametersByPath",
                         "ssm:DescribeParameters",
-                        # Allow Connect instance lookups during synthesis
-                        "connect:ListInstances",
-                        "ds:DescribeDirectories"
                     ],
                     resources=["*"],
                 ),
             ],
         )
 
-        pipeline = pipelines.CodePipeline(self, "Pipeline", synth=synth)
+        pipeline_name = f"{project}-{environment_name}-pipeline"
+        pipeline = pipelines.CodePipeline(
+            self,
+            "Pipeline",
+            synth=synth,
+            pipeline_name=pipeline_name,
+            self_mutation=False,  # prevent endless Build⇄UpdatePipeline churn; update pipeline via explicit deploy
+        )
         # Ensure pipeline waits for SLR attempt (or graceful noop)
         pipeline.node.add_dependency(ensure_cb_slr)
 
@@ -201,10 +220,10 @@ class PipelineStack(Stack):
         # Deploy stage (single environment dev per requirements)
         deploy = DeployStage(
             self,
-            stack_name_prefix,
+            f"{stack_prefix}-deploy",
             project=project,
             environment_name=environment_name,
-            stack_name_prefix=stack_name_prefix,
+            stack_prefix=stack_prefix,
             domain=domain,
             project_profile=project_profile,
             env=cdk.Environment(account=self.account, region=self.region),

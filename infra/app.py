@@ -9,7 +9,6 @@ try:
 except ImportError:  # pragma: no cover - fallback when running via package import
     from infra.config.project_profiles import require_profile  # type: ignore
 from stacks.pipeline_stack import PipelineStack
-from stacks.core_stack import CoreStack
 
 
 app = cdk.App()
@@ -64,12 +63,12 @@ retain_connect_instance = _parse_bool(
     default=False,
 )
 
-# Define the 4 Connect instances to deploy
+# Define the 4 Connect instances to deploy (test environment)
 connect_instances = [
-    "otr-aws-dev",
-    "ofos-aws-dev",
-    "oft-aws-dev",
-    "ocio-aws-dev",
+    "otr-aws-test",
+    "ofos-aws-test",
+    "oft-aws-test",
+    "ocio-aws-test",
 ]
 
 # Check if we should deploy pipelines or just core stacks
@@ -95,13 +94,13 @@ for instance_name in connect_instances:
     if instance_name.endswith(f"-{environment_name}"):
         base_project_name = instance_name[:-len(f"-{environment_name}")]
     
-    stack_project_id = _safe_stack_component(instance_name)
-    # For direct core stack deployment, use instance name as-is (already includes environment)
-    # For pipeline deployment, append environment name
-    if deploy_pipelines:
-        stack_name_prefix = f"{stack_project_id}-{environment_name}"
-    else:
-        stack_name_prefix = stack_project_id
+    # Use base_project_name for stack_project_id to avoid duplicate environment suffix
+    stack_project_id = _safe_stack_component(base_project_name)
+    # Base prefix used for logical IDs and resource-friendly names
+    # Always include environment_name to ensure unique stack names across environments
+    stack_prefix = f"{stack_project_id}-{environment_name}"
+    # Stack names should carry the connect-resources suffix; resources should not
+    stack_name_prefix = f"{stack_prefix}-connect-resources"
     
     domain_slug = instance_name.split("-", 1)[0]
     profile_key = f"{domain_slug}.aws"
@@ -110,11 +109,12 @@ for instance_name in connect_instances:
     PipelineStack(
         app,
         f"{stack_name_prefix}-pipeline",
+        stack_name=f"{stack_name_prefix}-pipeline",
         env=env,
         project=base_project_name,
         environment_name=environment_name,
         project_profile=project_profile,
-        stack_name_prefix=stack_name_prefix,
+        stack_prefix=stack_prefix,
         domain=domain_slug,
         code_connection_arn=require_env("CODESTAR_CONNECTION_ARN"),
         repository_full_name=require_env("REPOSITORY_FULL_NAME"),

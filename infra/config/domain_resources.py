@@ -94,14 +94,14 @@ DOMAIN_RESOURCES: Dict[str, DomainResources] = {
         ),
         knowledge_bases=(
             KnowledgeBaseSpec(
-                slug="oft-faq",
+                slug="oft",
                 description="OFT / CCU knowledge base powering FAQ Lex intents",
                 source_prefix="oft/faq",
                 embedding_model_arn="arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
             ),
         ),
         legacy_kb_arn_map={
-            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/MZ0GKXFUU4": "oft-faq",
+            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/MZ0GKXFUU4": "oft",
         },
     ),
     "ofos": DomainResources(
@@ -126,14 +126,14 @@ DOMAIN_RESOURCES: Dict[str, DomainResources] = {
         ),
         knowledge_bases=(
             KnowledgeBaseSpec(
-                slug="ofos-faq",
+                slug="ofos",
                 description="OFOS / DIFS FAQ knowledge base",
                 source_prefix="ofos/faq",
                 embedding_model_arn="arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
             ),
         ),
         legacy_kb_arn_map={
-            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/MSGZZGISQ1": "ofos-faq",
+            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/MSGZZGISQ1": "ofos",
         },
     ),
     "ocio": DomainResources(
@@ -162,14 +162,14 @@ DOMAIN_RESOURCES: Dict[str, DomainResources] = {
         ),
         knowledge_bases=(
             KnowledgeBaseSpec(
-                slug="ocio-faq",
+                slug="ocio",
                 description="OCIO Service Desk FAQ knowledge base",
                 source_prefix="ocio/faq",
                 embedding_model_arn="arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
             ),
         ),
         legacy_kb_arn_map={
-            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/EYNRIAGU2R": "ocio-faq",
+            "arn:aws:bedrock:us-east-1:538393771272:knowledge-base/EYNRIAGU2R": "ocio",
         },
     ),
     "otr": DomainResources(
@@ -180,6 +180,14 @@ DOMAIN_RESOURCES: Dict[str, DomainResources] = {
             "OCFO-Agent-Whisper-Flow": "connect_flows/otr/OCFO-Agent-Whisper-Flow.json",
         },
         survey_template=None,
+        knowledge_bases=(
+            KnowledgeBaseSpec(
+                slug="otr",
+                description="OTR knowledge base",
+                source_prefix="otr/faq",
+                embedding_model_arn="arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v2:0",
+            ),
+        ),
     ),
 }
 
