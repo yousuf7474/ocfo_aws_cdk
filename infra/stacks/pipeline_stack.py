@@ -141,7 +141,8 @@ class PipelineStack(Stack):
                         "ssm:GetParametersByPath",
                         "ssm:DescribeParameters",
                         # Allow Connect instance lookups during synthesis
-                        "connect:ListInstances"
+                        "connect:ListInstances",
+                        "ds:DescribeDirectories"
                     ],
                     resources=["*"],
                 ),
