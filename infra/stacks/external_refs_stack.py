@@ -16,6 +16,13 @@ import re
 from typing import Any, Dict, Iterable, Optional
 
 try:
+    import boto3
+    from botocore.exceptions import ClientError
+except ImportError:
+    boto3 = None
+    ClientError = None
+
+try:
     from config.domain_resources import get_domain_resources
 except ImportError:  # pragma: no cover - fallback when importing via package
     from infra.config.domain_resources import get_domain_resources  # type: ignore
@@ -105,6 +112,7 @@ class ExternalRefsStack(Stack):
 
         # =====================================================================
         # Lex Alias Parameters - Look up from SSM (deployed by deploy-lex-bots.ps1)
+        # Note: Parameters are optional - if they don't exist, they're skipped
         # =====================================================================
         self.lex_alias_params: Dict[str, ssm.IStringParameter] = {}
 
@@ -112,6 +120,25 @@ class ExternalRefsStack(Stack):
 
         # Get domain-specific Lex bot specs to know which SSM params to look up
         domain_bot_specs = get_lex_bot_specs_for_domain(domain)
+
+        # Helper function to check if SSM parameter exists
+        def _ssm_parameter_exists(param_path: str) -> bool:
+            """Check if an SSM parameter exists at synthesis time."""
+            if not boto3:
+                # If boto3 is not available, assume parameter exists (will fail at deploy time if not)
+                return True
+            try:
+                ssm_client = boto3.client("ssm", region_name=self.region)
+                ssm_client.get_parameter(Name=param_path)
+                return True
+            except ClientError as e:
+                if e.response["Error"]["Code"] == "ParameterNotFound":
+                    return False
+                # For other errors, assume it exists (will fail at deploy time if not)
+                return True
+            except Exception:
+                # If we can't check (e.g., no credentials), assume it exists
+                return True
 
         for bot_spec in domain_bot_specs:
             alias_specs = (
@@ -123,6 +150,12 @@ class ExternalRefsStack(Stack):
                 # SSM parameter path matches what deploy-lex-bots.ps1 creates
                 param_name = alias_spec.param_suffix.lstrip("/")
                 ssm_param_path = f"/connect/{project}/{environment_name}/{param_name}"
+                
+                # Check if parameter exists before trying to reference it
+                if not _ssm_parameter_exists(ssm_param_path):
+                    print(f"Warning: Lex alias parameter '{ssm_param_path}' not found. Skipping. "
+                          f"Deploy Lex bots first or create the parameter manually.")
+                    continue
                 
                 # Look up existing SSM parameter (created by deploy-lex-bots.ps1)
                 param = ssm.StringParameter.from_string_parameter_name(
