@@ -81,20 +81,85 @@ def _get_ssm_parameter(param_name: str, region: Optional[str] = None, profile: O
 
 
 def _get_connect_instance_from_ssm(project: str, environment_name: str) -> tuple[Optional[str], Optional[str]]:
-    """Fetch Connect instance ID and ARN from SSM parameters."""
+    """Fetch Connect instance ID and ARN from SSM parameters, with fallback to env vars and auto-creation."""
     id_param = f"/connect/{project}/{environment_name}/instance/id"
     arn_param = f"/connect/{project}/{environment_name}/instance/arn"
     
     instance_id = _get_ssm_parameter(id_param)
     instance_arn = _get_ssm_parameter(arn_param)
     
+    # If SSM parameters don't exist, check environment variables and create SSM parameters
+    if not instance_id or not instance_arn:
+        instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
+        env_id = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ID")
+        env_arn = os.getenv(f"{instance_identifier}_CONNECT_INSTANCE_ARN")
+        
+        if env_id and env_arn:
+            print(f"[DeployStage] SSM parameters not found for {project}/{environment_name}, creating from env vars")
+            try:
+                ssm_client = _get_ssm_client()
+                # Create the parameters synchronously so they exist for CloudFormation
+                if not instance_id:
+                    ssm_client.put_parameter(
+                        Name=id_param,
+                        Value=env_id,
+                        Type="String",
+                        Overwrite=True,
+                        Description=f"Connect instance ID for {project}/{environment_name} (created from env var)"
+                    )
+                    print(f"[DeployStage] Created SSM parameter: {id_param}")
+                if not instance_arn:
+                    ssm_client.put_parameter(
+                        Name=arn_param,
+                        Value=env_arn,
+                        Type="String",
+                        Overwrite=True,
+                        Description=f"Connect instance ARN for {project}/{environment_name} (created from env var)"
+                    )
+                    print(f"[DeployStage] Created SSM parameter: {arn_param}")
+                # Update cache
+                _SSM_CACHE[id_param] = env_id
+                _SSM_CACHE[arn_param] = env_arn
+                return env_id, env_arn
+            except Exception as e:
+                print(f"[DeployStage] Warning: Could not create SSM parameters from env vars: {e}")
+                # Return env vars anyway - InstanceParamsStack will create them during deployment
+                return env_id, env_arn
+    
     return instance_id, instance_arn
 
 
 def _get_basic_queue_arn_from_ssm(project: str, environment_name: str) -> Optional[str]:
-    """Fetch BasicQueue ARN from SSM parameter."""
+    """Fetch BasicQueue ARN from SSM parameter, with fallback to env vars and auto-creation."""
     param_name = f"/connect/{project}/{environment_name}/queue/BasicQueue/arn"
-    return _get_ssm_parameter(param_name)
+    queue_arn = _get_ssm_parameter(param_name)
+    
+    # If SSM parameter doesn't exist, check environment variable and create SSM parameter
+    if not queue_arn:
+        instance_identifier = f"{project}-{environment_name}".replace("-", "_").upper()
+        env_queue_arn = os.getenv(f"{instance_identifier}_BASIC_QUEUE_ARN")
+        
+        if env_queue_arn:
+            print(f"[DeployStage] BasicQueue SSM parameter not found for {project}/{environment_name}, creating from env var")
+            try:
+                ssm_client = _get_ssm_client()
+                ssm_client.put_parameter(
+                    Name=param_name,
+                    Value=env_queue_arn,
+                    Type="String",
+                    Overwrite=True,
+                    Description=f"BasicQueue ARN for {project}/{environment_name} (created from env var)"
+                )
+                print(f"[DeployStage] Created SSM parameter: {param_name}")
+                # Update cache
+                _SSM_CACHE[param_name] = env_queue_arn
+                return env_queue_arn
+            except Exception as e:
+                print(f"[DeployStage] Warning: Could not create BasicQueue SSM parameter from env var: {e}")
+                # Return env var anyway
+                return env_queue_arn
+    
+    return queue_arn
 
 
 class InstanceParamsStack(Stack):
