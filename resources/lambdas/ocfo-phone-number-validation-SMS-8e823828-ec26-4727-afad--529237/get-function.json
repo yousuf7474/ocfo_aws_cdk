@@ -1,0 +1,63 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "4f3a993f-6336-422c-8aed-f94d2f6d16bd",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:02 GMT",
+      "content-type": "application/json",
+      "content-length": "3705",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "4f3a993f-6336-422c-8aed-f94d2f6d16bd"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237",
+    "Runtime": "python3.11",
+    "Role": "arn:aws:iam::647132523552:role/ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--351235",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 665,
+    "Description": "Lambda function: ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad-41e7db7fef28",
+    "Timeout": 30,
+    "MemorySize": 256,
+    "LastModified": "2025-12-09T17:42:52.293+0000",
+    "CodeSha256": "uBDotAMnt+wplyV3u1lQIL3D2WIDNVR85vbdI6xb/BM=",
+    "Version": "$LATEST",
+    "Environment": {
+      "Error": {
+        "ErrorCode": "AccessDeniedException",
+        "Message": "Lambda was unable to decrypt your environment variables because the KMS access was denied. Please check your KMS permissions. KMS Exception: AccessDeniedException KMS Message: User: arn:aws:iam::647132523552:user/cdk_deployment is not authorized to perform: kms:Decrypt on the resource associated with this ciphertext because the resource does not exist in this Region, no resource-based policies allow access, or a resource-based policy explicitly denies access"
+      }
+    },
+    "KMSKeyArn": "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a",
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "adadfda8-8fec-4e85-adcb-b9bd8d1521ec",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:621ac689144ea9bc996443b608b02d97cdd92d2c95af1da8c74a08767be04952"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237-6d3d9a85-9ba4-45c7-88b5-108a6dc8f769?versionId=ssMLUW8iCIRE7hmRqql_2THdVCXWQuUI&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEDwaCXVzLWVhc3QtMSJGMEQCIGSDeNtbbv0w5S%2B%2BLQmYIYvTjLuMh6m2nfsVKDX7SsDIAiAu0YooiGfMSd3gktYx8gkzmJv01NnKzbfuzwfKtBjpWyqLAggEEAAaDDc0OTY3ODkwMjgzOSIMQ0ojHzLN5vvBrHasKugBTYCwtjhdClLp44KWh9Ufe8cDnrlFRoPbqpypvKnq3%2B4yU61gHRaptn0yu21y67c%2B3cDc1f6yr1wCtDInfjkX9dc8gmrRTCTfkvvJHaQBuX6WIurInZdi5qlxcNltB2dNEI5q%2F90MJ8mRPkV4SlpyXmGCDY8cJp7QQQM5s4uMOkykdLQUOblNzsCgewBzvNLv6%2B3%2FDBgATXqIzt4pTRQyCCeN2caQYnL7sptVJbVP3mHGJ8O3qHwMcklVWniTWVr4zU4j0h%2BNKV1iHyUvkk5Bt%2F8b1iCOflZKg9uKxIa48Q2qvMMOFJ4SwTD5kKjKBjqOAQNVFoBcRm9ZvPrCqW0D5OSoXg6ROy5%2FujAXwfKnLexSgaSK3J4rHkd4EB1wr9uMloYoT7Awfb3X3nZl%2B7p250JEK4hloKSrrEqDQSrWUfvrh96BWYHM7%2B11aMHuAZqdkDUiUG3RdDsmzYq%2Bcx1WvIgIXkNwivtam4vuQS3%2BMpoKUUa6QfQtQzfUJ9W5OXg%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060202Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY36WSB3INP%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=71eac75665068848ff45700b60535a2b16f50bf8771df775e6173cd9448f270e"
+  }
+}

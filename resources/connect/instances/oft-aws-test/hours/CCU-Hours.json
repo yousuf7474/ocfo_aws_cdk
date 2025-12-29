@@ -1,0 +1,86 @@
+{
+  "logicalName": "CCU-Hours",
+  "name": "CCU-Hours",
+  "description": "",
+  "timeZone": "US/Central",
+  "config": [
+    {
+      "day": "SUNDAY",
+      "startTime": {
+        "hours": 9,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 23,
+        "minutes": 59
+      }
+    },
+    {
+      "day": "SATURDAY",
+      "startTime": {
+        "hours": 17,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 22,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "THURSDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 21,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "WEDNESDAY",
+      "startTime": {
+        "hours": 7,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 20,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "TUESDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "FRIDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 21,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "MONDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    }
+  ],
+  "tags": {}
+}

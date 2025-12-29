@@ -1,0 +1,116 @@
+{
+  "logicalName": "OFT-UProperty-Letter-ID-Popup-Flow",
+  "name": "OFT-UProperty-Letter-ID-Popup-Flow",
+  "description": "",
+  "type": "CONTACT_FLOW",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": 40,
+        "y": 40
+      },
+      "ActionMetadata": {
+        "7d0cd4e5-f481-4220-ae26-120dcf654c70": {
+          "position": {
+            "x": 776,
+            "y": 394.4
+          }
+        },
+        "f8884c81-dbcf-4531-be69-eb9cce78517c": {
+          "position": {
+            "x": 185.6,
+            "y": 128
+          }
+        },
+        "4c584121-9576-40bd-931b-a5c55fb52ae4": {
+          "position": {
+            "x": 467.2,
+            "y": 333.6
+          },
+          "parameters": {
+            "ViewResource": {
+              "Id": {
+                "displayName": "OFT-UProperty-LetterID-AgentWorkspace"
+              }
+            },
+            "InvocationTimeLimitSeconds": {
+              "unit": 1
+            },
+            "ViewData": {
+              "AttributeSection_1764868162603": {
+                "useJson": true
+              }
+            }
+          }
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {},
+        "Identifier": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+        "Type": "DisconnectParticipant",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "f8884c81-dbcf-4531-be69-eb9cce78517c",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "4c584121-9576-40bd-931b-a5c55fb52ae4"
+        }
+      },
+      {
+        "Parameters": {
+          "ViewResource": {
+            "Id": "arn:aws:connect:us-east-1:647132523552:instance/07892fd2-5f7a-4688-b865-dd2055c8fc26/view/d8005ce3-6ae2-4b4f-90a8-049f8a63f7d0:$LATEST"
+          },
+          "InvocationTimeLimitSeconds": "500",
+          "ViewData": {
+            "AttributeSection_1764868162603": {
+              "Items": [
+                {
+                  "Label": "Letter ID entered by Caller is",
+                  "Value": "$.Attributes.LetterID"
+                }
+              ]
+            }
+          }
+        },
+        "Identifier": "4c584121-9576-40bd-931b-a5c55fb52ae4",
+        "Type": "ShowView",
+        "Transitions": {
+          "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+          "Errors": [
+            {
+              "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+              "ErrorType": "NoMatchingError"
+            },
+            {
+              "NextAction": "7d0cd4e5-f481-4220-ae26-120dcf654c70",
+              "ErrorType": "TimeLimitExceeded"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

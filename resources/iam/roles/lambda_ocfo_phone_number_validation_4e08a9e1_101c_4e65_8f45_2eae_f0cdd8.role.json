@@ -1,0 +1,11 @@
+{
+  "logicalName": "lambda_ocfo_phone_number_validation_4e08a9e1_101c_4e65_8f45_2eae_f0cdd8",
+  "roleName": "ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eae-f0cdd8",
+  "description": "Execution role for Lambda function",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  }
+}

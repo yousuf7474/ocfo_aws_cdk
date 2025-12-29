@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_UP_SearchQueue",
+  "name": "OCFO_UP_SearchQueue",
+  "description": "Queue for Search",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

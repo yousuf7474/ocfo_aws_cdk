@@ -1,0 +1,16 @@
+{
+  "logicalName": "OCIO-ServiceDesk",
+  "name": "OCIO-ServiceDesk",
+  "description": "SD RP",
+  "defaultOutboundQueue": {
+    "Ref": "ConnectQueueId",
+    "name": "OCIO-SD-ApplicationRequest"
+  },
+  "mediaConcurrencies": [
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

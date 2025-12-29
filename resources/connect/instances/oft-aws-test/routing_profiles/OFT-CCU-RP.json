@@ -1,0 +1,16 @@
+{
+  "logicalName": "OFT-CCU-RP",
+  "name": "OFT-CCU-RP",
+  "description": "Central Collections Unit Routing Profile",
+  "defaultOutboundQueue": {
+    "Ref": "ConnectQueueId",
+    "name": "OFT-CCU-CarBootQueue"
+  },
+  "mediaConcurrencies": [
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

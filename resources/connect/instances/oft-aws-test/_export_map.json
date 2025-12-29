@@ -1,0 +1,244 @@
+{
+  "sourceIdToLogicalName": {
+    "55943126-16b3-425d-b956-a47ff3f60254": {
+      "logicalName": "OFT-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "64793073-4fd4-4c60-a1ae-a3afbd528cc7": {
+      "logicalName": "OFT-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "6b3391fb-f69a-4ca9-814d-3848d42fb1f1": {
+      "logicalName": "CCU-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "e729b17d-aaff-4ba3-8230-b4b6b3cb9990": {
+      "logicalName": "CCU-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "1ffb30e5-4a5d-4f4c-85c4-3e23ff2ce55d": {
+      "logicalName": "Beepwav",
+      "resourceType": "prompt"
+    },
+    "29304470-cb50-4cb9-beb9-b4c59cd483d3": {
+      "logicalName": "CustomerHoldwav",
+      "resourceType": "prompt"
+    },
+    "36e3cbc2-5014-47d6-a36d-6eb4e6e499ac": {
+      "logicalName": "Eng-Spa-Menu-Selection",
+      "resourceType": "prompt"
+    },
+    "662b26f5-1ad8-4d1b-a0b0-9d0a5c88b542": {
+      "logicalName": "CustomerQueuewav",
+      "resourceType": "prompt"
+    },
+    "9b74eaf3-fdd6-486c-96f1-e88a5d9b42bc": {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "resourceType": "prompt"
+    },
+    "a87a4943-5923-4635-84eb-adb14e0a4468": {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "resourceType": "prompt"
+    },
+    "cd594bd5-0f05-4a0b-84d4-6c8fd96d494c": {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "resourceType": "prompt"
+    },
+    "eae2e741-8b43-4436-a64c-266f21c17651": {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "resourceType": "prompt"
+    },
+    "f91d3581-63e4-402f-81e9-bd1be98352e7": {
+      "logicalName": "shortmusic60wav",
+      "resourceType": "prompt"
+    },
+    "108edd40-f3be-4a0d-af96-f0b896934915": {
+      "logicalName": "OFT-UProperty-Callback",
+      "resourceType": "queue"
+    },
+    "18f5bb78-ef74-4750-af0f-c062c263ae96": {
+      "logicalName": "DMVQueue",
+      "resourceType": "queue"
+    },
+    "2e5eaf20-7767-4b0f-8a0c-f2f78f0dd062": {
+      "logicalName": "CarBootQueue",
+      "resourceType": "queue"
+    },
+    "3a30f492-756e-4574-addf-e787749a9a3f": {
+      "logicalName": "OFT-UProperty-HolderReporting",
+      "resourceType": "queue"
+    },
+    "463a5de5-a7f4-46a6-871f-0be3df6d5960": {
+      "logicalName": "OFT-CCU-CarBootQueue",
+      "resourceType": "queue"
+    },
+    "49c5d243-b938-4141-b163-6f8055d392c1": {
+      "logicalName": "OFT-UProperty-AuditLetter",
+      "resourceType": "queue"
+    },
+    "4d148dc7-1693-4e50-8317-ee4210f2c03c": {
+      "logicalName": "OCFO_UP_AuditLetterQueue",
+      "resourceType": "queue"
+    },
+    "5939b8f2-d37f-4a79-a0a2-11d9e81118c6": {
+      "logicalName": "OFT-CCU-CallbackQueue",
+      "resourceType": "queue"
+    },
+    "5f00ea4d-f9a0-4d4a-b5a8-db796fdfb42b": {
+      "logicalName": "OFT-UProperty-SearchProperty",
+      "resourceType": "queue"
+    },
+    "67bfaec9-90f0-4916-8a5e-feeb418839fc": {
+      "logicalName": "OFT-CCU-DMVQueue",
+      "resourceType": "queue"
+    },
+    "7dbffe7a-6df4-4305-8373-d659284a07fa": {
+      "logicalName": "OFT-UProperty-OtherLetters",
+      "resourceType": "queue"
+    },
+    "87564507-004b-4eb2-8557-992c847f4bf2": {
+      "logicalName": "OCFO_UP_OtherLettersQueue",
+      "resourceType": "queue"
+    },
+    "9094a79c-475e-4b11-97ac-b7f848f4f87d": {
+      "logicalName": "OtherQueue",
+      "resourceType": "queue"
+    },
+    "98b310ff-1adb-4a7a-b233-1991d28d15c6": {
+      "logicalName": "OFT-CCU-OtherQueue",
+      "resourceType": "queue"
+    },
+    "a76dc676-9ddb-4154-a17f-e63c3e664b4e": {
+      "logicalName": "OFT_UnclaimedProperty_CallbackQueue",
+      "resourceType": "queue"
+    },
+    "b926146c-ec14-4d0e-85dc-7a0c06bb1ff5": {
+      "logicalName": "OCFO_UP_SearchQueue",
+      "resourceType": "queue"
+    },
+    "c2dff784-d42c-46bc-87af-5e6e58b5300c": {
+      "logicalName": "OCFO_UP_HolderReportQueue",
+      "resourceType": "queue"
+    },
+    "d11080ca-0685-424d-8627-af619fd81b1a": {
+      "logicalName": "OFT-UProperty-ClaimProperty",
+      "resourceType": "queue"
+    },
+    "f919c81e-1139-41c7-acce-37caafb5a9e0": {
+      "logicalName": "OCFO_UP_ClaimsPropertyQueue",
+      "resourceType": "queue"
+    },
+    "2200a39c-b97e-4da1-b17e-ce4edb09e0b0": {
+      "logicalName": "OFT-UProperty-Admin",
+      "resourceType": "routing_profile"
+    },
+    "54f43b4f-c68a-443e-94b1-23dcd49a74cb": {
+      "logicalName": "Basic_Routing_Profile",
+      "resourceType": "routing_profile"
+    },
+    "5a5c31a5-ed4e-4099-a5a5-75fa5684971e": {
+      "logicalName": "OFT-UProperty-Audit-Claims-Search",
+      "resourceType": "routing_profile"
+    },
+    "95d20dce-ce0a-48cd-9a3d-75a89affa137": {
+      "logicalName": "OFT-CCU-RP",
+      "resourceType": "routing_profile"
+    },
+    "e2b98e4e-85c5-4e08-b2fb-4280e280100a": {
+      "logicalName": "OFT-UProperty-Claims-Search",
+      "resourceType": "routing_profile"
+    },
+    "efe4a401-0f5d-4475-988f-d029f9794bb4": {
+      "logicalName": "OFT-UProperty-Holder-Claims-Search",
+      "resourceType": "routing_profile"
+    },
+    "f341cfe8-1bdb-4cc3-98fb-c53698c4bbb6": {
+      "logicalName": "OFT-CCU-Broadcast-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "6c862286-f7fe-490b-9ef6-9bc2e9bffe01": {
+      "logicalName": "OFT-CCU-Emergency-Weather-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "4e308dea-f753-4eeb-9bbc-8162359046f5": {
+      "logicalName": "OFT-CCU-ReferenceNumberModule",
+      "resourceType": "contact_flow_module"
+    },
+    "60d31150-d81c-4bd4-ad48-7484cd46c79b": {
+      "logicalName": "OFT-CCU-SMS-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "a327c3e3-91f2-4413-96cd-9023d6c4b6f5": {
+      "logicalName": "OFT-UProperty-Broadcast-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "d887c2d6-5471-495c-8bd3-8ba30fd8fc7a": {
+      "logicalName": "OFT-UProperty-Emergency-Weather-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "36345275-367b-4b73-b62d-f00eaef4da13": {
+      "logicalName": "OFT-UProperty-GetLetterID-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "5f6c7760-1e3a-429e-aaf6-8550e6c13c78": {
+      "logicalName": "OFT-UProperty-SMS-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "2a1c6d61-7cbe-474b-a317-94dd7fbb1125": {
+      "logicalName": "OFT-UProperty-Agent-Whisper-Flow",
+      "resourceType": "contact_flow"
+    },
+    "17a5796e-68aa-48ae-8f97-f7b206922f07": {
+      "logicalName": "OFT-CCU-Agent-Whisper-Flow",
+      "resourceType": "contact_flow"
+    },
+    "3afe0bbf-e976-4ffc-a469-52e012ccaa6e": {
+      "logicalName": "OFT-CCU-ReferenceNumber-Popup-Flow",
+      "resourceType": "contact_flow"
+    },
+    "8cb44dce-da66-4e34-a5c9-874b8cd4310d": {
+      "logicalName": "OFT-UProperty-Letter-ID-Popup-Flow",
+      "resourceType": "contact_flow"
+    },
+    "0ba1ae71-424e-48d1-930d-494f83a50e32": {
+      "logicalName": "OFT-UProperty-Survey-Flow",
+      "resourceType": "contact_flow"
+    },
+    "99e2ab61-0ee3-4edf-86f5-303083f285df": {
+      "logicalName": "OFT-CCU-Survey-Flow",
+      "resourceType": "contact_flow"
+    },
+    "28a3cf36-177b-4839-a20d-961612760820": {
+      "logicalName": "OFT-CCU-Dispostion-Popup-Flow",
+      "resourceType": "contact_flow"
+    },
+    "be24956a-ea97-43fc-a76b-9a91cfa4e0ec": {
+      "logicalName": "OFT-CCU-Main-Flow",
+      "resourceType": "contact_flow"
+    },
+    "632edb04-b5e9-49f3-bae5-e33300489603": {
+      "logicalName": "OCFO-InQueue-Flow",
+      "resourceType": "contact_flow"
+    },
+    "4197ae31-e86b-4051-9eb8-534d90403733": {
+      "logicalName": "OFT-UProperty-Customer-Queue-Flow",
+      "resourceType": "contact_flow"
+    },
+    "fc2a8440-4be3-49d3-bc42-ecc648f1994e": {
+      "logicalName": "OFT-CCU-Customer-Queue-Flow",
+      "resourceType": "contact_flow"
+    },
+    "c9d0940e-209a-4e30-a0e1-49c2fcc8b65c": {
+      "logicalName": "OFT-UProperty-Customer-Queue-Flow-testing",
+      "resourceType": "contact_flow"
+    },
+    "fbac9afe-a87b-41b3-879e-819e3908e842": {
+      "logicalName": "OFT-Uproperty-Outbound-Flow",
+      "resourceType": "contact_flow"
+    },
+    "5006e708-3e50-4362-aca8-184f7bccb3ec": {
+      "logicalName": "OFT-CCU-Outbound-Flow",
+      "resourceType": "contact_flow"
+    }
+  }
+}

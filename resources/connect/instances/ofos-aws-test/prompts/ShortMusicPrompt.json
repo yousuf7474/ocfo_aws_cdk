@@ -1,0 +1,8 @@
+{
+  "logicalName": "ShortMusicPrompt",
+  "name": "ShortMusicPrompt",
+  "description": "Short music prompt",
+  "contentType": "audio/wav",
+  "file": "connect_assets/prompts/ShortMusicPrompt.wav",
+  "tags": {}
+}

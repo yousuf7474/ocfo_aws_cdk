@@ -1,0 +1,3309 @@
+{
+  "summary": {
+    "generated_at": "2025-12-23T05:01:07.936190+00:00",
+    "lex_root": "C:\\Users\\aneel\\Downloads\\connect\\dc-ocfo-repo\\scripts\\resources\\lexbots",
+    "bot_count": 28,
+    "lambda_code_hook_count": 7
+  },
+  "bots": {
+    "THDO8RSA0L": {
+      "bot_name": "CallBack-Bot-CCU-ocfo-test",
+      "bot_directory_name": "CallBack-Bot-CCU-ocfo-test",
+      "aliases": {
+        "64EGGWT0MY": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eae-36e894",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "0WUJVRK5ZF",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "HWQIKE90ND",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eae-36e894",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "3FEWTCHUMQ",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BSBAIT4BK9",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "0WUJVRK5ZF",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "HWQIKE90ND",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "3FEWTCHUMQ",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BSBAIT4BK9",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "VQ8MR5FJE5": {
+      "bot_name": "CallBack-Bot-DIFS-ocfo-test",
+      "bot_directory_name": "CallBack-Bot-DIFS-ocfo-test",
+      "aliases": {
+        "ENC5EO0VH6": {
+          "bot_alias_name": "callback-difs",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:OFOS-DIFS-phone-number-validation-Callback",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "SO9T5WQYBF",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NNGPFLT8UW",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "8Q2EJMVCQL",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "JIZAXIOG0S",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "SO9T5WQYBF",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NNGPFLT8UW",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "8Q2EJMVCQL",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "JIZAXIOG0S",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "LTHC0IKOLR": {
+      "bot_name": "CallBack-Bot-UProperty-ocfo-test",
+      "bot_directory_name": "CallBack-Bot-UProperty-ocfo-test",
+      "aliases": {
+        "JDVCZ8SI59": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eae-36e894",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "HB8VASBVJY",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IJECPYLGXI",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "UKS8NX3RCJ",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PR73IPQWMA",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QK95O1QUZ9",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QXVITR9W0U",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "HB8VASBVJY",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IJECPYLGXI",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "UKS8NX3RCJ",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PR73IPQWMA",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QK95O1QUZ9",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QXVITR9W0U",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ITU7VXU01N": {
+      "bot_name": "DIFS-FAQ-Bot-ocfo-test",
+      "bot_directory_name": "DIFS-FAQ-Bot-ocfo-test",
+      "aliases": {
+        "OTGNQZAVGD": {
+          "bot_alias_name": "difs-faq",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "E3DPS6GC5W",
+                  "intent_name": "GobackMainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "E3DPS6GC5W",
+                  "intent_name": "GobackMainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "LBKWPDUPT0": {
+      "bot_name": "DIFS-Menu-Selection-ocfo-test",
+      "bot_directory_name": "DIFS-Menu-Selection-ocfo-test",
+      "aliases": {
+        "J29RTIH6UD": {
+          "bot_alias_name": "difs-menu",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "LFJYY7CKWD",
+                  "intent_name": "AdditionalAssistanceNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "ELJIRX2ASK",
+                  "intent_name": "AdditionalAssistanceYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SDQSIF5EGH",
+                  "intent_name": "DIFSSupplier",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NKNRN4FULE",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IHLISMGEQV",
+                  "intent_name": "GeneralInquiry-HelpDesk",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "LFJYY7CKWD",
+                  "intent_name": "AdditionalAssistanceNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "ELJIRX2ASK",
+                  "intent_name": "AdditionalAssistanceYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SDQSIF5EGH",
+                  "intent_name": "DIFSSupplier",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NKNRN4FULE",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IHLISMGEQV",
+                  "intent_name": "GeneralInquiry-HelpDesk",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "EGROPMMH18": {
+      "bot_name": "OCIO-SD-Callback-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-Callback-Bot-ocfo-test",
+      "aliases": {
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "JPT9VZBVOS",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7M7NOU61WH",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VDLDG51BIK",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "XVBZGAVMCV": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "JPT9VZBVOS",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7M7NOU61WH",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VDLDG51BIK",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "IQYOTCY7M2": {
+      "bot_name": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+      "aliases": {
+        "S4BIGNEAWV": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "S3V53B24YU",
+                  "intent_name": "CollectTicketDetails",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PJYZQ0GSMR",
+                  "intent_name": "TransferToAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "S3V53B24YU",
+                  "intent_name": "CollectTicketDetails",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PJYZQ0GSMR",
+                  "intent_name": "TransferToAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "WRSHHPTALN": {
+      "bot_name": "OCIO-SD-Confirmation-Bot",
+      "bot_directory_name": "OCIO-SD-Confirmation-Bot",
+      "aliases": {
+        "TJRK0ENDSS": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "YHV2Z55BTU",
+                  "intent_name": "ConfirmTicketDetails",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RMLRBVP5DE",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "YHV2Z55BTU",
+                  "intent_name": "ConfirmTicketDetails",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RMLRBVP5DE",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "TED9KNFWNA": {
+      "bot_name": "OCIO-SD-FAQ-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-FAQ-Bot-ocfo-test",
+      "aliases": {
+        "8RWQQGNOUH": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "23AN7XCMHL",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NTPMBNODMU",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "23AN7XCMHL",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NTPMBNODMU",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "01LXKKHZZQ": {
+      "bot_name": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+      "aliases": {
+        "QLKKNYSDCH": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QOXYHZVJCR",
+                  "intent_name": "AnotherQuestion",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RBPDO84CNO",
+                  "intent_name": "AnyOtherHelp",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "M3BPZM0J9T",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TLBZ9A1GJJ",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QOXYHZVJCR",
+                  "intent_name": "AnotherQuestion",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RBPDO84CNO",
+                  "intent_name": "AnyOtherHelp",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "M3BPZM0J9T",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TLBZ9A1GJJ",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "KFTGBEZGB1": {
+      "bot_name": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+      "aliases": {
+        "AYGWVV3CMT": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "8MFIVORUSU",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SGRATUXM5T",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "8MFIVORUSU",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SGRATUXM5T",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "FBDBD6BF6C": {
+      "bot_name": "OCIO-SD-SendSMS-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-SendSMS-Bot-ocfo-test",
+      "aliases": {
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "E8JX4OP8IM",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DEKLTIQEZS",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "1DLYK8JE6U",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QURB9YGAVV",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "VSZ4XYSINQ": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "E8JX4OP8IM",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DEKLTIQEZS",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "1DLYK8JE6U",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QURB9YGAVV",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "YFYDO67XMG": {
+      "bot_name": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+      "bot_directory_name": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+      "aliases": {
+        "B5WQPTGUB3": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "9D9DFV9NJ7",
+                  "intent_name": "AnyOtherHelp",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "V6UMC0VDMA",
+                  "intent_name": "ConfirmTicketNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "5KHFBMOTSR",
+                  "intent_name": "Re-EnterTicket",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "0GX92FJ9XD",
+                  "intent_name": "TicketStatus",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "9D9DFV9NJ7",
+                  "intent_name": "AnyOtherHelp",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "V6UMC0VDMA",
+                  "intent_name": "ConfirmTicketNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "5KHFBMOTSR",
+                  "intent_name": "Re-EnterTicket",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "0GX92FJ9XD",
+                  "intent_name": "TicketStatus",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ZY1OB4YZOR": {
+      "bot_name": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+      "bot_directory_name": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+      "aliases": {
+        "QMWUVW5XVB": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "VLNOD1AZCD",
+                  "intent_name": "ApplicationRequest",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FVSQNJWGC5",
+                  "intent_name": "EquipmentRequest",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FVTQ7P7QBV",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VTSHZ694SX",
+                  "intent_name": "OtherRequests",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "A8UH0KZSSU",
+                  "intent_name": "PasswordResetOrAccountUnlock",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LLMMW95DIS",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IRMDDYTOBM",
+                  "intent_name": "SelfServiceSMS",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "KTQG2Z9AYK",
+                  "intent_name": "VPNQuery",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "VLNOD1AZCD",
+                  "intent_name": "ApplicationRequest",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FVSQNJWGC5",
+                  "intent_name": "EquipmentRequest",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FVTQ7P7QBV",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VTSHZ694SX",
+                  "intent_name": "OtherRequests",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "A8UH0KZSSU",
+                  "intent_name": "PasswordResetOrAccountUnlock",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LLMMW95DIS",
+                  "intent_name": "Return",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IRMDDYTOBM",
+                  "intent_name": "SelfServiceSMS",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "KTQG2Z9AYK",
+                  "intent_name": "VPNQuery",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "CVWBBRAP6T": {
+      "bot_name": "OFT-CCU-FAQ-Bot-ocfo-test",
+      "bot_directory_name": "OFT-CCU-FAQ-Bot-ocfo-test",
+      "aliases": {
+        "PZ8QUBCJVG": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:OFT-CCU-FAQ-Fullfillment-Lambda",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "YPVES0AVPZ",
+                  "intent_name": "AnotherQuestion",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "3R46GEDTMW",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IIK2YLOFMJ",
+                  "intent_name": "QNAIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": false
+                },
+                {
+                  "intent_id": "IQOBXDLXCZ",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QDOQVROACO",
+                  "intent_name": "TransferToAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "YPVES0AVPZ",
+                  "intent_name": "AnotherQuestion",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "3R46GEDTMW",
+                  "intent_name": "MainMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IIK2YLOFMJ",
+                  "intent_name": "QNAIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": false
+                },
+                {
+                  "intent_id": "IQOBXDLXCZ",
+                  "intent_name": "ThankYou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QDOQVROACO",
+                  "intent_name": "TransferToAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "4OM3UW4RBU": {
+      "bot_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+      "bot_directory_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+      "aliases": {
+        "G3SS7PSJQT": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:dc-ocfo-ccu-referencenumber-validation",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7XKLB3OSFD",
+                  "intent_name": "GetReferenceNumber",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GOXSRQCLU9",
+                  "intent_name": "Press1",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NRDIDBKIB0",
+                  "intent_name": "Press2",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RCPN6AUMND",
+                  "intent_name": "Press9",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:dc-ocfo-ccu-referencenumber-validation",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "AWOB9JE2RS",
+                  "intent_name": "GetReferenceNumber",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "CFVYXZ9TAH",
+                  "intent_name": "Press1",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "3RPNP2IREY",
+                  "intent_name": "Press2",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "N9TYUOBTXL",
+                  "intent_name": "Press9",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7XKLB3OSFD",
+                  "intent_name": "GetReferenceNumber",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GOXSRQCLU9",
+                  "intent_name": "Press1",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "NRDIDBKIB0",
+                  "intent_name": "Press2",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RCPN6AUMND",
+                  "intent_name": "Press9",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "AWOB9JE2RS",
+                  "intent_name": "GetReferenceNumber",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "CFVYXZ9TAH",
+                  "intent_name": "Press1",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "3RPNP2IREY",
+                  "intent_name": "Press2",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "N9TYUOBTXL",
+                  "intent_name": "Press9",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "HPZYLEQISP": {
+      "bot_name": "OFT-CCU-Language-Selection-ocfo-test",
+      "bot_directory_name": "OFT-CCU-Language-Selection-ocfo-test",
+      "aliases": {
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "HQ9EIYNJ8A",
+                  "intent_name": "EnglishLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PW57IBAVC9",
+                  "intent_name": "OtherLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "WYHEC4ROQI",
+                  "intent_name": "RepeatLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IOCK9J0NS2",
+                  "intent_name": "SpanishLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "U9ANW1ACWD": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "HQ9EIYNJ8A",
+                  "intent_name": "EnglishLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "PW57IBAVC9",
+                  "intent_name": "OtherLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "WYHEC4ROQI",
+                  "intent_name": "RepeatLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IOCK9J0NS2",
+                  "intent_name": "SpanishLanguage",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "IITHGEUTSU": {
+      "bot_name": "OFT-CCU-MenuSelection-ocfo-test",
+      "bot_directory_name": "OFT-CCU-MenuSelection-ocfo-test",
+      "aliases": {
+        "QD59DZSOEE": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "XT395DEDIG",
+                  "intent_name": "AnythingElse",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VKAFDTYDB1",
+                  "intent_name": "CarBootIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "4SQTDNVZHL",
+                  "intent_name": "DMVIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BY2WOCXTTU",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "D3ESFHJV1X",
+                  "intent_name": "HarisAndHarisIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QZEVXHM0OX",
+                  "intent_name": "OtherIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "5PZGSF3QE3",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "20VISEL7E1",
+                  "intent_name": "AnythingElse",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VPXGMGXV0U",
+                  "intent_name": "CarBootIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IKKXJFIYFF",
+                  "intent_name": "DMVIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "MDLQHGPOYW",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "F8VMQHAXXS",
+                  "intent_name": "HarisAndHarisIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LYHQCECNWE",
+                  "intent_name": "OtherIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TJ4VLRZUHA",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "XT395DEDIG",
+                  "intent_name": "AnythingElse",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VKAFDTYDB1",
+                  "intent_name": "CarBootIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "4SQTDNVZHL",
+                  "intent_name": "DMVIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BY2WOCXTTU",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "D3ESFHJV1X",
+                  "intent_name": "HarisAndHarisIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QZEVXHM0OX",
+                  "intent_name": "OtherIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "5PZGSF3QE3",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "20VISEL7E1",
+                  "intent_name": "AnythingElse",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VPXGMGXV0U",
+                  "intent_name": "CarBootIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "IKKXJFIYFF",
+                  "intent_name": "DMVIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "MDLQHGPOYW",
+                  "intent_name": "FAQ",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "F8VMQHAXXS",
+                  "intent_name": "HarisAndHarisIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LYHQCECNWE",
+                  "intent_name": "OtherIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TJ4VLRZUHA",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "ER3KMTYYN0": {
+      "bot_name": "OFT-CCU-SMS-Bot-ocfo-test",
+      "bot_directory_name": "OFT-CCU-SMS-Bot-ocfo-test",
+      "aliases": {
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "OKBZQ4DSKU",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "V9WBSEQQL1",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "Y9PVKPFHMI",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SF7758F256",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "UXLAQEOMK1",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GZ91BFZ1KY",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RCPMVCIHOH",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "E0UAODCAC3",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "YODS3LFLTY": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "OKBZQ4DSKU",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "V9WBSEQQL1",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "Y9PVKPFHMI",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "SF7758F256",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "UXLAQEOMK1",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GZ91BFZ1KY",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RCPMVCIHOH",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "E0UAODCAC3",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "K1NGBWEXIT": {
+      "bot_name": "OFT-UProperty-GetLetterID-ocfo-test",
+      "bot_directory_name": "OFT-UProperty-GetLetterID-ocfo-test",
+      "aliases": {
+        "L273GPKFFH": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:dc-oft-uproperty-letterid-validation",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "C7HH2RNKM4",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "0JKBN1MEVV",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YGB4TVVMTM",
+                  "intent_name": "GetLetterID",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "C7HH2RNKM4",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "0JKBN1MEVV",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YGB4TVVMTM",
+                  "intent_name": "GetLetterID",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "WNJYJEMKNQ": {
+      "bot_name": "OFT-UProperty-LettersSubMenu-ocfo-test",
+      "bot_directory_name": "OFT-UProperty-LettersSubMenu-ocfo-test",
+      "aliases": {
+        "TDTIQRF24F": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:dc-oft-uproperty-letterid-validation",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "TRLRMPXBRL",
+                  "intent_name": "AuditLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BXQB9D1LQD",
+                  "intent_name": "ClaimProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VJYLK21PSY",
+                  "intent_name": "HolderReport",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YXGNQ1JUCF",
+                  "intent_name": "OtherLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LI9WJ56MPV",
+                  "intent_name": "OutreachLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VWC6WWUIQK",
+                  "intent_name": "RepeatSubMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "TRLRMPXBRL",
+                  "intent_name": "AuditLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "BXQB9D1LQD",
+                  "intent_name": "ClaimProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VJYLK21PSY",
+                  "intent_name": "HolderReport",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YXGNQ1JUCF",
+                  "intent_name": "OtherLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "LI9WJ56MPV",
+                  "intent_name": "OutreachLetter",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VWC6WWUIQK",
+                  "intent_name": "RepeatSubMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "F7SEZUS489": {
+      "bot_name": "OFT-UProperty-MainMenu-ocfo-test",
+      "bot_directory_name": "OFT-UProperty-MainMenu-ocfo-test",
+      "aliases": {
+        "8EXRH8WBTL": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "C8RAA4XA0A",
+                  "intent_name": "ClaimProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VFCOSORUDO",
+                  "intent_name": "HolderReport",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YR2RLKZ5VH",
+                  "intent_name": "LetterReceived",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DB7OAGBMKC",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7GZUV1GDW5",
+                  "intent_name": "SearchProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "C8RAA4XA0A",
+                  "intent_name": "ClaimProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "VFCOSORUDO",
+                  "intent_name": "HolderReport",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YR2RLKZ5VH",
+                  "intent_name": "LetterReceived",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DB7OAGBMKC",
+                  "intent_name": "RepeatMenu",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "7GZUV1GDW5",
+                  "intent_name": "SearchProperty",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "OTZFWP58FH": {
+      "bot_name": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+      "bot_directory_name": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+      "aliases": {
+        "A0YUB9WWIC": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QFF8RZHRED",
+                  "intent_name": "ConnectAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "JQMSQMVCFC",
+                  "intent_name": "SendmeSMS",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "Y33IBV6BLA",
+                  "intent_name": "Thankyou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "QFF8RZHRED",
+                  "intent_name": "ConnectAgent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "JQMSQMVCFC",
+                  "intent_name": "SendmeSMS",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "Y33IBV6BLA",
+                  "intent_name": "Thankyou",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "FJUSPIK5SB": {
+      "bot_name": "PostCall-SurveyBot-CCU-ocfo-test",
+      "bot_directory_name": "PostCall-SurveyBot-CCU-ocfo-test",
+      "aliases": {
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GC8K95BAQU",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YIAALAPN9T",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QXMCLPGNJW",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RZYSF0SVRY",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "Y5RG0HT4QZ": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GC8K95BAQU",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "YIAALAPN9T",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            },
+            "es_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "QXMCLPGNJW",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RZYSF0SVRY",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "XGHSJJNDNX": {
+      "bot_name": "PostCall-SurveyBot-DIFS-ocfo-test",
+      "bot_directory_name": "PostCall-SurveyBot-DIFS-ocfo-test",
+      "aliases": {
+        "PBHOEEYCMD": {
+          "bot_alias_name": "survey-difs",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DHWIPK0NX3",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TEUJAQC1VV",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "DHWIPK0NX3",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "TEUJAQC1VV",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "5PNQ4ULTTS": {
+      "bot_name": "PostCall-SurveyBot-UProperty-ocfo-test",
+      "bot_directory_name": "PostCall-SurveyBot-UProperty-ocfo-test",
+      "aliases": {
+        "8WA1OAMGL1": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "CBAETPE3JS",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "U7SB28HI9V",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "CBAETPE3JS",
+                  "intent_name": "SurveyConsentNo",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "U7SB28HI9V",
+                  "intent_name": "SurveyConsentYes",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "DNIPJNKFGT": {
+      "bot_name": "SendSMS-Bot-DIFS-ocfo-test",
+      "bot_directory_name": "SendSMS-Bot-DIFS-ocfo-test",
+      "aliases": {
+        "LRRAW6TKWF": {
+          "bot_alias_name": "sms-difs",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:OFOS-DIFS-phone-number-validation-SMS",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "KE8A89VUHR",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "MWNGXOQKPI",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "6VRPDHNNTD",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GSXDKTNZVR",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "KE8A89VUHR",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "MWNGXOQKPI",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "6VRPDHNNTD",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "GSXDKTNZVR",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "JXDLSJ3LPX": {
+      "bot_name": "SendSMS-Bot-UProperty-ocfo-test",
+      "bot_directory_name": "SendSMS-Bot-UProperty-ocfo-test",
+      "aliases": {
+        "1S2E1JCEZQ": {
+          "bot_alias_name": "dev",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237",
+              "code_hook_interface_version": "1.0",
+              "intents": [
+                {
+                  "intent_id": "USVAIAGLSQ",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FORVXIXE8T",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "4Q94ZJZFFO",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RIAPFOTZFB",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        },
+        "TSTALIASID": {
+          "bot_alias_name": "TestBotAlias",
+          "bot_alias_status": "Available",
+          "bot_alias_arn": null,
+          "locales": {
+            "en_US": {
+              "lambda_arn": null,
+              "code_hook_interface_version": null,
+              "intents": [
+                {
+                  "intent_id": "USVAIAGLSQ",
+                  "intent_name": "AffirmativeIntent",
+                  "has_dialog_code_hook": true,
+                  "has_fulfillment_code_hook": true,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FORVXIXE8T",
+                  "intent_name": "ConfirmNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "4Q94ZJZFFO",
+                  "intent_name": "DenialIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "FALLBCKINT",
+                  "intent_name": "FallbackIntent",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                },
+                {
+                  "intent_id": "RIAPFOTZFB",
+                  "intent_name": "ReEnterNumber",
+                  "has_dialog_code_hook": false,
+                  "has_fulfillment_code_hook": false,
+                  "has_initial_response_code_hook": true
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "lambdas": {
+    "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eae-36e894": {
+      "bots": [
+        {
+          "bot_id": "THDO8RSA0L",
+          "bot_name": "CallBack-Bot-CCU-ocfo-test",
+          "bot_directory_name": "CallBack-Bot-CCU-ocfo-test",
+          "bot_alias_id": "64EGGWT0MY",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        },
+        {
+          "bot_id": "THDO8RSA0L",
+          "bot_name": "CallBack-Bot-CCU-ocfo-test",
+          "bot_directory_name": "CallBack-Bot-CCU-ocfo-test",
+          "bot_alias_id": "64EGGWT0MY",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "es_US"
+        },
+        {
+          "bot_id": "LTHC0IKOLR",
+          "bot_name": "CallBack-Bot-UProperty-ocfo-test",
+          "bot_directory_name": "CallBack-Bot-UProperty-ocfo-test",
+          "bot_alias_id": "JDVCZ8SI59",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:OFOS-DIFS-phone-number-validation-Callback": {
+      "bots": [
+        {
+          "bot_id": "VQ8MR5FJE5",
+          "bot_name": "CallBack-Bot-DIFS-ocfo-test",
+          "bot_directory_name": "CallBack-Bot-DIFS-ocfo-test",
+          "bot_alias_id": "ENC5EO0VH6",
+          "bot_alias_name": "callback-difs",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:OFT-CCU-FAQ-Fullfillment-Lambda": {
+      "bots": [
+        {
+          "bot_id": "CVWBBRAP6T",
+          "bot_name": "OFT-CCU-FAQ-Bot-ocfo-test",
+          "bot_directory_name": "OFT-CCU-FAQ-Bot-ocfo-test",
+          "bot_alias_id": "PZ8QUBCJVG",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:dc-ocfo-ccu-referencenumber-validation": {
+      "bots": [
+        {
+          "bot_id": "4OM3UW4RBU",
+          "bot_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+          "bot_directory_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+          "bot_alias_id": "G3SS7PSJQT",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        },
+        {
+          "bot_id": "4OM3UW4RBU",
+          "bot_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+          "bot_directory_name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+          "bot_alias_id": "G3SS7PSJQT",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "es_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad--529237": {
+      "bots": [
+        {
+          "bot_id": "ER3KMTYYN0",
+          "bot_name": "OFT-CCU-SMS-Bot-ocfo-test",
+          "bot_directory_name": "OFT-CCU-SMS-Bot-ocfo-test",
+          "bot_alias_id": "YODS3LFLTY",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        },
+        {
+          "bot_id": "ER3KMTYYN0",
+          "bot_name": "OFT-CCU-SMS-Bot-ocfo-test",
+          "bot_directory_name": "OFT-CCU-SMS-Bot-ocfo-test",
+          "bot_alias_id": "YODS3LFLTY",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "es_US"
+        },
+        {
+          "bot_id": "JXDLSJ3LPX",
+          "bot_name": "SendSMS-Bot-UProperty-ocfo-test",
+          "bot_directory_name": "SendSMS-Bot-UProperty-ocfo-test",
+          "bot_alias_id": "1S2E1JCEZQ",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:dc-oft-uproperty-letterid-validation": {
+      "bots": [
+        {
+          "bot_id": "K1NGBWEXIT",
+          "bot_name": "OFT-UProperty-GetLetterID-ocfo-test",
+          "bot_directory_name": "OFT-UProperty-GetLetterID-ocfo-test",
+          "bot_alias_id": "L273GPKFFH",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        },
+        {
+          "bot_id": "WNJYJEMKNQ",
+          "bot_name": "OFT-UProperty-LettersSubMenu-ocfo-test",
+          "bot_directory_name": "OFT-UProperty-LettersSubMenu-ocfo-test",
+          "bot_alias_id": "TDTIQRF24F",
+          "bot_alias_name": "dev",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    },
+    "arn:aws:lambda:us-east-1:647132523552:function:OFOS-DIFS-phone-number-validation-SMS": {
+      "bots": [
+        {
+          "bot_id": "DNIPJNKFGT",
+          "bot_name": "SendSMS-Bot-DIFS-ocfo-test",
+          "bot_directory_name": "SendSMS-Bot-DIFS-ocfo-test",
+          "bot_alias_id": "LRRAW6TKWF",
+          "bot_alias_name": "sms-difs",
+          "bot_alias_arn": null,
+          "locale_id": "en_US"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,328 @@
+{
+  "queues": [
+    {
+      "logicalName": "OCIO-SD-ApplicationRequest",
+      "name": "OCIO-SD-ApplicationRequest"
+    },
+    {
+      "logicalName": "OCIO-SD-CallbackQueue",
+      "name": "OCIO-SD-CallbackQueue"
+    },
+    {
+      "logicalName": "OCIO-SD-EquipmentRequest",
+      "name": "OCIO-SD-EquipmentRequest"
+    },
+    {
+      "logicalName": "OCIO-SD-OtherRequests",
+      "name": "OCIO-SD-OtherRequests"
+    },
+    {
+      "logicalName": "OCIO-SD-PasswordResetAccountUnlock",
+      "name": "OCIO-SD-PasswordResetAccountUnlock"
+    },
+    {
+      "logicalName": "OCIO-SD-StatusCheck",
+      "name": "OCIO-SD-StatusCheck"
+    },
+    {
+      "logicalName": "OCIO-SD-VIPQueue",
+      "name": "OCIO-SD-VIPQueue"
+    },
+    {
+      "logicalName": "OCIO-SD-VPNQuery",
+      "name": "OCIO-SD-VPNQuery"
+    }
+  ],
+  "prompts": [
+    {
+      "logicalName": "Beepwav",
+      "name": "Beep.wav"
+    },
+    {
+      "logicalName": "CustomerHoldwav",
+      "name": "CustomerHold.wav"
+    },
+    {
+      "logicalName": "CustomerQueuewav",
+      "name": "CustomerQueue.wav"
+    },
+    {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "name": "Music_Jazz_MyTimetoFly_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "name": "Music_Pop_ThisAndThatIsLife_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "name": "Music_Rock_EverywhereTheSunShines_Inst.wav"
+    },
+    {
+      "logicalName": "shortmusic60wav",
+      "name": "shortmusic60.wav"
+    }
+  ],
+  "hours": [
+    {
+      "logicalName": "OCIO-Callback-Hours",
+      "name": "OCIO-Callback-Hours"
+    },
+    {
+      "logicalName": "OCIO-Hours",
+      "name": "OCIO-Hours"
+    },
+    {
+      "logicalName": "SD-Callback-Hours",
+      "name": "SD-Callback-Hours"
+    }
+  ],
+  "modules": [
+    {
+      "logicalName": "OCIO-SD-Broadcast-Module",
+      "name": "OCIO-SD-Broadcast-Module"
+    },
+    {
+      "logicalName": "OCIO-SD-Emergency-Weather-Module",
+      "name": "OCIO-SD-Emergency-Weather-Module"
+    },
+    {
+      "logicalName": "OCIO-SD-SMS-Module",
+      "name": "OCIO-SD-SMS-Module"
+    },
+    {
+      "logicalName": "OCIO-SD-Zendesk-Ticket-Creation-Module",
+      "name": "OCIO-SD-Zendesk-Ticket-Creation-Module"
+    }
+  ],
+  "flows": [
+    {
+      "logicalName": "OCFO-InQueue-Flow",
+      "name": "OCFO-InQueue-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-Agent-Whisper-Flow",
+      "name": "OCIO-SD-Agent-Whisper-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-Customer-Queue-Flow",
+      "name": "OCIO-SD-Customer-Queue-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-Main-Flow",
+      "name": "OCIO-SD-Main-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-Outbound-Flow",
+      "name": "OCIO-SD-Outbound-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-SelfService-StatusCheck-Flow",
+      "name": "OCIO-SD-SelfService-StatusCheck-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-Survey-Flow",
+      "name": "OCIO-SD-Survey-Flow"
+    },
+    {
+      "logicalName": "OCIO-SD-TicketDetails-Popup-Flow",
+      "name": "OCIO-SD-TicketDetails-Popup-Flow"
+    }
+  ],
+  "lex": {
+    "bots": [
+      {
+        "logicalName": "OCIO-SD-Callback-Bot-ocfo-test",
+        "botName": "OCIO-SD-Callback-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "EGROPMMH18",
+          "botAliasId": "XVBZGAVMCV",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/EGROPMMH18/XVBZGAVMCV"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+        "botName": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "IQYOTCY7M2",
+          "botAliasId": "S4BIGNEAWV",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/IQYOTCY7M2/S4BIGNEAWV"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-Confirmation-Bot",
+        "botName": "OCIO-SD-Confirmation-Bot",
+        "locale": "en_US",
+        "source": {
+          "botId": "WRSHHPTALN",
+          "botAliasId": "TJRK0ENDSS",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/WRSHHPTALN/TJRK0ENDSS"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-FAQ-Bot-ocfo-test",
+        "botName": "OCIO-SD-FAQ-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "TED9KNFWNA",
+          "botAliasId": "8RWQQGNOUH",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/TED9KNFWNA/8RWQQGNOUH"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+        "botName": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "01LXKKHZZQ",
+          "botAliasId": "QLKKNYSDCH",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/01LXKKHZZQ/QLKKNYSDCH"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+        "botName": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "KFTGBEZGB1",
+          "botAliasId": "AYGWVV3CMT",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/KFTGBEZGB1/AYGWVV3CMT"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-SendSMS-Bot-ocfo-test",
+        "botName": "OCIO-SD-SendSMS-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "FBDBD6BF6C",
+          "botAliasId": "VSZ4XYSINQ",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/FBDBD6BF6C/VSZ4XYSINQ"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+        "botName": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "YFYDO67XMG",
+          "botAliasId": "B5WQPTGUB3",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/YFYDO67XMG/B5WQPTGUB3"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+        "botName": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "ZY1OB4YZOR",
+          "botAliasId": "QMWUVW5XVB",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/ZY1OB4YZOR/QMWUVW5XVB"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      }
+    ],
+    "referenceIndex": {
+      "bySourceAliasArn": {
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/FBDBD6BF6C/VSZ4XYSINQ": {
+          "logicalName": "OCIO-SD-SendSMS-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/IQYOTCY7M2/S4BIGNEAWV": {
+          "logicalName": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/ZY1OB4YZOR/QMWUVW5XVB": {
+          "logicalName": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/01LXKKHZZQ/QLKKNYSDCH": {
+          "logicalName": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/TED9KNFWNA/8RWQQGNOUH": {
+          "logicalName": "OCIO-SD-FAQ-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/WRSHHPTALN/TJRK0ENDSS": {
+          "logicalName": "OCIO-SD-Confirmation-Bot",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/YFYDO67XMG/B5WQPTGUB3": {
+          "logicalName": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/KFTGBEZGB1/AYGWVV3CMT": {
+          "logicalName": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/EGROPMMH18/XVBZGAVMCV": {
+          "logicalName": "OCIO-SD-Callback-Bot-ocfo-test",
+          "aliasName": "dev"
+        }
+      }
+    }
+  },
+  "lambdas": [
+    {
+      "logicalName": "dc-ocfo-queue-wait-time-minutes",
+      "functionName": "dc-ocfo-queue-wait-time-minutes"
+    },
+    {
+      "logicalName": "ocfo-dc-cdk-dev-vip-check-lambda",
+      "functionName": "ocfo-dc-cdk-dev-vip-check-lambda"
+    },
+    {
+      "logicalName": "ocio-servicedesk-zendesk-ticket-status-check",
+      "functionName": "ocio-servicedesk-zendesk-ticket-status-check"
+    },
+    {
+      "logicalName": "ocio-servicedesk-zendesk-ticket-update-lambda",
+      "functionName": "ocio-servicedesk-zendesk-ticket-update-lambda"
+    },
+    {
+      "logicalName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8",
+      "functionName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8"
+    }
+  ]
+}

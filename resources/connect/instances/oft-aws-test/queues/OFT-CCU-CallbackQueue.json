@@ -1,0 +1,14 @@
+{
+  "logicalName": "OFT-CCU-CallbackQueue",
+  "name": "OFT-CCU-CallbackQueue",
+  "description": "Central Collections Unit Callback Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Callback-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Central Collections Unit"
+  },
+  "tags": {}
+}

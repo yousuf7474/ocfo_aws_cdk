@@ -1,0 +1,8 @@
+{
+  "logicalName": "CustomerHoldwav",
+  "name": "CustomerHold.wav",
+  "description": "",
+  "contentType": "audio/wav",
+  "file": "connect_assets/prompts/CustomerHoldwav.wav",
+  "tags": {}
+}

@@ -1,0 +1,14 @@
+{
+  "logicalName": "OFT-UProperty-AuditLetter",
+  "name": "OFT-UProperty-AuditLetter",
+  "description": "Unclaimed Property AuditLetter Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Unclaimed Property"
+  },
+  "tags": {}
+}

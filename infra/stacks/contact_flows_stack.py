@@ -1,3 +1,4 @@
+import re
 from typing import Any, Dict
 
 import aws_cdk as cdk
@@ -12,7 +13,8 @@ try:
         PipelineOptions,
         TokenRegistry,
     )
-    from infra.flows.utils import as_ssm_ref
+    from infra.flows.ref_resolver import create_ref_resolver_transform
+    from infra.flows.old_arn_replacer import create_old_arn_replacer_transform
 except ModuleNotFoundError as exc:
     if getattr(exc, "name", "") != "infra":
         raise
@@ -24,12 +26,20 @@ except ModuleNotFoundError as exc:
         PipelineOptions,
         TokenRegistry,
     )
-    from flows.utils import as_ssm_ref  # type: ignore[no-redef]
+    from flows.ref_resolver import create_ref_resolver_transform  # type: ignore[no-redef]
+    from flows.old_arn_replacer import create_old_arn_replacer_transform  # type: ignore[no-redef]
 
 try:
     from config.project_profiles import FlowFeatureSet
 except ImportError:
     from infra.config.project_profiles import FlowFeatureSet  # type: ignore
+
+try:
+    from ..utils.resource_discovery import convert_arn_ssm_mappings_to_target
+    from ..utils.flow_dependencies import get_deployment_order, get_flow_dependencies
+except ImportError:
+    from utils.resource_discovery import convert_arn_ssm_mappings_to_target  # type: ignore
+    from utils.flow_dependencies import get_deployment_order, get_flow_dependencies  # type: ignore
 
 
 class ContactFlowsStack(Stack):
@@ -40,31 +50,24 @@ class ContactFlowsStack(Stack):
         *,
         project: str,
         environment_name: str,
-        connect_instance_arn_ssm_param: str,
+        connect_instance_arn: str,  # Direct ARN instead of SSM param
         domain: str,
         flow_origin_paths: Dict[str, str],
-        ccu_flow_template: Dict[str, Any],
-        oft_flow_template: Dict[str, Any],
+        ccu_flow_template: Dict[str, Any] | None,
+        oft_flow_template: Dict[str, Any] | None,
         ccu_customer_queue_flow_template: Dict[str, Any] | None = None,
         oft_customer_queue_flow_template: Dict[str, Any] | None = None,
         flow_features: FlowFeatureSet | None = None,
-        hours_params: Dict[str, str],
-        queue_params: Dict[str, str],
-        module_params: Dict[str, str],
-        inqueue_param: str,
-        lambda_arn_param: str | None = None,
-        lambda_params_by_name: Dict[str, str] | None = None,
-        lex_arn_params: Dict[str, str] | None = None,
-        lex_attribute_params: Dict[str, str] | None = None,
-        survey_flow_param: str | None = None,
+        hours_arns: Dict[str, str],  # Direct ARNs instead of SSM paths
+        queue_arns: Dict[str, str],  # Direct ARNs instead of SSM paths
+        module_arns: Dict[str, str],  # Direct ARNs instead of SSM paths
+        inqueue_arn: str,  # Direct ARN instead of SSM param
+        lambda_arns_by_name: Dict[str, str] | None = None,  # Direct ARNs
+        lex_arns: Dict[str, str] | None = None,  # bot_name -> ARN (may still be SSM paths for Bedrock bots)
         # Optional Service Desk (OCIO) flows and params
         sd_main_flow_template: Dict[str, Any] | None = None,
         sd_status_check_flow_template: Dict[str, Any] | None = None,
         sd_customer_queue_flow_template: Dict[str, Any] | None = None,
-        ocio_hours_id_param: str | None = None,
-        vip_lambda_param: str | None = None,
-        zendesk_lambda_param: str | None = None,
-        prompt_shortmusic_param: str | None = None,
         extra_flows: Dict[str, tuple[Dict[str, Any], str, str | None]] | None = None,
         **kwargs,
     ) -> None:
@@ -73,6 +76,12 @@ class ContactFlowsStack(Stack):
         features = flow_features or FlowFeatureSet()
         normalized_flow_origins = {k: v.replace("\\", "/") for k, v in (flow_origin_paths or {}).items()}
         expected_flow_prefix = f"connect_flows/{domain}".replace("\\", "/")
+        
+        # Also allow flows from resources/connect/instances/{instance_folder}/flows/
+        # Compute instance folder: {domain}-aws-test for dev, {domain}-aws-{env} otherwise
+        env_suffix = environment_name.lower()
+        instance_folder = f"{domain}-aws-test" if env_suffix == "dev" else f"{domain}-aws-{env_suffix}"
+        allowed_instance_prefix = f"resources/connect/instances/{instance_folder}/flows".replace("\\", "/")
 
         def _enforce_flow_origin(flow_key: str) -> None:
             rel_path = normalized_flow_origins.get(flow_key)
@@ -81,179 +90,178 @@ class ContactFlowsStack(Stack):
                     f"Flow '{flow_key}' was not registered for domain '{domain}'. "
                     "Ensure deploy_stage only passes flows from the correct folder."
                 )
-            if not rel_path.startswith(f"{expected_flow_prefix}/"):
+            # Allow flows from connect_flows/{domain}/ or resources/connect/instances/{instance_folder}/flows/
+            if not (rel_path.startswith(f"{expected_flow_prefix}/") or rel_path.startswith(f"{allowed_instance_prefix}/")):
                 raise ValueError(
-                    f"Flow '{flow_key}' originates from '{rel_path}', which is outside connect_flows/{domain}. "
+                    f"Flow '{flow_key}' originates from '{rel_path}', which is outside allowed paths "
+                    f"(connect_flows/{domain}/ or resources/connect/instances/{instance_folder}/flows/). "
                     "Cross-domain deployments are not permitted."
                 )
         extra_flows = dict(extra_flows or {})
+        import re
 
-        instance_arn = ssm.StringParameter.from_string_parameter_attributes(
-            self,
-            "InstanceIdParam",
-            parameter_name=connect_instance_arn_ssm_param,
-            simple_name=False,
-        ).string_value
+        instance_arn = connect_instance_arn
 
-        # Build comprehensive mapping from hard-coded ARNs in JSON to SSM dynamic refs
-        # Based on README.md documentation of all ARNs used in flows
+        # Build comprehensive mapping from hard-coded ARNs in JSON to new ARN tokens
+        # The new ARN tokens are CDK tokens that CloudFormation resolves at deploy time
         arn_mapping: Dict[str, str] = {}
-
-        # Lambda Functions - comprehensive ARN mappings for both old and new accounts
-        # Lambda function categories:
-        # - faq-content-retrieval: FAQ content from DynamoDB/S3
-        # - vip-check-lambda: VIP status validation for routing
-        # - connect-qic-dynamic-agent: Query Intent Classification
-        # - zendesk-ticket-status-check-lambda: Zendesk ticket status queries
-        # - zendesk-ticket-creation-lambda: Zendesk ticket creation
-        # - ocfo-prompts-lambda: Dynamic greeting prompts
-        # - callrecording-controls: Start/stop/pause/resume recording
-        # - sendsms-lambda: SMS sending (DCSendSMS-MultipleInstances)
-        # - ad-integration-api: Active Directory/Oomnitza integration
-        # - phone-number-validation: Phone validation for callbacks
-        # - phone-number-validation-sms: Phone validation for SMS
         
-        # Account 648867426675 (us-west-2) - Legacy ARNs
-        if lambda_params_by_name:
+        # Helper to safely get lambda ARN with fallback
+        def _get_lambda_arn(name: str) -> str:
+            if lambda_arns_by_name and name in lambda_arns_by_name:
+                return lambda_arns_by_name[name]
+            return ""
+        
+        # Lambda Functions - map legacy ARNs to new CDK tokens
+        if lambda_arns_by_name:
             # FAQ Content Retrieval Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-faq-content-retrieval-function"] = lambda_params_by_name.get("faq-content-retrieval-function", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-faq-content-retrieval-function"] = lambda_params_by_name.get("faq-content-retrieval-function", lambda_arn_param or "")
-            # VIP Check Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-vip-check-lambda"] = lambda_params_by_name.get("vip-check-lambda", vip_lambda_param or "")
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:vip-check-lambda"] = lambda_params_by_name.get("vip-check-lambda", vip_lambda_param or "")
-            # QIC Dynamic Agent Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:connect-qic-dynamic-agent"] = lambda_params_by_name.get("connect-qic-dynamic-agent", lambda_arn_param or "")
-            # Zendesk Status Check Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-zendesk-ticket-status-check-lambda"] = lambda_params_by_name.get("zendesk-ticket-status-check-lambda", zendesk_lambda_param or "")
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:zendesk-ticket-status-check-lambda"] = lambda_params_by_name.get("zendesk-ticket-status-check-lambda", zendesk_lambda_param or "")
-            # Prompts Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:ocfo-prompts-lambda"] = lambda_params_by_name.get("ocfo-prompts-lambda", lambda_arn_param or "")
-            # AD Integration Lambda
-            arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:ad-integration-api"] = lambda_params_by_name.get("ad-integration-api", lambda_arn_param or "")
+            faq_arn = _get_lambda_arn("faq-content-retrieval-function")
+            if faq_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-faq-content-retrieval-function"] = faq_arn
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-faq-content-retrieval-function"] = faq_arn
             
-        # Account 538393771272 (us-east-1) - New environment ARNs
-        if lambda_params_by_name:
-            # Call Recording Controls Lambda
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls"] = lambda_params_by_name.get("callrecording-controls", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0fffba249f4e"] = lambda_params_by_name.get("callrecording-controls", lambda_arn_param or "")
-            # Zendesk Ticket Creation Lambda
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-zendesk-ticket-creation-lambda-test"] = lambda_params_by_name.get("zendesk-ticket-creation-lambda", zendesk_lambda_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:dc-ocfo-zendesk-ticket-creation-lambda-test-c7b01b8a-9482-4c07-8c2b-65a9cef5ba04"] = lambda_params_by_name.get("zendesk-ticket-creation-lambda", zendesk_lambda_param or "")
-            # SMS Lambda (DCSendSMS-MultipleInstances)
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:DCSendSMS-MultipleInstances"] = lambda_params_by_name.get("sendsms-lambda", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:DCSendSMS-MultipleInstances-6c619b37-b889-423e-b3ae-6b6f39a5b6f6"] = lambda_params_by_name.get("sendsms-lambda", lambda_arn_param or "")
-            # Zendesk Status Check Lambda (new account)
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-dc-cdk-dev-zendesk-ticket-status-check-lambda"] = lambda_params_by_name.get("zendesk-ticket-status-check-lambda", zendesk_lambda_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-dc-cdk-dev-dc-ocfo-dev-zendesk-ticket-status-check-lambda-43fba9ec-3c16-47d7-877c-31e462c0e1d9"] = lambda_params_by_name.get("zendesk-ticket-status-check-lambda", zendesk_lambda_param or "")
-            # VIP Check Lambda (new account)
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:sc-ocfo-dev-vip-check-lambda"] = lambda_params_by_name.get("vip-check-lambda", vip_lambda_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1ce44d0cda"] = lambda_params_by_name.get("vip-check-lambda", vip_lambda_param or "")
-            # Phone Number Validation Lambdas
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation"] = lambda_params_by_name.get("phone-number-validation", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation-4e08a9e1-101c-4e65-8f45-2eaeb4674391"] = lambda_params_by_name.get("phone-number-validation", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation-SMS"] = lambda_params_by_name.get("phone-number-validation-sms", lambda_arn_param or "")
-            arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation-SMS-8e823828-ec26-4727-afad-41e7db7fef28"] = lambda_params_by_name.get("phone-number-validation-sms", lambda_arn_param or "")
-
-        # Lex V2 Bot Aliases - map all known Lex bot ARNs
-        if lex_arn_params:
-            for arn, param_name in lex_arn_params.items():
-                if param_name:
-                    arn_mapping[arn] = param_name
+            # VIP Check Lambda
+            vip_arn = _get_lambda_arn("vip-check-lambda")
+            if vip_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-vip-check-lambda"] = vip_arn
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:vip-check-lambda"] = vip_arn
+                arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:sc-ocfo-dev-vip-check-lambda"] = vip_arn
+            
+            # Zendesk Status Check Lambda
+            zendesk_arn = _get_lambda_arn("zendesk-ticket-status-check-lambda")
+            if zendesk_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:dc-ocfo-dev-zendesk-ticket-status-check-lambda"] = zendesk_arn
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:zendesk-ticket-status-check-lambda"] = zendesk_arn
+                arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-dc-cdk-dev-zendesk-ticket-status-check-lambda"] = zendesk_arn
+            
+            # Prompts Lambda
+            prompts_arn = _get_lambda_arn("ocfo-prompts-lambda")
+            if prompts_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:ocfo-prompts-lambda"] = prompts_arn
+            
+            # AD Integration Lambda
+            ad_arn = _get_lambda_arn("ad-integration-api")
+            if ad_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:ad-integration-api"] = ad_arn
+            
+            # QIC Dynamic Agent Lambda
+            qic_arn = _get_lambda_arn("connect-qic-dynamic-agent")
+            if qic_arn:
+                arn_mapping["arn:aws:lambda:us-west-2:648867426675:function:connect-qic-dynamic-agent"] = qic_arn
+            
+            # SMS Lambda
+            sms_arn = _get_lambda_arn("sendsms-lambda")
+            if sms_arn:
+                arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:DCSendSMS-MultipleInstances"] = sms_arn
+            
+            # Phone validation lambdas
+            phone_arn = _get_lambda_arn("phone-number-validation")
+            if phone_arn:
+                arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation"] = phone_arn
+            
+            phone_sms_arn = _get_lambda_arn("phone-number-validation-sms")
+            if phone_sms_arn:
+                arn_mapping["arn:aws:lambda:us-east-1:538393771272:function:ocfo-phone-number-validation-SMS"] = phone_sms_arn
         
-        # Legacy Lex bot alias ARNs from Account 538393771272 (us-east-1) 
-        # These map to the dynamically created bots via lex_arn_params
-        # Organized by domain: OFT (CCU + UProperty), OFOS (DIFS), OCIO (SD)
-        legacy_lex_arn_map: Dict[str, str] = {
-            # =================================================================
-            # OFT Domain - CCU Lex Bots (oft-aws-* instance)
-            # =================================================================
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/EBZUUG7QU1/8N1UUOB4MQ": "lex_oft_ccu_faq",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/JYDODLAIMJ/Q1AM5A1KWS": "lex_oft_ccu_reference_number",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/FZOUWZ3OBT/U1VM8TEYXX": "lex_oft_ccu_language",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/VMQL66LJ1Q/PO5L2BLSSQ": "lex_oft_ccu_menu",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/DHIAD2IQP0/4YBZLRKDGU": "lex_oft_ccu_callback",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/RKKYRBHO3C/LWKBOJDK1X": "lex_oft_ccu_survey",
-            # =================================================================
-            # OFT Domain - UProperty (Unclaimed Property) Lex Bots (oft-aws-* instance)
-            # =================================================================
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/RUMDJHHY8E/S5IKG3JLK1": "lex_oft_uproperty_menu",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/XRAO5U6NY9/03KQXUAUX1": "lex_oft_uproperty_letters_submenu",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/PAOEZXTWEZ/DMVGXJNBVT": "lex_oft_uproperty_getletterid",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/JROQA5VMRU/BCS7O3RECV": "lex_oft_uproperty_callback",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/VX1UN8ZPSN/TYPWCBQODD": "lex_oft_uproperty_survey",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/U5YPWR3TV3/5WXUKMSYER": "lex_oft_uproperty_sms",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/MIEIQGSSFH/APKQAWRII1": "lex_oft_uproperty_sms_agent",
-            # =================================================================
-            # OFOS Domain - DIFS Lex Bots (ofos-aws-* instance)
-            # =================================================================
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/IIFGFCQ42E/M7CEGZJCOL": "lex_ofos_difs_menu",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/DHJHLAJ1R5/WHPLOB607W": "lex_ofos_difs_faq",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/UYGWYHFRSO/W1OMOZSAOV": "lex_ofos_difs_callback",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/4WWAWIX4MI/0GATF3CLIY": "lex_ofos_difs_survey",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/FEFGEGT0HF/RBTITAQEK8": "lex_ofos_difs_sms",
-            # =================================================================
-            # OCIO Domain - Service Desk Lex Bots (ocio-aws-* instance)
-            # =================================================================
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/IG5YKJBP1G/99BBIJ9ID6": "lex_ocio_sd_menu",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/UNT6CD7H9C/XJAE7F66ML": "lex_ocio_sd_faq",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/JHCTNEFWWF/RIRCLBM02T": "lex_ocio_sd_ticket_details",
-            "arn:aws:lex:us-east-1:538393771272:bot-alias/YIBNJZMLQE/KAVLZXST67": "lex_ocio_sd_callback",
-        }
-        # Map legacy Lex ARNs to their corresponding SSM parameters
-        if lex_arn_params:
-            for legacy_arn, lex_key in legacy_lex_arn_map.items():
-                # Direct lookup by lex_arn_params key
-                if lex_key in lex_arn_params:
-                    arn_mapping[legacy_arn] = lex_arn_params[lex_key]
-                else:
-                    # Fallback: check for partial match in param keys
-                    for lex_param_key, lex_param_name in lex_arn_params.items():
-                        if lex_key.lower() in lex_param_key.lower():
-                            arn_mapping[legacy_arn] = lex_param_name
-                            break
+        print(f"[ContactFlowsStack] Mapped {len(arn_mapping)} Lambda ARNs")
 
-        # Hours of Operation - map by name patterns
-        arn_mapping["OFT-Unclaimed Property"] = hours_params.get("oft", "")
-        arn_mapping["OFT-UProperty"] = hours_params.get("oft", "")
-        arn_mapping["OFT-UProperty-Callback"] = hours_params.get("oft_callback", "")
-        arn_mapping["CCU-Central Collection Unit"] = hours_params.get("ccu", "")
-        arn_mapping["OFT-CCU"] = hours_params.get("ccu", "")
-        arn_mapping["OFT-CCU-Callback"] = hours_params.get("ccu_callback", "")
-        arn_mapping["Service Desk"] = ocio_hours_id_param or ""
-        arn_mapping["OCIO-SD"] = ocio_hours_id_param or ""
-        arn_mapping["OCIO-SD-Callback"] = hours_params.get("sd_callback", "")
-        arn_mapping["CCU-Central Collection Unit - CallBack"] = hours_params.get("ccu_callback", "")
-        arn_mapping["Service Desk Callback Hours"] = hours_params.get("sd_callback", "")
-        arn_mapping["Service Desk - Callback"] = hours_params.get("sd_callback", "")
-        arn_mapping["OFOS-DIFS"] = hours_params.get("difs", "")
-        arn_mapping["OFOS-DIFS-Callback"] = hours_params.get("difs_callback", "")
-        # Map full ARN patterns for hours - Account 648867426675 (us-west-2) Legacy
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/4ffbeac6-f33c-4edb-9082-a05db3bc255b"] = hours_params.get("ccu", "")
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/5833173c-bb16-4143-a250-48464d89120c"] = hours_params.get("oft", "")
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/abb170c0-dde8-46bd-8349-1be9205752f8"] = ocio_hours_id_param or ""
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/1b824d7b-0a3a-4fca-9e5e-6ba2141ee81e"] = hours_params.get("oft_callback", "")
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/2e76f0c9-01ad-450f-a1b9-05b7668adb99"] = hours_params.get("ccu_callback", "")
-        arn_mapping["arn:aws:connect:us-west-2:648867426675:instance/1db2c54e-ded6-4806-9dde-bb207f151025/operating-hours/19b9141f-5038-46b9-8bd2-d2633a9413f7"] = hours_params.get("sd_callback", "")
-        # Map full ARN patterns for hours - Account 538393771272 (us-east-1) New
-        # OFT-CCU Hours
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/aca4d26a-2c1d-49bb-be8b-354593a0498b"] = hours_params.get("ccu", "")
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/ed6add91-5a78-457d-99c8-0f28412f77a4"] = hours_params.get("ccu", "")
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/b5e1299d-1c9f-464d-ab39-9ca47e2b08df"] = hours_params.get("ccu_callback", "")
-        # OFT-UProperty Hours
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/a6c9b111-9df0-4316-83db-c13dec12fcf6"] = hours_params.get("oft", "")
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/610b0d98-eb35-499c-9ff0-76531535dc4c"] = hours_params.get("oft_callback", "")
-        # OFOS-DIFS Hours
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/7e7f9441-437d-4c65-8ac8-86180fa5627f"] = hours_params.get("difs", "")
-        arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/operating-hours/d432132f-4e39-4205-b20f-529ee90a7105"] = hours_params.get("difs_callback", "")
+        # Lex bots - use ARNs from lex_arns dict (may still contain SSM paths for Bedrock bots)
+        if lex_arns:
+            for bot_name, arn_or_path in lex_arns.items():
+                if arn_or_path:
+                    # Store for lookup by bot folder name
+                    arn_mapping[bot_name] = arn_or_path
         
-        # Prompt ARN mappings - Account 538393771272 (us-east-1)
-        if prompt_shortmusic_param:
-            arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/prompt/725bfe40-131e-48d8-ba72-b7776bce6bac"] = prompt_shortmusic_param
-            arn_mapping["arn:aws:connect:us-east-1:538393771272:instance/bcc47b53-ac2d-417e-9222-61ccfa515875/prompt/b898333a-d06b-4e86-9557-6aeb70dd7e86"] = prompt_shortmusic_param
-            # Prompt IDs (for partial matching)
-            arn_mapping["725bfe40-131e-48d8-ba72-b7776bce6bac"] = prompt_shortmusic_param
-            arn_mapping["b898333a-d06b-4e86-9557-6aeb70dd7e86"] = prompt_shortmusic_param
-            arn_mapping["shortmusic60sec"] = prompt_shortmusic_param
+        # Hours of Operation - use direct ARN tokens from hours_arns
+        if hours_arns:
+            # Map hours names to their ARNs
+            for hours_key, hours_arn in hours_arns.items():
+                if hours_arn:
+                    arn_mapping[f"hours_{hours_key}"] = hours_arn
+            
+            # Map common name patterns to hours ARNs
+            oft_arn = hours_arns.get("oft", "")
+            oft_callback_arn = hours_arns.get("oft_callback", "")
+            ccu_arn = hours_arns.get("ccu", "")
+            ccu_callback_arn = hours_arns.get("ccu_callback", "")
+            ocio_arn = hours_arns.get("ocio", "")
+            sd_callback_arn = hours_arns.get("sd_callback", "")
+            difs_arn = hours_arns.get("difs", "")
+            difs_callback_arn = hours_arns.get("difs_callback", "")
+            
+            # Map name patterns to hours ARNs
+            if oft_arn:
+                arn_mapping["OFT-Unclaimed Property"] = oft_arn
+                arn_mapping["OFT-UProperty"] = oft_arn
+            if oft_callback_arn:
+                arn_mapping["OFT-UProperty-Callback"] = oft_callback_arn
+            if ccu_arn:
+                arn_mapping["CCU-Central Collection Unit"] = ccu_arn
+                arn_mapping["OFT-CCU"] = ccu_arn
+            if ccu_callback_arn:
+                arn_mapping["OFT-CCU-Callback"] = ccu_callback_arn
+                arn_mapping["CCU-Central Collection Unit - CallBack"] = ccu_callback_arn
+            if ocio_arn:
+                arn_mapping["Service Desk"] = ocio_arn
+                arn_mapping["OCIO-SD"] = ocio_arn
+            if sd_callback_arn:
+                arn_mapping["OCIO-SD-Callback"] = sd_callback_arn
+                arn_mapping["Service Desk Callback Hours"] = sd_callback_arn
+                arn_mapping["Service Desk - Callback"] = sd_callback_arn
+            if difs_arn:
+                arn_mapping["OFOS-DIFS"] = difs_arn
+            if difs_callback_arn:
+                arn_mapping["OFOS-DIFS-Callback"] = difs_callback_arn
+        
+        # Queue ARN mappings - use direct ARN tokens from queue_arns
+        if queue_arns:
+            for queue_key, queue_arn in queue_arns.items():
+                if queue_arn:
+                    arn_mapping[queue_key] = queue_arn
+        
+        # Module ARN mappings - use direct ARN tokens from module_arns
+        if module_arns:
+            for module_key, module_arn in module_arns.items():
+                if module_arn:
+                    arn_mapping[module_key] = module_arn
+        
+        # InQueue flow ARN
+        if inqueue_arn:
+            arn_mapping["inqueue"] = inqueue_arn
+        
+        print(f"[ContactFlowsStack] Total ARN mappings: {len(arn_mapping)}")
+        
+        # =====================================================================
+        # Map new direct ARN parameters to internal variable names
+        # These mappings maintain backward compatibility with the existing code
+        # =====================================================================
+        queue_params: Dict[str, str] = dict(queue_arns) if queue_arns else {}
+        module_params: Dict[str, str] = dict(module_arns) if module_arns else {}
+        hours_params: Dict[str, str] = dict(hours_arns) if hours_arns else {}
+        inqueue_param: str = inqueue_arn or ""
+        lex_attribute_params: Dict[str, str] = dict(lex_arns) if lex_arns else {}
+        
+        # Lambda ARN parameters - use direct ARN tokens
+        vip_lambda_param: str | None = _get_lambda_arn("vip-check-lambda") or None
+        zendesk_lambda_param: str | None = _get_lambda_arn("zendesk-ticket-status-check-lambda") or None
+        
+        # Hours ID parameter for OCIO
+        ocio_hours_id_param: str | None = hours_arns.get("ocio") if hours_arns else None
+        
+        # Prompt parameter - will be None since we're not using SSM for prompts
+        # The flow factory will handle this gracefully
+        prompt_shortmusic_param: str | None = None
+        
+        # Load source ARN mappings for placeholder creation (if any)
+        try:
+            source_arn_mappings = convert_arn_ssm_mappings_to_target(project, environment_name)
+        except Exception:
+            source_arn_mappings = {}
+        
+        # NOTE: Legacy ARN patterns from old accounts are no longer mapped directly.
+        # The flow JSON files should have been updated or the arn_ssm_mappings.json
+        # should handle these mappings. The direct ARN tokens above are sufficient
+        # for resources created by this CDK deployment.
 
         # Legacy queue ARN mappings - Account 648867426675 (us-west-2) and Account 538393771272 (us-east-1)
         legacy_queue_arn_map: Dict[str, list[str]] = {
@@ -402,33 +410,34 @@ class ContactFlowsStack(Stack):
             "OFT_UProperty_OtherLetters": "OtherLettersQueue",
         }
         for alias_name, canonical_name in oft_queue_aliases.items():
-            param_name = queue_params.get(canonical_name)
-            if param_name:
+            queue_arn = queue_arns.get(canonical_name) if queue_arns else None
+            if queue_arn:
                 legacy_arns = legacy_queue_arn_map.get(alias_name, [])
                 for legacy_arn in legacy_arns:
-                    arn_mapping[legacy_arn] = param_name
-                    arn_mapping[legacy_arn.split("/")[-1]] = param_name
-        for queue_name, param_name in queue_params.items():
-            if not param_name:
-                continue
-            legacy_arns = legacy_queue_arn_map.get(queue_name, [])
-            for legacy_arn in legacy_arns:
-                arn_mapping[legacy_arn] = param_name
-                arn_mapping[legacy_arn.split("/")[-1]] = param_name
-            # Handle OCFO_/OCIO_ prefix variations for SD queues
-            if queue_name.startswith("OCFO_SD_"):
-                ocio_variant = queue_name.replace("OCFO_SD_", "OCIO_SD_")
-                ocio_legacy_arns = legacy_queue_arn_map.get(ocio_variant, [])
-                for legacy_arn in ocio_legacy_arns:
-                    arn_mapping[legacy_arn] = param_name
-                    arn_mapping[legacy_arn.split("/")[-1]] = param_name
-            if queue_name == "ServiceDeskDefaultQueue":
-                arn_mapping["Service Desk Default Queue"] = param_name
-            if queue_name == "BasicQueue":
-                arn_mapping["User Authentication Queue"] = param_name
+                    arn_mapping[legacy_arn] = queue_arn
+                    arn_mapping[legacy_arn.split("/")[-1]] = queue_arn
+        if queue_arns:
+            for queue_name, queue_arn in queue_arns.items():
+                if not queue_arn:
+                    continue
+                legacy_arns = legacy_queue_arn_map.get(queue_name, [])
+                for legacy_arn in legacy_arns:
+                    arn_mapping[legacy_arn] = queue_arn
+                    arn_mapping[legacy_arn.split("/")[-1]] = queue_arn
+                # Handle OCFO_/OCIO_ prefix variations for SD queues
+                if queue_name.startswith("OCFO_SD_"):
+                    ocio_variant = queue_name.replace("OCFO_SD_", "OCIO_SD_")
+                    ocio_legacy_arns = legacy_queue_arn_map.get(ocio_variant, [])
+                    for legacy_arn in ocio_legacy_arns:
+                        arn_mapping[legacy_arn] = queue_arn
+                        arn_mapping[legacy_arn.split("/")[-1]] = queue_arn
+                if queue_name == "ServiceDeskDefaultQueue":
+                    arn_mapping["Service Desk Default Queue"] = queue_arn
+                if queue_name == "BasicQueue":
+                    arn_mapping["User Authentication Queue"] = queue_arn
 
         token_registry = TokenRegistry()
-        queue_aliases: Dict[str, str] = dict(queue_params)
+        queue_aliases: Dict[str, str] = dict(queue_arns) if queue_arns else {}
         flow_context = FlowContext(
             arn_mapping=arn_mapping,
             queue_params=queue_params,
@@ -441,6 +450,36 @@ class ContactFlowsStack(Stack):
             queue_name_aliases=queue_aliases,
         )
         flow_factory = FlowFactory(scope=self, instance_arn=instance_arn, context=flow_context)
+
+        # =====================================================================
+        # Create ref_resolver transform to handle {"Ref": ..., "name": ...} placeholders
+        # This replaces placeholders in flow JSON with direct ARNs
+        # =====================================================================
+        ref_resolver_transform = create_ref_resolver_transform(
+            project=project,
+            environment_name=environment_name,
+            lambda_arns=lambda_arns_by_name,
+            lex_arns=lex_arns,
+            hours_arns=hours_arns,
+            queue_arns=queue_arns,
+            prompt_arns=None,  # TODO: Add prompt ARNs when available
+            flow_arns=None,  # TODO: Add flow ARNs for cross-flow references
+            module_arns=module_arns,
+        )
+        
+        # =====================================================================
+        # Create old_arn_replacer transform to handle hardcoded ARNs from old accounts
+        # This replaces any remaining old ARNs with contact attribute references
+        # =====================================================================
+        old_arn_replacer_transform = create_old_arn_replacer_transform(
+            arn_mapping=arn_mapping,  # Use the same mapping we built above
+        )
+        print(f"[ContactFlowsStack] Created ref_resolver and old_arn_replacer transforms")
+
+        # =====================================================================
+        # Note: SSM placeholders are no longer created.
+        # All resource references use direct ARN tokens from CDK constructs.
+        # =====================================================================
 
         def _flow_name(suffix: str) -> str:
             return suffix
@@ -463,6 +502,11 @@ class ContactFlowsStack(Stack):
             post_transforms: tuple = tuple(),
             hours_param_override: str | None = None,
         ) -> FlowBuildConfig:
+            # Build pre_transforms chain:
+            # 1. ref_resolver - resolves {"Ref": ...} placeholders to direct ARNs
+            # 2. old_arn_replacer - replaces any remaining old account ARNs
+            # 3. user-provided pre_transforms
+            all_pre_transforms = (ref_resolver_transform, old_arn_replacer_transform) + pre_transforms
             return FlowBuildConfig(
                 logical_name=flow_key,
                 flow_type=flow_type,
@@ -471,7 +515,7 @@ class ContactFlowsStack(Stack):
                 prompt_param_name=prompt_param,
                 attribute_config=attribute_config or AttributeRewriteConfig(),
                 pipeline_options=pipeline_options or PipelineOptions(),
-                pre_transforms=pre_transforms,
+                pre_transforms=all_pre_transforms,
                 post_transforms=post_transforms,
             )
 
@@ -506,21 +550,27 @@ class ContactFlowsStack(Stack):
         def _sd_action_transform(
             *,
             is_main_flow: bool,
-            inqueue_param_name: str,
-            sd_customer_queue_param_name: str | None,
-            queue_params_map: Dict[str, str],
-            module_params_map: Dict[str, str],
-            vip_lambda_param_name: str | None,
-            zendesk_lambda_param_name: str | None,
-            status_flow_param_name: str | None,
+            inqueue_arn: str,
+            sd_customer_queue_arn: str | None,
+            queue_arns_map: Dict[str, str],
+            module_arns_map: Dict[str, str],
+            vip_lambda_arn: str | None,
+            zendesk_lambda_arn: str | None,
+            status_flow_arn: str | None,
         ):
+            """
+            Transform function for Service Desk flows.
+            
+            IMPORTANT: All parameters are DIRECT ARN values (CDK tokens or strings),
+            NOT SSM parameter paths.
+            """
             def _transform(data: Dict[str, Any]) -> Dict[str, Any]:
                 actions = data.get("Actions")
                 if not isinstance(actions, list):
                     return data
                 
                 # For StatusCheck flow, inject required attributes into "Flow Variables" action
-                if not is_main_flow and sd_customer_queue_param_name:
+                if not is_main_flow and sd_customer_queue_arn:
                     for action in actions:
                         if not isinstance(action, dict):
                             continue
@@ -528,8 +578,8 @@ class ContactFlowsStack(Stack):
                             params = action.get("Parameters", {})
                             attrs = params.get("Attributes", {})
                             if isinstance(attrs, dict):
-                                # Add customer queue flow reference using SSM dynamic reference
-                                attrs["OCFOSDCustomerQueue"] = as_ssm_ref(sd_customer_queue_param_name)
+                                # Add customer queue flow reference using DIRECT ARN
+                                attrs["OCFOSDCustomerQueue"] = sd_customer_queue_arn
                             break
                 
                 for action in actions:
@@ -539,15 +589,15 @@ class ContactFlowsStack(Stack):
                     if not isinstance(params, dict):
                         continue
                     contact_flow_id = params.get("ContactFlowId")
-                    if isinstance(contact_flow_id, str) and contact_flow_id.startswith("arn:aws:connect:") and not contact_flow_id.startswith("{{resolve:ssm:"):
-                        if is_main_flow and status_flow_param_name:
-                            params["ContactFlowId"] = as_ssm_ref(status_flow_param_name)
-                        else:
-                            params["ContactFlowId"] = as_ssm_ref(inqueue_param_name)
+                    if isinstance(contact_flow_id, str) and contact_flow_id.startswith("arn:aws:connect:"):
+                        if is_main_flow and status_flow_arn:
+                            params["ContactFlowId"] = status_flow_arn
+                        elif inqueue_arn:
+                            params["ContactFlowId"] = inqueue_arn
                     if "LambdaFunctionARN" in params:
-                        target_param = vip_lambda_param_name if is_main_flow else zendesk_lambda_param_name
-                        if target_param:
-                            params["LambdaFunctionARN"] = as_ssm_ref(target_param)
+                        target_arn = vip_lambda_arn if is_main_flow else zendesk_lambda_arn
+                        if target_arn:
+                            params["LambdaFunctionARN"] = target_arn
                     queue_id = params.get("QueueId")
                     if isinstance(queue_id, str):
                         identifier = str(action.get("Identifier", ""))
@@ -556,15 +606,15 @@ class ContactFlowsStack(Stack):
                             params["QueueId"] = redirect
                         # Handle both "Status Check Queue" and "Status-Check-Queue" identifiers
                         elif identifier in ("Status Check Queue", "Status-Check-Queue"):
-                            target_param = queue_params_map.get("OCFO_SD_StatusCheck")
-                            if target_param:
-                                params["QueueId"] = as_ssm_ref(target_param)
+                            target_arn = queue_arns_map.get("OCFO_SD_StatusCheck")
+                            if target_arn:
+                                params["QueueId"] = target_arn
                         # Replace specific queue ARNs from old account that should be StatusCheck
                         elif queue_id in SD_STATUS_QUEUE_ARNS:
-                            target_param = queue_params_map.get("OCFO_SD_StatusCheck")
-                            if target_param:
-                                params["QueueId"] = as_ssm_ref(target_param)
-                    # Note: Amazon Connect doesn't support SSM dynamic references in EventHooks
+                            target_arn = queue_arns_map.get("OCFO_SD_StatusCheck")
+                            if target_arn:
+                                params["QueueId"] = target_arn
+                    # Note: Amazon Connect doesn't support dynamic references in EventHooks
                     # For UpdateContactEventHooks actions, EventHooks is REQUIRED
                     # Replace hardcoded ARNs with contact attribute references
                     event_hooks = params.get("EventHooks")
@@ -608,9 +658,9 @@ class ContactFlowsStack(Stack):
                         elif "emergency" in identifier:
                             module_key = "emergency"
                         if module_key:
-                            module_param = module_params_map.get(module_key)
-                            if module_param:
-                                params["FlowModuleId"] = as_ssm_ref(f"{module_param}/id")
+                            module_arn = module_arns_map.get(module_key)
+                            if module_arn:
+                                params["FlowModuleId"] = module_arn
                 return data
 
             return _transform
@@ -795,6 +845,7 @@ class ContactFlowsStack(Stack):
             }
 
         ccu_customer_queue_param_name: str | None = None
+        ccu_cq_flow: connect.CfnContactFlow | None = None
         if (
             features.include_ccu_customer_queue
             and ccu_customer_queue_flow_template is not None
@@ -827,6 +878,7 @@ class ContactFlowsStack(Stack):
             )
 
         oft_customer_queue_param_name: str | None = None
+        oft_cq_flow: connect.CfnContactFlow | None = None
         if (
             features.include_oft_customer_queue
             and oft_customer_queue_flow_template is not None
@@ -889,7 +941,8 @@ class ContactFlowsStack(Stack):
                 flow_factory.register_token(legacy_arn, token_name, dep_flow.attr_contact_flow_arn)
                 flow_context.add_mapping(legacy_arn, param.parameter_name)
 
-        if features.include_ccu:
+        ccu_main_flow = None
+        if features.include_ccu and ccu_flow_template is not None:
             _enforce_flow_origin("OCFO-CCU-MainFlow")
             ccu_attribute_config = AttributeRewriteConfig(
                 customer_queue_param_name=ccu_customer_queue_param_name or inqueue_param,
@@ -901,14 +954,20 @@ class ContactFlowsStack(Stack):
                 hours_key="ccu",
                 attribute_config=ccu_attribute_config,
             )
-            flow_factory.build_flow(
+            ccu_main_flow = flow_factory.build_flow(
                 logical_id="CcuMainFlow",
                 template=ccu_flow_template,
                 config=ccu_flow_config,
                 name=_flow_name("OCFO-CCU-MainFlow"),
             )
+            # Add dependency: CCU Main Flow depends on CCU Customer Queue Flow
+            if ccu_cq_flow:
+                ccu_main_flow.add_dependency(ccu_cq_flow)
+        elif features.include_ccu and ccu_flow_template is None:
+            print(f"[ContactFlowsStack] WARNING: CCU feature enabled but ccu_flow_template is None - skipping CCU Main Flow")
 
-        if features.include_oft:
+        oft_main_flow = None
+        if features.include_oft and oft_flow_template is not None:
             _enforce_flow_origin("OCFO-OFT-Unclaimed-Property-Flow")
             oft_attribute_config = AttributeRewriteConfig(
                 customer_queue_param_name=oft_customer_queue_param_name or inqueue_param,
@@ -920,12 +979,17 @@ class ContactFlowsStack(Stack):
                 hours_key="oft",
                 attribute_config=oft_attribute_config,
             )
-            flow_factory.build_flow(
+            oft_main_flow = flow_factory.build_flow(
                 logical_id="OftMainFlow",
                 template=oft_flow_template,
                 config=oft_flow_config,
                 name=_flow_name("OCFO-OFT-Unclaimed-Property-Flow"),
             )
+            # Add dependency: OFT Main Flow depends on OFT Customer Queue Flow
+            if oft_cq_flow:
+                oft_main_flow.add_dependency(oft_cq_flow)
+        elif features.include_oft and oft_flow_template is None:
+            print(f"[ContactFlowsStack] WARNING: OFT feature enabled but oft_flow_template is None - skipping OFT Main Flow")
 
         sd_customer_queue_param_name: str | None = None
         sd_status_check_param_name: str | None = None
@@ -974,13 +1038,13 @@ class ContactFlowsStack(Stack):
             status_post = (
                 _sd_action_transform(
                     is_main_flow=False,
-                    inqueue_param_name=inqueue_param,
-                    sd_customer_queue_param_name=sd_customer_queue_param_name,
-                    queue_params_map=queue_params,
-                    module_params_map=module_params,
-                    vip_lambda_param_name=vip_lambda_param,
-                    zendesk_lambda_param_name=zendesk_lambda_param,
-                    status_flow_param_name=None,
+                    inqueue_arn=inqueue_arn,
+                    sd_customer_queue_arn=sd_customer_queue_flow.attr_contact_flow_arn,
+                    queue_arns_map=queue_arns or {},
+                    module_arns_map=module_arns or {},
+                    vip_lambda_arn=vip_lambda_param,
+                    zendesk_lambda_arn=zendesk_lambda_param,
+                    status_flow_arn=None,
                 ),
             )
             _enforce_flow_origin("OCFO-OCIO-SD-SelfService-StatusCheck")
@@ -998,6 +1062,9 @@ class ContactFlowsStack(Stack):
                 config=sd_status_config,
                 name=_flow_name("OCFO-OCIO-SD-SelfService-StatusCheck"),
             )
+            # Add dependency: Status Check flow depends on Customer Queue flow
+            sd_status_flow.add_dependency(sd_customer_queue_flow)
+            
             sd_status_param = flow_factory.publish_parameter(
                 logical_id="SdStatusCheckFlowParam",
                 parameter_name=f"/connect/{project}/{environment_name}/flow/sd/statuscheck",
@@ -1013,13 +1080,13 @@ class ContactFlowsStack(Stack):
             main_post = (
                 _sd_action_transform(
                     is_main_flow=True,
-                    inqueue_param_name=inqueue_param,
-                    sd_customer_queue_param_name=sd_customer_queue_param_name,
-                    queue_params_map=queue_params,
-                    module_params_map=module_params,
-                    vip_lambda_param_name=vip_lambda_param,
-                    zendesk_lambda_param_name=zendesk_lambda_param,
-                    status_flow_param_name=sd_status_check_param_name,
+                    inqueue_arn=inqueue_arn,
+                    sd_customer_queue_arn=sd_customer_queue_flow.attr_contact_flow_arn,
+                    queue_arns_map=queue_arns or {},
+                    module_arns_map=module_arns or {},
+                    vip_lambda_arn=vip_lambda_param,
+                    zendesk_lambda_arn=zendesk_lambda_param,
+                    status_flow_arn=sd_status_flow.attr_contact_flow_arn,
                 ),
             )
             _enforce_flow_origin("OCFO-OCIO-Service-Desk-Flow")
@@ -1038,14 +1105,35 @@ class ContactFlowsStack(Stack):
                 config=sd_main_config,
                 name=_flow_name("OCFO-OCIO-Service-Desk-Flow"),
             )
+            # Add dependencies: Main flow depends on Status Check and Customer Queue flows
+            sd_main_flow.add_dependency(sd_status_flow)
+            sd_main_flow.add_dependency(sd_customer_queue_flow)
+            
             flow_factory.publish_parameter(
                 logical_id="SdMainFlowParam",
                 parameter_name=f"/connect/{project}/{environment_name}/flow/sd/main",
                 value=sd_main_flow.attr_contact_flow_arn,
             )
 
+        # =====================================================================
+        # Deploy extra flows with proper dependency ordering
+        # Flows are sorted so dependencies are deployed before dependents
+        # =====================================================================
         if extra_flows:
-            for flow_key, flow_tuple in extra_flows.items():
+            # Get sorted deployment order based on flow dependencies
+            flow_keys = list(extra_flows.keys())
+            sorted_flow_keys = get_deployment_order(flow_keys)
+            print(f"[ContactFlowsStack] Deploying {len(sorted_flow_keys)} extra flows in dependency order:")
+            for i, fk in enumerate(sorted_flow_keys):
+                deps = get_flow_dependencies(fk)
+                dep_str = f" (depends on: {deps})" if deps else ""
+                print(f"  [{i+1}] {fk}{dep_str}")
+            
+            # Track created flows for adding dependencies
+            created_flows: Dict[str, connect.CfnContactFlow] = {}
+            
+            for flow_key in sorted_flow_keys:
+                flow_tuple = extra_flows[flow_key]
                 _enforce_flow_origin(flow_key)
                 template_obj, flow_type, hours_hint = _coerce_flow_spec(flow_tuple)
                 safe_name = _safe_flow_key(flow_key)
@@ -1071,6 +1159,15 @@ class ContactFlowsStack(Stack):
                     config=extra_config,
                     name=_flow_name(safe_name),
                 )
+                
+                # Add CDK dependencies based on flow dependencies
+                flow_deps = get_flow_dependencies(flow_key)
+                for dep_name in flow_deps:
+                    if dep_name in created_flows:
+                        extra_flow.add_dependency(created_flows[dep_name])
+                
+                created_flows[flow_key] = extra_flow
+                
                 flow_factory.publish_parameter(
                     logical_id=f"{logical_id}Param",
                     parameter_name=f"/connect/{project}/{environment_name}/flow/{safe_name.lower()}",

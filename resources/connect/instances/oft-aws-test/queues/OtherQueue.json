@@ -1,0 +1,14 @@
+{
+  "logicalName": "OtherQueue",
+  "name": "OtherQueue",
+  "description": "Queue for Other",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

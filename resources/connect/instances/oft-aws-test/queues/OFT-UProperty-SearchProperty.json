@@ -1,0 +1,14 @@
+{
+  "logicalName": "OFT-UProperty-SearchProperty",
+  "name": "OFT-UProperty-SearchProperty",
+  "description": "Unclaimed Property SearchQueue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Unclaimed Property"
+  },
+  "tags": {}
+}

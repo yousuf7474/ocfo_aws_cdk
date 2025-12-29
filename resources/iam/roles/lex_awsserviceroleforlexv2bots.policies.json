@@ -1,0 +1,5 @@
+{
+  "logicalName": "lex_awsserviceroleforlexv2bots",
+  "roleName": "AWSServiceRoleForLexV2Bots",
+  "inlinePolicies": []
+}

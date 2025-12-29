@@ -1,9 +1,35 @@
+"""
+Hours of Operation Stack for Amazon Connect.
+
+Creates hours of operation resources from:
+1. Discovered hours in resources/connect/instances/{instance}/hours/
+2. Fallback to hardcoded defaults if not found
+
+Instance folder naming: {domain}-aws-{env} (e.g., ocio-aws-test for test, ocio-aws-dev for dev)
+"""
 from __future__ import annotations
 
-from typing import Dict, Iterable, List
+import json
+import os
+from typing import Any, Dict, Iterable, List
 
 import aws_cdk as cdk
 from aws_cdk import Stack, aws_connect as connect, aws_ssm as ssm
+
+try:
+    from ..utils.resource_discovery import (
+        discover_connect_instances,
+        discover_connect_hours,
+        get_instance_folder_for_environment,
+        RESOURCES_DIR,
+    )
+except ImportError:
+    from utils.resource_discovery import (  # type: ignore
+        discover_connect_instances,
+        discover_connect_hours,
+        get_instance_folder_for_environment,
+        RESOURCES_DIR,
+    )
 
 
 def _nyc_schedule(start_hour: int, start_minute: int, end_hour: int, end_minute: int) -> List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty]:
@@ -20,8 +46,35 @@ def _nyc_schedule(start_hour: int, start_minute: int, end_hour: int, end_minute:
     return props
 
 
+def _config_from_json(config_list: List[Dict[str, Any]]) -> List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty]:
+    """Convert JSON config from exported hours to CDK properties."""
+    props = []
+    for item in config_list:
+        start_time = item.get("startTime", {})
+        end_time = item.get("endTime", {})
+        props.append(
+            connect.CfnHoursOfOperation.HoursOfOperationConfigProperty(
+                day=item.get("day", "MONDAY"),
+                start_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(
+                    hours=start_time.get("hours", 8),
+                    minutes=start_time.get("minutes", 0),
+                ),
+                end_time=connect.CfnHoursOfOperation.HoursOfOperationTimeSliceProperty(
+                    hours=end_time.get("hours", 17),
+                    minutes=end_time.get("minutes", 0),
+                ),
+            )
+        )
+    return props
+
+
 class HoursStack(Stack):
-    """Creates only the hours-of-operation resources needed for a given project profile."""
+    """
+    Creates hours of operation resources for a Connect instance.
+    
+    Discovers hours from resources/connect/instances/{instance}/hours/ folder
+    or falls back to hardcoded defaults based on the hours_whitelist.
+    """
 
     _ALL_KEYS = frozenset({
         "ccu", "ccu_callback",
@@ -30,6 +83,19 @@ class HoursStack(Stack):
         "difs", "difs_callback",
         "sd_callback",
     })
+    
+    # Mapping from hours file names to keys
+    _HOURS_NAME_TO_KEY = {
+        "OCIO-Hours": "ocio",
+        "OCIO-Callback-Hours": "ocio_callback",
+        "SD-Callback-Hours": "sd_callback",
+        "CCU-Hours": "ccu",
+        "CCU-Callback-Hours": "ccu_callback",
+        "OFT-Hours": "oft",
+        "OFT-Callback-Hours": "oft_callback",
+        "DIFS-Hours": "difs",
+        "DIFS-Callback-Hours": "difs_callback",
+    }
 
     def __init__(
         self,
@@ -40,6 +106,7 @@ class HoursStack(Stack):
         environment_name: str,
         connect_instance_arn_ssm_param: str,
         enabled_hours: Iterable[str] | None = None,
+        instance_folder: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
@@ -51,26 +118,30 @@ class HoursStack(Stack):
             simple_name=False,
         ).string_value
 
-        # Use provided whitelist if it's not None, otherwise default to all hours
-        # Note: Empty iterable means "no hours" - don't confuse with None (all hours)
+        # Determine instance folder based on domain in project name
+        if not instance_folder:
+            # Extract domain from project (e.g., "ocio-aws-test" -> "ocio")
+            domain = project.split("-")[0] if "-" in project else project
+            instance_folder = get_instance_folder_for_environment(domain, environment_name)
+
+        # Load discovered hours from resources
+        discovered_hours = self._load_discovered_hours(instance_folder)
+        print(f"[HoursStack] Discovered hours from {instance_folder}: {list(discovered_hours.keys())}")
+
         requested_hours = set(enabled_hours if enabled_hours is not None else self._ALL_KEYS)
         unknown = requested_hours - self._ALL_KEYS
         if unknown:
             raise ValueError(f"Unsupported hours keys requested: {', '.join(sorted(unknown))}")
 
-        self.hours_param_names: Dict[str, str] = {}
-        self.hours_id_param_names: Dict[str, str] = {}
+        # Store ARNs directly - no SSM parameters needed
         self.hours_arn_by_key: Dict[str, str] = {}
-
-        def _ssm_path(suffix: str) -> str:
-            return f"/connect/{project}/{environment_name}/{suffix}"
+        self.hours_id_by_key: Dict[str, str] = {}
 
         def _create_hours(
             *,
             key: str,
             logical_id: str,
             display_name: str,
-            ssm_suffix: str,
             config: List[connect.CfnHoursOfOperation.HoursOfOperationConfigProperty],
             time_zone: str = "America/New_York",
         ) -> connect.CfnHoursOfOperation:
@@ -82,115 +153,85 @@ class HoursStack(Stack):
                 config=config,
                 time_zone=time_zone,
             )
-            arn_param = ssm.StringParameter(
-                self,
-                f"{logical_id}ArnParam",
-                parameter_name=_ssm_path(ssm_suffix),
-                string_value=resource.attr_hours_of_operation_arn,
-            )
-            id_param = ssm.StringParameter(
-                self,
-                f"{logical_id}IdParam",
-                parameter_name=_ssm_path(f"{ssm_suffix}/id"),
-                string_value=resource.ref,
-            )
-            self.hours_param_names[key] = arn_param.parameter_name
-            self.hours_id_param_names[key] = id_param.parameter_name
+            # Store ARN and ID directly - no SSM parameters
             self.hours_arn_by_key[key] = resource.attr_hours_of_operation_arn
+            self.hours_id_by_key[key] = resource.ref
             return resource
 
-        # CCU weekday hours (08:15–16:30 ET)
-        self.ccu_hours = None
-        if "ccu" in requested_hours:
-            self.ccu_hours = _create_hours(
-                key="ccu",
-                logical_id="CcuHours",
-                display_name="CCU-Hours",
-                ssm_suffix="hours/ccu",
-                config=_nyc_schedule(8, 15, 16, 30),
-            )
+        # Default schedule configurations
+        default_configs = {
+            "ccu": ("CCU-Hours", _nyc_schedule(8, 15, 16, 30)),
+            "ccu_callback": ("CCU-Callback-Hours", _nyc_schedule(8, 15, 16, 30)),
+            "oft": ("OFT-Hours", _nyc_schedule(8, 0, 16, 30)),
+            "oft_callback": ("OFT-Callback-Hours", _nyc_schedule(8, 0, 16, 30)),
+            "ocio": ("OCIO-Hours", _nyc_schedule(8, 0, 17, 0)),
+            "ocio_callback": ("OCIO-Callback-Hours", _nyc_schedule(8, 0, 17, 0)),
+            "difs": ("DIFS-Hours", _nyc_schedule(8, 30, 16, 30)),
+            "difs_callback": ("DIFS-Callback-Hours", _nyc_schedule(8, 30, 16, 30)),
+            "sd_callback": ("SD-Callback-Hours", _nyc_schedule(8, 0, 17, 0)),
+        }
 
-        self.ccu_callback_hours = None
-        if "ccu_callback" in requested_hours:
-            self.ccu_callback_hours = _create_hours(
-                key="ccu_callback",
-                logical_id="CcuCallbackHours",
-                display_name="CCU-Callback-Hours",
-                ssm_suffix="hours/ccu/callback",
-                config=_nyc_schedule(8, 15, 16, 30),
-            )
+        for key in requested_hours:
+            if key not in default_configs:
+                continue
+            
+            display_name, default_config = default_configs[key]
+            
+            # Check if we have discovered hours for this key
+            hours_config = default_config
+            time_zone = "America/New_York"
+            
+            if key in discovered_hours:
+                hours_data = discovered_hours[key]
+                hours_config = _config_from_json(hours_data.get("config", []))
+                time_zone = hours_data.get("timeZone", "America/New_York")
+                display_name = hours_data.get("name", display_name)
+                print(f"[HoursStack] Using discovered config for {key}: {display_name}")
+            
+            if hours_config:
+                logical_id = f"{key.replace('_', '').title()}Hours"
+                # Use original name without project prefix - flows reference hours by their original names
+                _create_hours(
+                    key=key,
+                    logical_id=logical_id,
+                    display_name=display_name,
+                    config=hours_config,
+                    time_zone=time_zone,
+                )
 
-        # OFT weekday hours (08:00–16:30 ET)
-        self.oft_hours = None
-        if "oft" in requested_hours:
-            self.oft_hours = _create_hours(
-                key="oft",
-                logical_id="OftHours",
-                display_name="OFT-Hours",
-                ssm_suffix="hours/oft",
-                config=_nyc_schedule(8, 0, 16, 30),
-            )
-
-        self.oft_callback_hours = None
-        if "oft_callback" in requested_hours:
-            self.oft_callback_hours = _create_hours(
-                key="oft_callback",
-                logical_id="OftCallbackHours",
-                display_name="OFT-Callback-Hours",
-                ssm_suffix="hours/oft/callback",
-                config=_nyc_schedule(8, 0, 16, 30),
-            )
-
-        # OCIO Service Desk weekday hours (08:00–17:00 ET)
-        self.ocio_hours = None
-        if "ocio" in requested_hours:
-            self.ocio_hours = _create_hours(
-                key="ocio",
-                logical_id="OcioHours",
-                display_name="OCIO-Hours",
-                ssm_suffix="hours/ocio",
-                config=_nyc_schedule(8, 0, 17, 0),
-            )
-
-        self.ocio_callback_hours = None
-        if "ocio_callback" in requested_hours:
-            self.ocio_callback_hours = _create_hours(
-                key="ocio_callback",
-                logical_id="OcioCallbackHours",
-                display_name="OCIO-Callback-Hours",
-                ssm_suffix="hours/ocio/callback",
-                config=_nyc_schedule(8, 0, 17, 0),
-            )
-
-        # DIFS weekday hours (08:30–16:30 ET)
-        self.difs_hours = None
-        if "difs" in requested_hours:
-            self.difs_hours = _create_hours(
-                key="difs",
-                logical_id="DifsHours",
-                display_name="DIFS-Hours",
-                ssm_suffix="hours/difs",
-                config=_nyc_schedule(8, 30, 16, 30),
-            )
-
-        self.difs_callback_hours = None
-        if "difs_callback" in requested_hours:
-            self.difs_callback_hours = _create_hours(
-                key="difs_callback",
-                logical_id="DifsCallbackHours",
-                display_name="DIFS-Callback-Hours",
-                ssm_suffix="hours/difs/callback",
-                config=_nyc_schedule(8, 30, 16, 30),
-            )
-
-        # Service Desk Callback hours (alias for ocio_callback, same schedule)
-        self.sd_callback_hours = None
-        if "sd_callback" in requested_hours:
-            self.sd_callback_hours = _create_hours(
-                key="sd_callback",
-                logical_id="SdCallbackHours",
-                display_name="SD-Callback-Hours",
-                ssm_suffix="hours/sd/callback",
-                config=_nyc_schedule(8, 0, 17, 0),
-            )
-
+    def _load_discovered_hours(self, instance_folder: str) -> Dict[str, Dict[str, Any]]:
+        """Load hours definitions from resources/connect/instances/{instance}/hours/."""
+        hours_path = os.path.join(RESOURCES_DIR, "connect", "instances", instance_folder, "hours")
+        if not os.path.isdir(hours_path):
+            return {}
+        
+        result = {}
+        for fname in os.listdir(hours_path):
+            if not fname.lower().endswith(".json"):
+                continue
+            file_path = os.path.join(hours_path, fname)
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                
+                # Map to key based on name
+                hours_name = data.get("name", os.path.splitext(fname)[0])
+                key = self._HOURS_NAME_TO_KEY.get(hours_name)
+                if not key:
+                    # Try to infer key from filename
+                    lower_name = hours_name.lower()
+                    if "ocio" in lower_name or "sd" in lower_name:
+                        key = "ocio" if "callback" not in lower_name else "ocio_callback"
+                    elif "ccu" in lower_name:
+                        key = "ccu" if "callback" not in lower_name else "ccu_callback"
+                    elif "oft" in lower_name:
+                        key = "oft" if "callback" not in lower_name else "oft_callback"
+                    elif "difs" in lower_name:
+                        key = "difs" if "callback" not in lower_name else "difs_callback"
+                
+                if key:
+                    result[key] = data
+            except Exception:
+                continue
+        
+        return result

@@ -1,0 +1,552 @@
+{
+  "logicalName": "OFT-UProperty-GetLetterID-Module",
+  "name": "OFT-UProperty-GetLetterID-Module",
+  "description": "",
+  "type": "CONTACT_FLOW_MODULE",
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "55a2b0aa-6050-47e3-b703-813d170a39b0",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": -479.2,
+        "y": -146.4
+      },
+      "ActionMetadata": {
+        "4d42ff46-91a3-4886-ad51-c42abfb0ef22": {
+          "position": {
+            "x": 857.6,
+            "y": 337.6
+          }
+        },
+        "88319bb1-62fc-4d17-ab46-087044d9c6b0": {
+          "position": {
+            "x": 326.4,
+            "y": 482.4
+          }
+        },
+        "82bc8a9e-5058-4004-baed-c550e916c9d2": {
+          "position": {
+            "x": 1741.6,
+            "y": 307.2
+          }
+        },
+        "12f5f2c6-2f53-48e8-b129-d2f7097305a9": {
+          "position": {
+            "x": 596.8,
+            "y": 80.8
+          }
+        },
+        "eacf859b-11a0-43d6-900e-9e32ad87c136": {
+          "position": {
+            "x": 1248,
+            "y": 26.4
+          }
+        },
+        "a87e9429-52c4-4d54-bdcd-57f72e49ec2a": {
+          "position": {
+            "x": 1476,
+            "y": -125.6
+          }
+        },
+        "55d09e98-a6c1-4983-9630-0b5e167f5afc": {
+          "position": {
+            "x": 651.2,
+            "y": -133.6
+          },
+          "parameters": {
+            "Attributes": {
+              "LetterID": {
+                "useDynamic": true
+              }
+            }
+          },
+          "dynamicParams": [
+            "LetterID"
+          ]
+        },
+        "GetCustomerLetterID": {
+          "position": {
+            "x": 340,
+            "y": -192
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "dev",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test"
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test",
+          "lexV2BotAliasName": "dev",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "bfe54687-cc1f-4bdb-a0b7-69af83db4958",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "GetLetterID"
+            }
+          ]
+        },
+        "ConfirmLetterID": {
+          "position": {
+            "x": 926.4,
+            "y": -140.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "dev",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test"
+              }
+            }
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test",
+          "lexV2BotAliasName": "dev",
+          "conditionMetadata": [
+            {
+              "id": "d90dcc59-4bdc-4aac-9053-a4992b8107e1",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "AffirmativeIntent"
+            },
+            {
+              "id": "977fc179-751e-48c0-946e-a615edbf098e",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "DenialIntent"
+            }
+          ]
+        },
+        "55a2b0aa-6050-47e3-b703-813d170a39b0": {
+          "position": {
+            "x": -223.2,
+            "y": -166.4
+          }
+        },
+        "EnterLetterID_Option": {
+          "position": {
+            "x": 11.2,
+            "y": 119.2
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "dev",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test"
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "OFT-UProperty-GetLetterID-ocfo-test",
+          "lexV2BotAliasName": "dev",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "fe3bb99f-e488-4e6a-8c06-a01b4dc6523d",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "AffirmativeIntent"
+            },
+            {
+              "id": "c6603c43-b871-4f81-ab18-2a971ec29560",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "DenialIntent"
+            }
+          ]
+        },
+        "Prompts": {
+          "position": {
+            "x": -378.4,
+            "y": 93.6
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "Text": "Sorry I didnt get that. Transferring you to an agent"
+        },
+        "Identifier": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+          "Errors": [
+            {
+              "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "88319bb1-62fc-4d17-ab46-087044d9c6b0",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+          "Conditions": [
+            {
+              "NextAction": "EnterLetterID_Option",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "12f5f2c6-2f53-48e8-b129-d2f7097305a9",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+          "Conditions": [
+            {
+              "NextAction": "GetCustomerLetterID",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "eacf859b-11a0-43d6-900e-9e32ad87c136",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+          "Conditions": [
+            {
+              "NextAction": "ConfirmLetterID",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "4d42ff46-91a3-4886-ad51-c42abfb0ef22",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "Thank you for confirming."
+        },
+        "Identifier": "a87e9429-52c4-4d54-bdcd-57f72e49ec2a",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+          "Errors": [
+            {
+              "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "LetterID": "$.Lex.Slots.LetterID"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "55d09e98-a6c1-4983-9630-0b5e167f5afc",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "ConfirmLetterID",
+          "Errors": [
+            {
+              "NextAction": "ConfirmLetterID",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmGetCustomerLetterID",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "OFT-UProperty-GetLetterID-ocfo-test",
+              "alias": "dev"
+            }
+          },
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          }
+        },
+        "Identifier": "GetCustomerLetterID",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "12f5f2c6-2f53-48e8-b129-d2f7097305a9",
+          "Conditions": [
+            {
+              "NextAction": "55d09e98-a6c1-4983-9630-0b5e167f5afc",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "GetLetterID"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "12f5f2c6-2f53-48e8-b129-d2f7097305a9",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "12f5f2c6-2f53-48e8-b129-d2f7097305a9",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "<speak>\n  <prosody rate=\"90%\">\n    The Letter ID you entered is \n    <say-as interpret-as=\"digits\">$.Attributes.LetterID</say-as>.\n    <break time=\"50ms\"/>\n    To confirm, say confirm or press 1. \n    To enter a different number, say different number or press 2.\n  </prosody>\n</speak>\n",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "OFT-UProperty-GetLetterID-ocfo-test",
+              "alias": "dev"
+            }
+          }
+        },
+        "Identifier": "ConfirmLetterID",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "eacf859b-11a0-43d6-900e-9e32ad87c136",
+          "Conditions": [
+            {
+              "NextAction": "a87e9429-52c4-4d54-bdcd-57f72e49ec2a",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "AffirmativeIntent"
+                ]
+              }
+            },
+            {
+              "NextAction": "GetCustomerLetterID",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DenialIntent"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "eacf859b-11a0-43d6-900e-9e32ad87c136",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "eacf859b-11a0-43d6-900e-9e32ad87c136",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "55a2b0aa-6050-47e3-b703-813d170a39b0",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "Prompts"
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmEnterLetterID_Option",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "OFT-UProperty-GetLetterID-ocfo-test",
+              "alias": "dev"
+            }
+          },
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          }
+        },
+        "Identifier": "EnterLetterID_Option",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "88319bb1-62fc-4d17-ab46-087044d9c6b0",
+          "Conditions": [
+            {
+              "NextAction": "GetCustomerLetterID",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "AffirmativeIntent"
+                ]
+              }
+            },
+            {
+              "NextAction": "82bc8a9e-5058-4004-baed-c550e916c9d2",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DenialIntent"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "88319bb1-62fc-4d17-ab46-087044d9c6b0",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "88319bb1-62fc-4d17-ab46-087044d9c6b0",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmClosedMessage": "<speak>\n<prosody rate=\"90%\">\nThank you for calling OCFO Unclaimed Property. \nPlease call us back during our business hours. \nOur business hours are Monday to Friday, 8 AM to 4:30pm, except Government Holidays. \n</prosody>\n</speak>",
+            "prmGreetingMessage": "<speak>\n<prosody rate=\"90%\">\nYou have reached the District of Columbia Unclaimed Property Unit. \n</prosody>\n</speak>",
+            "prmMainMenu": "<speak>\n<prosody rate=\"90%\">\nPlease listen carefully to the following options! <break time=\"200ms\"/>\nIf you are looking for unclaimed property, say \u201csearch\u201d or press 1.\nTo speak to a representative regarding your property claim, say \u201cclaim\u201d or press 2.\nTo speak to a representative about holder reporting, say \u201cholder reporting\u201d or press 3.\nIf you are calling about a letter you received regarding a holder compliance issue, say \u201cletter\u201d or press 4.\nTo repeat this menu, say repeat or Press 5.\n</prosody>\n</speak>",
+            "prmSearchSubMenuMessage": "<speak>\n<prosody rate=\"90%\">\nIf you would like to search for a claim on our website, say Search or Press 1.\nIf you would like to speak with a representative, say Agent or Press 2. \n</prosody>\n</speak>",
+            "prmClaimsSubMenuMessage": "<speak>\n<prosody rate=\"90%\">\nIf you would like to check the status of your claim, say status or Press 1. \nTo search for unclaimed property or if you received an outreach letter, say Agent or Press 2 to speak with a representative.\n</prosody>\n</speak>",
+            "prmLettersSubMenuMessage": "<speak>\n<prosody rate=\"90%\">\nFor a letter regarding claims property, say \u201cclaim property\u201d or press 1.\nFor a letter regarding holder reports, say \u201cholder reports\u201d or press 2.\nFor a letter regarding an audit, say \u201caudit letter\u201d or press 3.\nFor an outreach letter, say \u201coutreach letter\u201d or press 4.\nFor any other letter, say \u201cother letter\u201d or press 5.\n</prosody>\n</speak>",
+            "prmEnterLetterID_Option": "<speak>\n  <prosody rate=\"90%\">\n    For faster processing, if you know your Letter ID and would like to enter it, say letter ID or press 1.\n    If not, say no or press 2, and please keep it ready for the representative.\n  </prosody>\n</speak>\n",
+            "prmGetCustomerLetterID": "<speak>\n  <prosody rate=\"95%\">\n    Please enter or say your 4 or 7 digit Letter ID now.\n    <break time=\"50ms\"/>\n    When you're done, press the pound key.\n  </prosody>\n</speak>",
+            "prmConfirmLetterID": "<speak>\n  <prosody rate=\"90%\">\n    The Letter ID you entered is \n    <say-as interpret-as=\"digits\">{Attributes.LetterID}</say-as>.\n    <break time=\"50ms\"/>\n    To confirm, say confirm or press 1. \n    To enter a different number, say different number or press 2.\n  </prosody>\n</speak>\n",
+            "prmCallRecDisclaimer": "<speak>\n<prosody rate=\"90%\">\nThis call may be recorded for quality and training purposes. \n<break time=\"300ms\"/>\nPlease stay on the line to answer a short survey after the agent hangs up. \n</prosody>\n</speak>"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompts",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "EnterLetterID_Option",
+          "Errors": [
+            {
+              "NextAction": "EnterLetterID_Option",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ],
+    "Settings": {
+      "InputParameters": [],
+      "OutputParameters": [],
+      "Transitions": [
+        {
+          "DisplayName": "Success",
+          "ReferenceName": "Success",
+          "Description": ""
+        },
+        {
+          "DisplayName": "Error",
+          "ReferenceName": "Error",
+          "Description": ""
+        }
+      ]
+    }
+  }
+}

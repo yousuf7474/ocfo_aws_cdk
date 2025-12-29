@@ -1,0 +1,865 @@
+{
+  "logicalName": "OCIO-SD-Zendesk-Ticket-Creation-Module",
+  "name": "OCIO-SD-Zendesk-Ticket-Creation-Module",
+  "description": "",
+  "type": "CONTACT_FLOW_MODULE",
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": -554.4,
+        "y": -210.4
+      },
+      "ActionMetadata": {
+        "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b": {
+          "position": {
+            "x": -378.4,
+            "y": -129.6
+          }
+        },
+        "b3515b03-8b60-4c5c-a234-7a3c1fae209a": {
+          "position": {
+            "x": 510.4,
+            "y": 237.6
+          }
+        },
+        "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0": {
+          "position": {
+            "x": 1852,
+            "y": 233.6
+          }
+        },
+        "632c8479-cf72-4041-a760-6b3db702e08f": {
+          "position": {
+            "x": 1610.4,
+            "y": -22.4
+          },
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "a0deb132-c9cd-4be8-aba3-be33f1766036": {
+          "position": {
+            "x": 1353.6,
+            "y": 385.6
+          }
+        },
+        "e75b83e2-c212-4aa1-b102-42ad3912b69d": {
+          "position": {
+            "x": 958.4,
+            "y": 760
+          }
+        },
+        "731a40e9-860a-4acc-ae5a-73f7a2a8fe92": {
+          "position": {
+            "x": 280.8,
+            "y": 406.4
+          }
+        },
+        "50023e2f-2c32-400a-9b52-c61142554dea": {
+          "position": {
+            "x": 564.8,
+            "y": 746.4
+          }
+        },
+        "62b2dbc7-369c-4b17-a58d-4b77056fc434": {
+          "position": {
+            "x": 244.8,
+            "y": 740.8
+          }
+        },
+        "83212706-807c-4622-8264-bff6ba86a66e": {
+          "position": {
+            "x": 1946.4,
+            "y": -416
+          }
+        },
+        "2ae2fa4f-6e62-4bc3-8e66-1cba2feaa944": {
+          "position": {
+            "x": 1279.2,
+            "y": -283.2
+          },
+          "conditions": [],
+          "conditionMetadata": [
+            {
+              "id": "be0001eb-13ab-4e63-8e72-56280dcd0007",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "false"
+            }
+          ]
+        },
+        "1800fb78-f411-4cb2-96cf-da6660293904": {
+          "position": {
+            "x": 1961.6,
+            "y": -144.8
+          }
+        },
+        "bfc694ae-36ef-4bc0-81ee-25d85e8e8ca9": {
+          "position": {
+            "x": 2257.6,
+            "y": -200.8
+          }
+        },
+        "afd78ba0-89c1-4e65-a3fd-692d986c9187": {
+          "position": {
+            "x": 151.2,
+            "y": 105.6
+          },
+          "conditions": [],
+          "conditionMetadata": [
+            {
+              "id": "ef4a6dee-2cd7-4ff9-99d8-b907f529f88a",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "Equipment Request"
+            },
+            {
+              "id": "100cf76c-d180-4413-abae-8c7067708e8d",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "VPN Query"
+            },
+            {
+              "id": "a1064933-8d2c-4922-8692-2bdd68a21664",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "Application Request"
+            },
+            {
+              "id": "c1691308-8d50-476a-975e-8b66ee766b44",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "Other Request"
+            }
+          ]
+        },
+        "CollectDetails-copy-1": {
+          "position": {
+            "x": 1611.2,
+            "y": -400.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "LexV2Bot": {
+              "AliasArn": {
+                "useDynamic": true,
+                "useLexBotDropdown": false
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useDynamicLexBotArn": true,
+          "lexV2BotName": "",
+          "conditionMetadata": [
+            {
+              "id": "9409f78d-a0ab-41c0-a6d1-499d8d0e62d1",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "CollectTicketDetails"
+            },
+            {
+              "id": "6eeb164d-7b86-4fb9-9637-2db641fd15e7",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "TransferToAgent"
+            }
+          ]
+        },
+        "CollectDetails": {
+          "position": {
+            "x": -90.4,
+            "y": 463.2
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "useDynamic": true,
+                "useLexBotDropdown": false
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useDynamicLexBotArn": true,
+          "lexV2BotName": "",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "4ee6f257-445c-4a4d-8324-5d17ed2eaa94",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "CollectTicketDetails"
+            },
+            {
+              "id": "fae8f22f-041b-45fc-a56a-ca070a7e6267",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "TransferToAgent"
+            }
+          ]
+        },
+        "2deaff1f-2493-4107-8063-b2a90e2e9ebc": {
+          "position": {
+            "x": 1101.6,
+            "y": 117.6
+          }
+        },
+        "c73a2c66-f231-4882-8956-d4c3b436bfc3": {
+          "position": {
+            "x": 1020.8,
+            "y": -209.6
+          },
+          "parameters": {
+            "Attributes": {
+              "ticketId": {
+                "useDynamic": true
+              },
+              "ticketUrl": {
+                "useDynamic": true
+              },
+              "Isdescription": {
+                "useDynamic": true
+              }
+            }
+          },
+          "dynamicParams": [
+            "ticketId",
+            "ticketUrl",
+            "Isdescription"
+          ]
+        },
+        "Group-ISG-ServiceDesk": {
+          "position": {
+            "x": 438.4,
+            "y": -34.4
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "Attributes": {
+              "issueDescription": {
+                "useDynamic": true
+              }
+            }
+          },
+          "dynamicParams": [
+            "issueDescription"
+          ]
+        },
+        "fabe982a-5c83-4649-a840-6e1cb47d9e9c": {
+          "position": {
+            "x": 752.8,
+            "y": -85.6
+          },
+          "parameters": {
+            "LambdaFunctionARN": {
+              "useDynamic": true
+            }
+          },
+          "dynamicMetadata": {},
+          "useDynamic": true
+        },
+        "c445d824-65d2-42a5-9885-03532b21ddfe": {
+          "position": {
+            "x": -390.4,
+            "y": 82.4
+          }
+        },
+        "Prompts": {
+          "position": {
+            "x": -368,
+            "y": 524.8
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "FlowVariables": {
+          "position": {
+            "x": -364,
+            "y": 291.2
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "d8c5f5ac-1c36-45de-9c40-7fe8afc0fc0b",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "c445d824-65d2-42a5-9885-03532b21ddfe"
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "b3515b03-8b60-4c5c-a234-7a3c1fae209a",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {},
+        "Identifier": "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmThankyou"
+        },
+        "Identifier": "632c8479-cf72-4041-a760-6b3db702e08f",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0",
+          "Errors": [
+            {
+              "NextAction": "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "a0deb132-c9cd-4be8-aba3-be33f1766036",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "Text": "I\u2019m transferring you to an agent now. Please hold."
+        },
+        "Identifier": "e75b83e2-c212-4aa1-b102-42ad3912b69d",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "a0deb132-c9cd-4be8-aba3-be33f1766036",
+          "Errors": [
+            {
+              "NextAction": "a0deb132-c9cd-4be8-aba3-be33f1766036",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "Okay, I understand that you do not have the details handy. I\u2019m transferring you to an agent now."
+        },
+        "Identifier": "731a40e9-860a-4acc-ae5a-73f7a2a8fe92",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "a0deb132-c9cd-4be8-aba3-be33f1766036",
+          "Errors": [
+            {
+              "NextAction": "a0deb132-c9cd-4be8-aba3-be33f1766036",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "1"
+        },
+        "Identifier": "50023e2f-2c32-400a-9b52-c61142554dea",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "e75b83e2-c212-4aa1-b102-42ad3912b69d",
+          "Conditions": [
+            {
+              "NextAction": "CollectDetails",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "e75b83e2-c212-4aa1-b102-42ad3912b69d",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "It looks like you haven\u2019t selected an option."
+        },
+        "Identifier": "62b2dbc7-369c-4b17-a58d-4b77056fc434",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "50023e2f-2c32-400a-9b52-c61142554dea",
+          "Errors": [
+            {
+              "NextAction": "50023e2f-2c32-400a-9b52-c61142554dea",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "83212706-807c-4622-8264-bff6ba86a66e",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "ComparisonValue": "$.Attributes.Isdescription"
+        },
+        "Identifier": "2ae2fa4f-6e62-4bc3-8e66-1cba2feaa944",
+        "Type": "Compare",
+        "Transitions": {
+          "NextAction": "632c8479-cf72-4041-a760-6b3db702e08f",
+          "Conditions": [
+            {
+              "NextAction": "CollectDetails-copy-1",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "false"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "632c8479-cf72-4041-a760-6b3db702e08f",
+              "ErrorType": "NoMatchingCondition"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "It looks like you haven\u2019t selected an option."
+        },
+        "Identifier": "1800fb78-f411-4cb2-96cf-da6660293904",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "bfc694ae-36ef-4bc0-81ee-25d85e8e8ca9",
+          "Errors": [
+            {
+              "NextAction": "bfc694ae-36ef-4bc0-81ee-25d85e8e8ca9",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "1"
+        },
+        "Identifier": "bfc694ae-36ef-4bc0-81ee-25d85e8e8ca9",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "e75b83e2-c212-4aa1-b102-42ad3912b69d",
+          "Conditions": [
+            {
+              "NextAction": "CollectDetails-copy-1",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "e75b83e2-c212-4aa1-b102-42ad3912b69d",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "ComparisonValue": "$.Attributes.subject"
+        },
+        "Identifier": "afd78ba0-89c1-4e65-a3fd-692d986c9187",
+        "Type": "Compare",
+        "Transitions": {
+          "NextAction": "b3515b03-8b60-4c5c-a234-7a3c1fae209a",
+          "Conditions": [
+            {
+              "NextAction": "Group-ISG-ServiceDesk",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Equipment Request"
+                ]
+              }
+            },
+            {
+              "NextAction": "Group-ISG-ServiceDesk",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "VPN Query"
+                ]
+              }
+            },
+            {
+              "NextAction": "Group-ISG-ServiceDesk",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Application Request"
+                ]
+              }
+            },
+            {
+              "NextAction": "Group-ISG-ServiceDesk",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Other Request"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "b3515b03-8b60-4c5c-a234-7a3c1fae209a",
+              "ErrorType": "NoMatchingCondition"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "Sorry, I didnt get that.",
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          },
+          "LexV2Bot": {
+            "AliasArn": "$.Attributes.SD-Collect-Ticket-Details"
+          }
+        },
+        "Identifier": "CollectDetails-copy-1",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "1800fb78-f411-4cb2-96cf-da6660293904",
+          "Conditions": [
+            {
+              "NextAction": "afd78ba0-89c1-4e65-a3fd-692d986c9187",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "CollectTicketDetails"
+                ]
+              }
+            },
+            {
+              "NextAction": "83212706-807c-4622-8264-bff6ba86a66e",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "TransferToAgent"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "1800fb78-f411-4cb2-96cf-da6660293904",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "1800fb78-f411-4cb2-96cf-da6660293904",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmCollectDetails",
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          },
+          "LexV2Bot": {
+            "AliasArn": "$.Attributes.SD-Collect-Ticket-Details"
+          }
+        },
+        "Identifier": "CollectDetails",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "62b2dbc7-369c-4b17-a58d-4b77056fc434",
+          "Conditions": [
+            {
+              "NextAction": "afd78ba0-89c1-4e65-a3fd-692d986c9187",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "CollectTicketDetails"
+                ]
+              }
+            },
+            {
+              "NextAction": "731a40e9-860a-4acc-ae5a-73f7a2a8fe92",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "TransferToAgent"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "62b2dbc7-369c-4b17-a58d-4b77056fc434",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "62b2dbc7-369c-4b17-a58d-4b77056fc434",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "Sorry something went wrong. Please hold while i transfer you to an agent."
+        },
+        "Identifier": "2deaff1f-2493-4107-8063-b2a90e2e9ebc",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0",
+          "Errors": [
+            {
+              "NextAction": "eb76a9a5-b5fd-4ad3-939d-02b9c2a3f9d0",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "ticketId": "$.External.ticketId",
+            "ticketUrl": "$.External.ticketUrl",
+            "Isdescription": "$.External.description"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "c73a2c66-f231-4882-8956-d4c3b436bfc3",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "2ae2fa4f-6e62-4bc3-8e66-1cba2feaa944",
+          "Errors": [
+            {
+              "NextAction": "2ae2fa4f-6e62-4bc3-8e66-1cba2feaa944",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "issueDescription": "$.Lex.Slots.issueDescription",
+            "email": "noreply_ocfo_caas@dc.gov",
+            "priority": "Normal",
+            "group_id": "360004969974"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Group-ISG-ServiceDesk",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "fabe982a-5c83-4649-a840-6e1cb47d9e9c",
+          "Errors": [
+            {
+              "NextAction": "fabe982a-5c83-4649-a840-6e1cb47d9e9c",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LambdaFunctionARN": "$.Attributes.SD-TicketCreation-Lambda",
+          "InvocationTimeLimitSeconds": "8",
+          "InvocationType": "SYNCHRONOUS",
+          "ResponseValidation": {
+            "ResponseType": "JSON"
+          }
+        },
+        "Identifier": "fabe982a-5c83-4649-a840-6e1cb47d9e9c",
+        "Type": "InvokeLambdaFunction",
+        "Transitions": {
+          "NextAction": "c73a2c66-f231-4882-8956-d4c3b436bfc3",
+          "Errors": [
+            {
+              "NextAction": "2deaff1f-2493-4107-8063-b2a90e2e9ebc",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Disabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "en-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": [
+                  "ContactLens"
+                ]
+              },
+              "Voice": {
+                "AnalyticsModes": []
+              }
+            },
+            "SummaryConfiguration": {
+              "SummaryModes": [
+                "PostContact"
+              ]
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "c445d824-65d2-42a5-9885-03532b21ddfe",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "FlowVariables"
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmCollectDetails": "<speak>\n  <prosody rate=\"95%\">\n    We need to collect a few details regarding your request.\n    <break time=\"100ms\"/>\n    If you are ready, please say \"yes\" or press 1.\n    If you do not have the details handy, say \"no\" or press 2.\n  </prosody>\n</speak>\n",
+            "prmThankyou": "<speak>\n  <prosody rate=\"95%\">\n    Thank you for the details.\n    <break time=\"600ms\"/>\n    Please stay on the line while I route your call.\n  </prosody>\n</speak>\n"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompts",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "CollectDetails",
+          "Errors": [
+            {
+              "NextAction": "CollectDetails",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "zendesk_brand_id": "360001146033",
+            "zendesk_ticket_form_id": "6282491526679",
+            "zendesk_org_id": "360059394633",
+            "SD-Collect-Ticket-Details": {
+              "Ref": "LexBotAliasArn",
+              "name": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+              "alias": "dev"
+            },
+            "SD-TicketCreation-Lambda": {
+              "Ref": "LambdaArn",
+              "name": "dc-ocfo-zendesk-ticket-creation-lambda-test-c7b01b8a-9482-d73e6e"
+            }
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "FlowVariables",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Prompts",
+          "Errors": [
+            {
+              "NextAction": "Prompts",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ],
+    "Settings": {
+      "InputParameters": [],
+      "OutputParameters": [],
+      "Transitions": [
+        {
+          "DisplayName": "Success",
+          "ReferenceName": "Success",
+          "Description": ""
+        },
+        {
+          "DisplayName": "Error",
+          "ReferenceName": "Error",
+          "Description": ""
+        }
+      ]
+    }
+  }
+}

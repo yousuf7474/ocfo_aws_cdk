@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_dc_ocfo_ccu_referencenumber_validation_role_saih5g6a",
+  "roleName": "dc-ocfo-ccu-referencenumber-validation-role-saih5g6a",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-a03b876d-ab8e-405b-9c9b-6fbcf3d52662"
+  ]
+}

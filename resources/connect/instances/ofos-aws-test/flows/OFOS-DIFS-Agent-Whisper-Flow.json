@@ -1,0 +1,119 @@
+{
+  "logicalName": "OFOS-DIFS-Agent-Whisper-Flow",
+  "name": "OFOS-DIFS-Agent-Whisper-Flow",
+  "description": "",
+  "type": "AGENT_WHISPER",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "57232c3b-9725-4672-bba5-6b758f72f0e7",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": 4.8,
+        "y": 164.8
+      },
+      "ActionMetadata": {
+        "df6515bb-10c5-4aee-8b39-bd55f7d6f524": {
+          "position": {
+            "x": 1105.6,
+            "y": 119.2
+          }
+        },
+        "dd69d22b-9044-4c80-90d8-5896eccfcdc0": {
+          "position": {
+            "x": 702.4,
+            "y": 51.2
+          }
+        },
+        "837c9c0a-1f58-45f3-beb0-6c6c882c20d3": {
+          "position": {
+            "x": 692,
+            "y": 213.6
+          }
+        },
+        "57232c3b-9725-4672-bba5-6b758f72f0e7": {
+          "position": {
+            "x": 287.2,
+            "y": 94.4
+          },
+          "conditions": [],
+          "conditionMetadata": [
+            {
+              "id": "e007ccef-e76e-4a2a-9499-64d524135ba7",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "DIFS"
+            }
+          ]
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {},
+        "Identifier": "df6515bb-10c5-4aee-8b39-bd55f7d6f524",
+        "Type": "EndFlowExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "Text": "D I F S General Help Desk Queue"
+        },
+        "Identifier": "dd69d22b-9044-4c80-90d8-5896eccfcdc0",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "df6515bb-10c5-4aee-8b39-bd55f7d6f524"
+        }
+      },
+      {
+        "Parameters": {
+          "Text": "$.Queue.Name"
+        },
+        "Identifier": "837c9c0a-1f58-45f3-beb0-6c6c882c20d3",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "df6515bb-10c5-4aee-8b39-bd55f7d6f524"
+        }
+      },
+      {
+        "Parameters": {
+          "ComparisonValue": "$.Attributes.AgentWhisper"
+        },
+        "Identifier": "57232c3b-9725-4672-bba5-6b758f72f0e7",
+        "Type": "Compare",
+        "Transitions": {
+          "NextAction": "837c9c0a-1f58-45f3-beb0-6c6c882c20d3",
+          "Conditions": [
+            {
+              "NextAction": "dd69d22b-9044-4c80-90d8-5896eccfcdc0",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DIFS"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "837c9c0a-1f58-45f3-beb0-6c6c882c20d3",
+              "ErrorType": "NoMatchingCondition"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

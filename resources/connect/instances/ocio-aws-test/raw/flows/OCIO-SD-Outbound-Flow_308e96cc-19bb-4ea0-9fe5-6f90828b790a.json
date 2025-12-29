@@ -1,0 +1,14 @@
+{
+  "Arn": "arn:aws:connect:us-east-1:647132523552:instance/2e6cfb97-e641-4061-b9ac-7d658c76018e/contact-flow/308e96cc-19bb-4ea0-9fe5-6f90828b790a",
+  "Id": "308e96cc-19bb-4ea0-9fe5-6f90828b790a",
+  "Name": "OCIO-SD-Outbound-Flow",
+  "Type": "OUTBOUND_WHISPER",
+  "State": "ACTIVE",
+  "Status": "PUBLISHED",
+  "Description": "",
+  "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae\",\"Metadata\":{\"entryPointPosition\":{\"x\":40,\"y\":40},\"ActionMetadata\":{\"0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae\":{\"position\":{\"x\":267.2,\"y\":104}},\"3f03d11b-c57d-4e39-8292-79e573708f0a\":{\"position\":{\"x\":615.2,\"y\":136.8}}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{\"RecordingBehavior\":{\"RecordedParticipants\":[\"Agent\",\"Customer\"],\"IVRRecordingBehavior\":\"Enabled\"},\"AnalyticsBehavior\":{\"Enabled\":\"True\",\"AnalyticsLanguage\":\"en-US\",\"AnalyticsRedactionBehavior\":\"Disabled\",\"AnalyticsRedactionResults\":\"RedactedAndOriginal\",\"ChannelConfiguration\":{\"Chat\":{\"AnalyticsModes\":[]},\"Voice\":{\"AnalyticsModes\":[\"PostContact\",\"AutomatedInteraction\"]}},\"SentimentConfiguration\":{\"Enabled\":\"True\"}}},\"Identifier\":\"0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae\",\"Type\":\"UpdateContactRecordingBehavior\",\"Transitions\":{\"NextAction\":\"3f03d11b-c57d-4e39-8292-79e573708f0a\"}},{\"Parameters\":{},\"Identifier\":\"3f03d11b-c57d-4e39-8292-79e573708f0a\",\"Type\":\"EndFlowExecution\",\"Transitions\":{}}]}",
+  "Tags": {},
+  "FlowContentSha256": "3566939604bc87c2272935708627ac1dd21016bf7329bcf39484e11787534a94",
+  "LastModifiedTime": "2025-12-19 11:06:39.339000-06:00",
+  "LastModifiedRegion": "us-east-1"
+}

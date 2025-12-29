@@ -1,0 +1,16 @@
+{
+  "logicalName": "OFT-UProperty-Admin",
+  "name": "OFT-UProperty-Admin",
+  "description": "Unclaimed Property Admin",
+  "defaultOutboundQueue": {
+    "Ref": "ConnectQueueId",
+    "name": "OFT-UProperty-Callback"
+  },
+  "mediaConcurrencies": [
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

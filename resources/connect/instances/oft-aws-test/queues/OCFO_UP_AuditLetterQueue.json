@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_UP_AuditLetterQueue",
+  "name": "OCFO_UP_AuditLetterQueue",
+  "description": "Queue for Audit Letter",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

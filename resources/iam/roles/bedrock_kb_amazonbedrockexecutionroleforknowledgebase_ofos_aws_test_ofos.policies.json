@@ -1,0 +1,132 @@
+{
+  "logicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_ofos_aws_test_ofos",
+  "roleName": "AmazonBedrockExecutionRoleForKnowledgeBase_ofos_aws_test_ofos",
+  "inlinePolicies": [
+    {
+      "policyName": "AmazonBedrockExecutionRoleForKnowledgeBase_ofos_aws_test_ofos_s3_kms_policty",
+      "statements": [
+        {
+          "effect": "Allow",
+          "sid": "AllowS3KmsKeyViaS3OrBedrock",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/adeec607-34a4-466e-a799-5b915b8b8345"
+          ],
+          "conditions": {
+            "StringEquals": {
+              "kms:ViaService": [
+                "s3.us-east-1.amazonaws.com",
+                "bedrock.us-east-1.amazonaws.com"
+              ]
+            }
+          }
+        },
+        {
+          "effect": "Allow",
+          "sid": "AllowDefaultKmsKeyViaApprovedServices",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a"
+          ],
+          "conditions": {
+            "StringEquals": {
+              "kms:ViaService": [
+                "connect.us-east-1.amazonaws.com",
+                "lex.us-east-1.amazonaws.com",
+                "lambda.us-east-1.amazonaws.com",
+                "dynamodb.us-east-1.amazonaws.com",
+                "states.us-east-1.amazonaws.com",
+                "events.us-east-1.amazonaws.com",
+                "apigateway.us-east-1.amazonaws.com",
+                "sqs.us-east-1.amazonaws.com",
+                "sns.us-east-1.amazonaws.com",
+                "quicksight.us-east-1.amazonaws.com",
+                "iam.us-east-1.amazonaws.com",
+                "kms.us-east-1.amazonaws.com",
+                "cognito-idp.us-east-1.amazonaws.com",
+                "cognito-identity.us-east-1.amazonaws.com",
+                "secretsmanager.us-east-1.amazonaws.com",
+                "cloudtrail.us-east-1.amazonaws.com",
+                "polly.us-east-1.amazonaws.com",
+                "kinesis.us-east-1.amazonaws.com",
+                "kinesisanalytics.us-east-1.amazonaws.com",
+                "firehose.us-east-1.amazonaws.com",
+                "ses.us-east-1.amazonaws.com",
+                "logs.us-east-1.amazonaws.com",
+                "app-integrations.us-east-1.amazonaws.com",
+                "bedrock.us-east-1.amazonaws.com"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "policyName": "BedrockKbAccess",
+      "statements": [
+        {
+          "effect": "Allow",
+          "sid": "S3Access",
+          "actions": [
+            "s3:DeleteObject",
+            "s3:GetBucketLocation",
+            "s3:GetObject",
+            "s3:GetObjectVersion",
+            "s3:ListBucket",
+            "s3:PutObject"
+          ],
+          "resources": [
+            "arn:aws:s3:::ofos-aws-test-bedrock-kb-647132523552-us-east-1",
+            "arn:aws:s3:::ofos-aws-test-bedrock-kb-647132523552-us-east-1/*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "BedrockModelAccess",
+          "actions": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "resources": [
+            "arn:aws:bedrock:us-east-1::foundation-model/*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "KMSAccess",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:Encrypt",
+            "kms:GenerateDataKey",
+            "kms:GenerateDataKeyWithoutPlaintext"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/adeec607-34a4-466e-a799-5b915b8b8345"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "S3VectorsAccess",
+          "actions": [
+            "s3vectors:*"
+          ],
+          "resources": [
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/ofos-aws-test-bedrock-kb-vectors-647132523552-us-east-1",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/ofos-aws-test-bedrock-kb-vectors-647132523552-us-east-1/index/*",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/bedrock-knowledge-base-*",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/bedrock-knowledge-base-*/index/*"
+          ]
+        }
+      ]
+    }
+  ]
+}

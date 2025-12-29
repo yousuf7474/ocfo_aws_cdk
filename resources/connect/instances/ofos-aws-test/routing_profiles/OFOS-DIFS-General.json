@@ -1,0 +1,16 @@
+{
+  "logicalName": "OFOS-DIFS-General",
+  "name": "OFOS-DIFS-General",
+  "description": "DIFS",
+  "defaultOutboundQueue": {
+    "Ref": "ConnectQueueId",
+    "name": "OCFO_DIFS_GeneralQueue"
+  },
+  "mediaConcurrencies": [
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

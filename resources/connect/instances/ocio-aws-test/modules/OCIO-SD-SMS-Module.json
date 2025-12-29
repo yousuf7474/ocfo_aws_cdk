@@ -1,0 +1,626 @@
+{
+  "logicalName": "OCIO-SD-SMS-Module",
+  "name": "OCIO-SD-SMS-Module",
+  "description": "",
+  "type": "CONTACT_FLOW_MODULE",
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "1d84009d-a9e5-42f2-999f-2c325a79ca30",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": -541.6,
+        "y": -23.2
+      },
+      "ActionMetadata": {
+        "1d84009d-a9e5-42f2-999f-2c325a79ca30": {
+          "position": {
+            "x": -387.2,
+            "y": 59.2
+          }
+        },
+        "4cbc3f08-fdc5-4029-bb93-e082e6e8e1c9": {
+          "position": {
+            "x": 1397.6,
+            "y": 465.6
+          }
+        },
+        "2f7220f5-b724-4884-bb00-b48ca93a25b2": {
+          "position": {
+            "x": 1916,
+            "y": -255.2
+          }
+        },
+        "76a4738f-c6f7-4858-a74c-5ff37c112be4": {
+          "position": {
+            "x": 604,
+            "y": -135.2
+          },
+          "parameters": {
+            "Attributes": {
+              "SMSNumber": {
+                "useDynamic": true
+              }
+            }
+          },
+          "dynamicParams": [
+            "SMSNumber"
+          ]
+        },
+        "8e37247a-ed8e-4e60-b735-3de52184020f": {
+          "position": {
+            "x": 1858.4,
+            "y": 37.6
+          }
+        },
+        "c178c343-c1d0-4730-8eea-60b516d83a70": {
+          "position": {
+            "x": 1095.2,
+            "y": 436.8
+          },
+          "dynamicParams": []
+        },
+        "Error Msg": {
+          "position": {
+            "x": 752,
+            "y": 160.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "b9346461-d6f0-498e-9beb-c05d887ecc40": {
+          "position": {
+            "x": -409.6,
+            "y": 294.4
+          }
+        },
+        "1e8ed760-bf29-49df-886a-460cc58ab159": {
+          "position": {
+            "x": 465.6,
+            "y": 799.2
+          }
+        },
+        "ca2cad70-38b6-4ad7-8f22-27b854137a75": {
+          "position": {
+            "x": 464.8,
+            "y": 547.2
+          },
+          "parameters": {
+            "PromptId": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "8d650500-782e-4456-9853-480b09ddee77": {
+          "position": {
+            "x": 169.6,
+            "y": 865.6
+          }
+        },
+        "4154a2df-90cd-4d69-a3bb-dadd75a69f7e": {
+          "position": {
+            "x": 247.2,
+            "y": -2.4
+          }
+        },
+        "b9dc52be-2801-4a5f-aa56-81a13baadc45": {
+          "position": {
+            "x": 272.8,
+            "y": 324.8
+          },
+          "dynamicParams": []
+        },
+        "88d47b6e-7139-48da-9334-e30067affd70": {
+          "position": {
+            "x": 1560,
+            "y": -221.6
+          },
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "SMS Content": {
+          "position": {
+            "x": 967.2,
+            "y": -126.4
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "b061ac54-f82f-4f83-a7b5-e07554d50c95": {
+          "position": {
+            "x": 1560.8,
+            "y": 25.6
+          },
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "01482eb4-91a5-4d9b-95a8-6af719e1db44": {
+          "position": {
+            "x": 1239.2,
+            "y": -139.2
+          },
+          "parameters": {
+            "LambdaFunctionARN": {
+              "useDynamic": true
+            }
+          },
+          "dynamicMetadata": {},
+          "useDynamic": true
+        },
+        "Prompts": {
+          "position": {
+            "x": -434.4,
+            "y": 500.8
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "SendSMS-Bot": {
+          "position": {
+            "x": -59.2,
+            "y": 435.2
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "useDynamic": true,
+                "useLexBotDropdown": false
+              }
+            }
+          },
+          "useDynamicLexBotArn": true,
+          "lexV2BotName": "",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "b57d3fbb-7946-434f-ac92-d697ee604b63",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "AffirmativeIntent"
+            },
+            {
+              "id": "dbe5da35-2559-4740-86d5-809f0e95a129",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "DenialIntent"
+            }
+          ]
+        },
+        "Flow Variables": {
+          "position": {
+            "x": -438.4,
+            "y": 740.8
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "1d84009d-a9e5-42f2-999f-2c325a79ca30",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "b9346461-d6f0-498e-9beb-c05d887ecc40"
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "4cbc3f08-fdc5-4029-bb93-e082e6e8e1c9",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {},
+        "Identifier": "2f7220f5-b724-4884-bb00-b48ca93a25b2",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "SMSNumber": "$.CustomerEndpoint.Address"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "76a4738f-c6f7-4858-a74c-5ff37c112be4",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "SMS Content",
+          "Errors": [
+            {
+              "NextAction": "SMS Content",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "8e37247a-ed8e-4e60-b735-3de52184020f",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "troubleCapturingSMS": "true"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "c178c343-c1d0-4730-8eea-60b516d83a70",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "4cbc3f08-fdc5-4029-bb93-e082e6e8e1c9",
+          "Errors": [
+            {
+              "NextAction": "4cbc3f08-fdc5-4029-bb93-e082e6e8e1c9",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmError"
+        },
+        "Identifier": "Error Msg",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "c178c343-c1d0-4730-8eea-60b516d83a70",
+          "Errors": [
+            {
+              "NextAction": "c178c343-c1d0-4730-8eea-60b516d83a70",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Enabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "en-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": []
+              },
+              "Voice": {
+                "AnalyticsModes": [
+                  "PostContact"
+                ]
+              }
+            },
+            "SummaryConfiguration": {
+              "SummaryModes": [
+                "PostContact"
+              ]
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "b9346461-d6f0-498e-9beb-c05d887ecc40",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "Prompts"
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "1e8ed760-bf29-49df-886a-460cc58ab159",
+        "Type": "EndFlowModuleExecution",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "PromptId": "$.Attributes.PrmConnecttoAgent"
+        },
+        "Identifier": "ca2cad70-38b6-4ad7-8f22-27b854137a75",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "1e8ed760-bf29-49df-886a-460cc58ab159",
+          "Errors": [
+            {
+              "NextAction": "1e8ed760-bf29-49df-886a-460cc58ab159",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "8d650500-782e-4456-9853-480b09ddee77",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "Error Msg",
+          "Conditions": [
+            {
+              "NextAction": "SendSMS-Bot",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "Error Msg",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "CallbackNumber": "$.CustomerEndpoint.Address"
+        },
+        "Identifier": "4154a2df-90cd-4d69-a3bb-dadd75a69f7e",
+        "Type": "UpdateContactCallbackNumber",
+        "Transitions": {
+          "NextAction": "76a4738f-c6f7-4858-a74c-5ff37c112be4",
+          "Errors": [
+            {
+              "NextAction": "Error Msg",
+              "ErrorType": "InvalidCallbackNumber"
+            },
+            {
+              "NextAction": "Error Msg",
+              "ErrorType": "CallbackNumberNotDialable"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "needSMS": "false"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "b9dc52be-2801-4a5f-aa56-81a13baadc45",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "ca2cad70-38b6-4ad7-8f22-27b854137a75",
+          "Errors": [
+            {
+              "NextAction": "ca2cad70-38b6-4ad7-8f22-27b854137a75",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmConfirmSMS"
+        },
+        "Identifier": "88d47b6e-7139-48da-9334-e30067affd70",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "2f7220f5-b724-4884-bb00-b48ca93a25b2",
+          "Errors": [
+            {
+              "NextAction": "2f7220f5-b724-4884-bb00-b48ca93a25b2",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "sms_payload": "Hello,\n\nThank you for opting Self Service. \n\nPlease find the self-service portal link here - https://selfserve.cfo.dc.gov/showLogin.cc\n\nThank you,\nDC OCFO"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "SMS Content",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "01482eb4-91a5-4d9b-95a8-6af719e1db44",
+          "Errors": [
+            {
+              "NextAction": "01482eb4-91a5-4d9b-95a8-6af719e1db44",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmSMSIssue"
+        },
+        "Identifier": "b061ac54-f82f-4f83-a7b5-e07554d50c95",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "8e37247a-ed8e-4e60-b735-3de52184020f",
+          "Errors": [
+            {
+              "NextAction": "8e37247a-ed8e-4e60-b735-3de52184020f",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LambdaFunctionARN": "$.Attributes.SD-SMS-Lambda",
+          "InvocationTimeLimitSeconds": "8",
+          "InvocationType": "SYNCHRONOUS",
+          "ResponseValidation": {
+            "ResponseType": "STRING_MAP"
+          }
+        },
+        "Identifier": "01482eb4-91a5-4d9b-95a8-6af719e1db44",
+        "Type": "InvokeLambdaFunction",
+        "Transitions": {
+          "NextAction": "88d47b6e-7139-48da-9334-e30067affd70",
+          "Errors": [
+            {
+              "NextAction": "b061ac54-f82f-4f83-a7b5-e07554d50c95",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmRequestNewSMSNumber": "<speak>\n<prosody rate=\"90%\">\nInvalid Input, let's try that again.\nPlease enter the number using the keypad.\n</prosody>\n</speak>",
+            "prmConfirmSMS": "<speak>\n  <prosody rate=\"90%\">\n    You will receive an SMS shortly.\n  </prosody>\n</speak>",
+            "prmConfirmNewSMSNumber": "<speak>\n<prosody rate=\"90%\">\nThe number you entered is: \n</prosody>\n</speak>",
+            "prmNumberInvalid": "<speak>\n<prosody rate=\"90%\">\nSorry, please enter the valid number.\n</prosody>\n</speak>",
+            "prmConfirmSMSNumberGeneral": "<speak>\n  <prosody rate=\"90%\">\n    Would you like us to send the self-service portal link as an SMS to the number you\u2019re calling from?\n    Say \u201cyes\u201d or press 1 to confirm.\n    Say \u201cno\u201d or press 2 to connect with an agent.\n  </prosody>\n</speak>\n",
+            "prmStoreCustomerInput": "<speak>\n  <prosody rate=\"90%\">\n   Please enter the phone number using your keypad.\n  </prosody>\n</speak>",
+            "prmInvalidNum": "<speak>\n<prosody rate=\"90%\">\nThe number entered is invalid. Please try again. \n</prosody>\n</speak>",
+            "prmError": "<speak>\n<prosody rate=\"90%\">\nSomething went wrong. Transfering you to an agent.\n</prosody>\n</speak>",
+            "prmSMSIssue": "<speak>\n  <prosody rate=\"90%\">\n    There was an issue sending the SMS. Sorry for the inconvenience.\n    I\u2019m transferring you to an agent. Please hold.\n  </prosody>\n</speak>",
+            "PrmConnecttoAgent": "<speak>\n<prosody rate=\"90%\">\nPlease hold while I transfer you to an Agent.\n</prosody>\n</speak>"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompts",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Flow Variables",
+          "Errors": [
+            {
+              "NextAction": "Flow Variables",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmConfirmSMSNumberGeneral",
+          "LexV2Bot": {
+            "AliasArn": "$.Attributes.SD-SMS-Bot"
+          }
+        },
+        "Identifier": "SendSMS-Bot",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "8d650500-782e-4456-9853-480b09ddee77",
+          "Conditions": [
+            {
+              "NextAction": "4154a2df-90cd-4d69-a3bb-dadd75a69f7e",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "AffirmativeIntent"
+                ]
+              }
+            },
+            {
+              "NextAction": "b9dc52be-2801-4a5f-aa56-81a13baadc45",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DenialIntent"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "8d650500-782e-4456-9853-480b09ddee77",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "8d650500-782e-4456-9853-480b09ddee77",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "SD-SMS-Bot": {
+              "Ref": "LexBotAliasArn",
+              "name": "OCIO-SD-SendSMS-Bot-ocfo-test",
+              "alias": "dev"
+            },
+            "SD-SMS-Lambda": {
+              "Ref": "LambdaArn",
+              "name": "DCSendSMS-MultipleInstances"
+            },
+            "sms_payload": "Thank you for contacting DC OCFO Service Desk. \n\nHere is the website for self service portal:\nhttps://selfserve.cfo.dc.gov/showLogin.cc\n\nThank you.\nDC OCFO."
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Flow Variables",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "SendSMS-Bot",
+          "Errors": [
+            {
+              "NextAction": "SendSMS-Bot",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ],
+    "Settings": {
+      "InputParameters": [],
+      "OutputParameters": [],
+      "Transitions": [
+        {
+          "DisplayName": "Success",
+          "ReferenceName": "Success",
+          "Description": ""
+        },
+        {
+          "DisplayName": "Error",
+          "ReferenceName": "Error",
+          "Description": ""
+        }
+      ]
+    }
+  }
+}

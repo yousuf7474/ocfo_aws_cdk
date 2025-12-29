@@ -1,0 +1,9 @@
+{
+  "functionName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8",
+  "runtime": "python3.11",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 30,
+  "memorySize": 256,
+  "vpcEnabled": false,
+  "roleLogicalName": "lambda_sc_ocfo_dev_vip_check_lambda_90041535_35b8_4e94_a2eb_ce1c_6594e7"
+}

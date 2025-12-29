@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-ApplicationRequest",
+  "name": "OCIO-SD-ApplicationRequest",
+  "description": "Service Desk Application Request Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Service Desk"
+  },
+  "tags": {}
+}

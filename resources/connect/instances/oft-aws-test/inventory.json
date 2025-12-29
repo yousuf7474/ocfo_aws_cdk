@@ -1,0 +1,452 @@
+{
+  "queues": [
+    {
+      "logicalName": "CarBootQueue",
+      "name": "CarBootQueue"
+    },
+    {
+      "logicalName": "DMVQueue",
+      "name": "DMVQueue"
+    },
+    {
+      "logicalName": "OCFO_UP_AuditLetterQueue",
+      "name": "OCFO_UP_AuditLetterQueue"
+    },
+    {
+      "logicalName": "OCFO_UP_ClaimsPropertyQueue",
+      "name": "OCFO_UP_ClaimsPropertyQueue"
+    },
+    {
+      "logicalName": "OCFO_UP_HolderReportQueue",
+      "name": "OCFO_UP_HolderReportQueue"
+    },
+    {
+      "logicalName": "OCFO_UP_OtherLettersQueue",
+      "name": "OCFO_UP_OtherLettersQueue"
+    },
+    {
+      "logicalName": "OCFO_UP_SearchQueue",
+      "name": "OCFO_UP_SearchQueue"
+    },
+    {
+      "logicalName": "OFT-CCU-CallbackQueue",
+      "name": "OFT-CCU-CallbackQueue"
+    },
+    {
+      "logicalName": "OFT-CCU-CarBootQueue",
+      "name": "OFT-CCU-CarBootQueue"
+    },
+    {
+      "logicalName": "OFT-CCU-DMVQueue",
+      "name": "OFT-CCU-DMVQueue"
+    },
+    {
+      "logicalName": "OFT-CCU-OtherQueue",
+      "name": "OFT-CCU-OtherQueue"
+    },
+    {
+      "logicalName": "OFT-UProperty-AuditLetter",
+      "name": "OFT-UProperty-AuditLetter"
+    },
+    {
+      "logicalName": "OFT-UProperty-Callback",
+      "name": "OFT-UProperty-Callback"
+    },
+    {
+      "logicalName": "OFT-UProperty-ClaimProperty",
+      "name": "OFT-UProperty-ClaimProperty"
+    },
+    {
+      "logicalName": "OFT-UProperty-HolderReporting",
+      "name": "OFT-UProperty-HolderReporting"
+    },
+    {
+      "logicalName": "OFT-UProperty-OtherLetters",
+      "name": "OFT-UProperty-OtherLetters"
+    },
+    {
+      "logicalName": "OFT-UProperty-SearchProperty",
+      "name": "OFT-UProperty-SearchProperty"
+    },
+    {
+      "logicalName": "OFT_UnclaimedProperty_CallbackQueue",
+      "name": "OFT_UnclaimedProperty_CallbackQueue"
+    },
+    {
+      "logicalName": "OtherQueue",
+      "name": "OtherQueue"
+    }
+  ],
+  "prompts": [
+    {
+      "logicalName": "Beepwav",
+      "name": "Beep.wav"
+    },
+    {
+      "logicalName": "CustomerHoldwav",
+      "name": "CustomerHold.wav"
+    },
+    {
+      "logicalName": "CustomerQueuewav",
+      "name": "CustomerQueue.wav"
+    },
+    {
+      "logicalName": "Eng-Spa-Menu-Selection",
+      "name": "Eng-Spa-Menu-Selection"
+    },
+    {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "name": "Music_Jazz_MyTimetoFly_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "name": "Music_Pop_ThisAndThatIsLife_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "name": "Music_Rock_EverywhereTheSunShines_Inst.wav"
+    },
+    {
+      "logicalName": "shortmusic60wav",
+      "name": "shortmusic60.wav"
+    }
+  ],
+  "hours": [
+    {
+      "logicalName": "CCU-Callback-Hours",
+      "name": "CCU-Callback-Hours"
+    },
+    {
+      "logicalName": "CCU-Hours",
+      "name": "CCU-Hours"
+    },
+    {
+      "logicalName": "OFT-Callback-Hours",
+      "name": "OFT-Callback-Hours"
+    },
+    {
+      "logicalName": "OFT-Hours",
+      "name": "OFT-Hours"
+    }
+  ],
+  "modules": [
+    {
+      "logicalName": "OFT-CCU-Broadcast-Module",
+      "name": "OFT-CCU-Broadcast-Module"
+    },
+    {
+      "logicalName": "OFT-CCU-Emergency-Weather-Module",
+      "name": "OFT-CCU-Emergency-Weather-Module"
+    },
+    {
+      "logicalName": "OFT-CCU-ReferenceNumberModule",
+      "name": "OFT-CCU-ReferenceNumberModule"
+    },
+    {
+      "logicalName": "OFT-CCU-SMS-Module",
+      "name": "OFT-CCU-SMS-Module"
+    },
+    {
+      "logicalName": "OFT-UProperty-Broadcast-Module",
+      "name": "OFT-UProperty-Broadcast-Module"
+    },
+    {
+      "logicalName": "OFT-UProperty-Emergency-Weather-Module",
+      "name": "OFT-UProperty-Emergency-Weather-Module"
+    },
+    {
+      "logicalName": "OFT-UProperty-GetLetterID-Module",
+      "name": "OFT-UProperty-GetLetterID-Module"
+    },
+    {
+      "logicalName": "OFT-UProperty-SMS-Module",
+      "name": "OFT-UProperty-SMS-Module"
+    }
+  ],
+  "flows": [
+    {
+      "logicalName": "OCFO-InQueue-Flow",
+      "name": "OCFO-InQueue-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Agent-Whisper-Flow",
+      "name": "OFT-CCU-Agent-Whisper-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Customer-Queue-Flow",
+      "name": "OFT-CCU-Customer-Queue-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Dispostion-Popup-Flow",
+      "name": "OFT-CCU-Dispostion-Popup-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Main-Flow",
+      "name": "OFT-CCU-Main-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Outbound-Flow",
+      "name": "OFT-CCU-Outbound-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-ReferenceNumber-Popup-Flow",
+      "name": "OFT-CCU-ReferenceNumber-Popup-Flow"
+    },
+    {
+      "logicalName": "OFT-CCU-Survey-Flow",
+      "name": "OFT-CCU-Survey-Flow"
+    },
+    {
+      "logicalName": "OFT-UProperty-Agent-Whisper-Flow",
+      "name": "OFT-UProperty-Agent-Whisper-Flow"
+    },
+    {
+      "logicalName": "OFT-UProperty-Customer-Queue-Flow",
+      "name": "OFT-UProperty-Customer-Queue-Flow"
+    },
+    {
+      "logicalName": "OFT-UProperty-Customer-Queue-Flow-testing",
+      "name": "OFT-UProperty-Customer-Queue-Flow-testing"
+    },
+    {
+      "logicalName": "OFT-UProperty-Letter-ID-Popup-Flow",
+      "name": "OFT-UProperty-Letter-ID-Popup-Flow"
+    },
+    {
+      "logicalName": "OFT-UProperty-Survey-Flow",
+      "name": "OFT-UProperty-Survey-Flow"
+    },
+    {
+      "logicalName": "OFT-Uproperty-Outbound-Flow",
+      "name": "OFT-Uproperty-Outbound-Flow"
+    }
+  ],
+  "lex": {
+    "bots": [
+      {
+        "logicalName": "CallBack-Bot-UProperty-ocfo-test",
+        "botName": "CallBack-Bot-UProperty-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "LTHC0IKOLR",
+          "botAliasId": "JDVCZ8SI59",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/LTHC0IKOLR/JDVCZ8SI59"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-CCU-FAQ-Bot-ocfo-test",
+        "botName": "OFT-CCU-FAQ-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "CVWBBRAP6T",
+          "botAliasId": "PZ8QUBCJVG",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/CVWBBRAP6T/PZ8QUBCJVG"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-CCU-GetReferenceNumber-ocfo-test",
+        "botName": "OFT-CCU-GetReferenceNumber-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "4OM3UW4RBU",
+          "botAliasId": "G3SS7PSJQT",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/4OM3UW4RBU/G3SS7PSJQT"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-CCU-Language-Selection-ocfo-test",
+        "botName": "OFT-CCU-Language-Selection-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "HPZYLEQISP",
+          "botAliasId": "U9ANW1ACWD",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/HPZYLEQISP/U9ANW1ACWD"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-CCU-MenuSelection-ocfo-test",
+        "botName": "OFT-CCU-MenuSelection-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "IITHGEUTSU",
+          "botAliasId": "QD59DZSOEE",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/IITHGEUTSU/QD59DZSOEE"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-CCU-SMS-Bot-ocfo-test",
+        "botName": "OFT-CCU-SMS-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "ER3KMTYYN0",
+          "botAliasId": "YODS3LFLTY",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/ER3KMTYYN0/YODS3LFLTY"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-UProperty-GetLetterID-ocfo-test",
+        "botName": "OFT-UProperty-GetLetterID-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "K1NGBWEXIT",
+          "botAliasId": "L273GPKFFH",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/K1NGBWEXIT/L273GPKFFH"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+        "botName": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "OTZFWP58FH",
+          "botAliasId": "A0YUB9WWIC",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/OTZFWP58FH/A0YUB9WWIC"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "PostCall-SurveyBot-CCU-ocfo-test",
+        "botName": "PostCall-SurveyBot-CCU-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "FJUSPIK5SB",
+          "botAliasId": "Y5RG0HT4QZ",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/FJUSPIK5SB/Y5RG0HT4QZ"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "PostCall-SurveyBot-UProperty-ocfo-test",
+        "botName": "PostCall-SurveyBot-UProperty-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "5PNQ4ULTTS",
+          "botAliasId": "8WA1OAMGL1",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/5PNQ4ULTTS/8WA1OAMGL1"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "SendSMS-Bot-UProperty-ocfo-test",
+        "botName": "SendSMS-Bot-UProperty-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "JXDLSJ3LPX",
+          "botAliasId": "1S2E1JCEZQ",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/JXDLSJ3LPX/1S2E1JCEZQ"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      }
+    ],
+    "referenceIndex": {
+      "bySourceAliasArn": {
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/4OM3UW4RBU/G3SS7PSJQT": {
+          "logicalName": "OFT-CCU-GetReferenceNumber-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/ER3KMTYYN0/YODS3LFLTY": {
+          "logicalName": "OFT-CCU-SMS-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/K1NGBWEXIT/L273GPKFFH": {
+          "logicalName": "OFT-UProperty-GetLetterID-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/JXDLSJ3LPX/1S2E1JCEZQ": {
+          "logicalName": "SendSMS-Bot-UProperty-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/OTZFWP58FH/A0YUB9WWIC": {
+          "logicalName": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/5PNQ4ULTTS/8WA1OAMGL1": {
+          "logicalName": "PostCall-SurveyBot-UProperty-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/FJUSPIK5SB/Y5RG0HT4QZ": {
+          "logicalName": "PostCall-SurveyBot-CCU-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/CVWBBRAP6T/PZ8QUBCJVG": {
+          "logicalName": "OFT-CCU-FAQ-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/IITHGEUTSU/QD59DZSOEE": {
+          "logicalName": "OFT-CCU-MenuSelection-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/HPZYLEQISP/U9ANW1ACWD": {
+          "logicalName": "OFT-CCU-Language-Selection-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/LTHC0IKOLR/JDVCZ8SI59": {
+          "logicalName": "CallBack-Bot-UProperty-ocfo-test",
+          "aliasName": "dev"
+        }
+      }
+    }
+  },
+  "lambdas": [
+    {
+      "logicalName": "DCSendSMS-MultipleInstances",
+      "functionName": "DCSendSMS-MultipleInstances"
+    },
+    {
+      "logicalName": "OFT-CCU-FAQ-Fullfillment-Lambda",
+      "functionName": "OFT-CCU-FAQ-Fullfillment-Lambda"
+    },
+    {
+      "logicalName": "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e",
+      "functionName": "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e"
+    },
+    {
+      "logicalName": "dc-ocfo-queue-wait-time-minutes",
+      "functionName": "dc-ocfo-queue-wait-time-minutes"
+    }
+  ]
+}

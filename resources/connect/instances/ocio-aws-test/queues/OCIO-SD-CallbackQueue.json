@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-CallbackQueue",
+  "name": "OCIO-SD-CallbackQueue",
+  "description": "Service Desk Callback Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Callback-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Service Desk"
+  },
+  "tags": {}
+}

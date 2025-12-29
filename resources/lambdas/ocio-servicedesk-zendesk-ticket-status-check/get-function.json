@@ -1,0 +1,63 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "17bca280-1710-42ec-9cfb-3a1315fb6be8",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:05 GMT",
+      "content-type": "application/json",
+      "content-length": "3127",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "17bca280-1710-42ec-9cfb-3a1315fb6be8"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "ocio-servicedesk-zendesk-ticket-status-check",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:ocio-servicedesk-zendesk-ticket-status-check",
+    "Runtime": "python3.14",
+    "Role": "arn:aws:iam::647132523552:role/service-role/ocio-servicedesk-zendesk-ticket-status-check-role-6x39dqhu",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 1297,
+    "Description": "",
+    "Timeout": 63,
+    "MemorySize": 128,
+    "LastModified": "2025-12-09T21:44:28.000+0000",
+    "CodeSha256": "6ccPME9YdJzihK3YUVGxrPVKFwVmpdUNjhU/J/Zw3oU=",
+    "Version": "$LATEST",
+    "Environment": {
+      "Variables": {
+        "ZENDESK_DOMAIN": "dc841537466685.zendesk.com",
+        "ZENDESK_EMAIL": "noreply_ocfo_caas@dc.gov/token",
+        "ZENDESK_TOKEN": "ZGRaqlrmaCikN2FJq1k4isQGehXEPXX72HrNsgOT"
+      }
+    },
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "4ea146f0-d6ce-456e-a96e-8933d1bfe42e",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:385976ccfc84dbbc4d14a018678b4b1815e7957d85765e7c781f009319418b70"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/ocio-servicedesk-zendesk-ticket-status-check"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/ocio-servicedesk-zendesk-ticket-status-check-41fa9c39-2c62-4836-9437-65f645b3396f?versionId=G4AQMdjRx9SEQAPHIdHiCKTIEIdQ2yNv&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEDwaCXVzLWVhc3QtMSJGMEQCIA9HqaGF0ocNpC0okFtW8Ed7kBavhAk820LJB2RZEsfdAiBshyu48MadLIe5OYwP%2FxwwrkKpDtxvTICKsgBNYXnG%2BiqLAggFEAAaDDc0OTY3ODkwMjgzOSIM%2F0pJvvFzBNX8TA5JKugB6CSXoe7eNqL8lbLAtLxkB1U%2F4dYG2%2FwRqpn1KJWkpFS%2BZgJ%2BbFPKiOQ9NI9aZ6CzF4f8MGDwgXDkr6iK9lX%2BcvyzUxCWAFlRa6nmW1X2LZT66ItJxG1YsOz75WQe%2B1ECZBcFruuN%2FPvcU%2F9G7Yko6rD2GUyNy%2FINThZ7SJpp%2FDKSDFY5ystaTaD64FOZKIFHqGLVfot2f3mUqOZWEJawCG6%2BScAFjjLU3jrmvOAeWOKeFbol5DADnIMZjcO%2FcIJiB9jf77xqfYSquOLyVlgHLs4u4gbzyAToH4nYrBtiXe7EqB7htNQNJjCCoajKBjqOAYD5Ko2F11I0IeUmuVVZMNhDio2KuPEr99NeGXSxea9O3pJL0ITEj%2FzT6%2FBSQNXHzTZ0tHmb0cwSIBnnduCYPQYv5foD7HKl%2Bv4gwIYXlLAtBMA0bjqCEUzBDiZZY97aZCXG%2B6y1X8MZIJ1HuNlbU99kQnL5GK0ZxYEZTGIJ41G0uDH06CRCCNRWM26e3nQ%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060205Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY3U5C3WLPG%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=8d0d0ddfe69cb9a7b6563bee48a106c9f6b62b6e4aad42e443ad4733954263a2"
+  }
+}

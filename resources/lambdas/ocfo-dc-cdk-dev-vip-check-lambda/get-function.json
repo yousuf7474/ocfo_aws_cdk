@@ -1,0 +1,56 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "f8dc57f8-d6a7-4597-8416-4e3895948a33",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:09 GMT",
+      "content-type": "application/json",
+      "content-length": "2899",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "f8dc57f8-d6a7-4597-8416-4e3895948a33"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "ocfo-dc-cdk-dev-vip-check-lambda",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:ocfo-dc-cdk-dev-vip-check-lambda",
+    "Runtime": "python3.14",
+    "Role": "arn:aws:iam::647132523552:role/service-role/ocfo-dc-cdk-dev-vip-check-lambda-role-fwvtn9h9",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 299,
+    "Description": "",
+    "Timeout": 303,
+    "MemorySize": 128,
+    "LastModified": "2025-12-09T18:25:24.000+0000",
+    "CodeSha256": "R6fL2f5y9xHPTo4NojRtY2hz04DlAxWgwXm4xSMnwRQ=",
+    "Version": "$LATEST",
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "32568255-bdf3-4d80-bcdc-f9944481da6b",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:385976ccfc84dbbc4d14a018678b4b1815e7957d85765e7c781f009319418b70"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/ocfo-dc-cdk-dev-vip-check-lambda"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/ocfo-dc-cdk-dev-vip-check-lambda-de56724a-ea49-4242-9f03-3ff93ea28f70?versionId=2PH8frAWCYEsMO4LU01fJGO21Ec7xY0f&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEDwaCXVzLWVhc3QtMSJIMEYCIQCQa6Q2PLBDDlooRYsIvi8RIAi%2FlWySzPiH4%2FjTCyjf5AIhALEuOenrPaVyzryQiFint2Rf%2Bx2%2FQi6V9p6cEULXj9FMKosCCAQQABoMNzQ5Njc4OTAyODM5Igz6WSVEBAmBfRgXFnoq6AHrgGqR7TyPgJbfIXsWQKf9Wc9UcUGm8pFwX0mV%2FbO%2BAWSy8NYfVSRR4GTDlhl7xjcYFcJa%2Bhvc%2FtUi1m3VemMeeMN6RCxAkLfSz4MK5fJrsd4XJqt1A9ya0Y0%2FDa6loNVR4U9WrNxDZEwB0SvyG1Zi1Na%2F6KkXqeP4WEDsip0UKmeEXwaSo7CpnEBU8lwNz6FOL6qTz5JfvDH1M%2B1e8Q%2BNeIUoGKjWz5Y1MhY%2BPc41%2BNvoDtaY61O%2FW38LuVzFnRCWQm2vKZkbaSooj5bI9h9X3HbJSLn0XrIN34%2BDZDFdKc00HhMtHLhoMMSVqMoGOowBUW4y5hpWTSY0x6wfHwuAlS3ij8SWDxqXt27EFXn3iaadjyFWqv6zxLc65LoalXToc3KNlStnpaXDMmO%2BW1BGfQyv71IBcaOxtC4tYT%2FpH45xDiZa%2Ff8Nr3hFtttt%2BMtC0wWxVriphjjid2Esn3tYQAllei%2BNSGOlqqjNSvFlGP%2FOLN4TlRNY%2Bz0%2BCAU%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060209Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY32O4NPMZ4%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=63249538d608ca6f7256a79bd1463b481071e1b992093752d6a0f403861292b1"
+  }
+}

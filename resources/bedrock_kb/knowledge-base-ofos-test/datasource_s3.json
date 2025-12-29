@@ -1,0 +1,7 @@
+{
+  "dataSourceName": "knowledge-base-quick-start-aihkw-data-source",
+  "bucketName": "ofos-aws-test-bedrock-kb-647132523552-us-east-1",
+  "prefixes": [
+    "DIFS/"
+  ]
+}

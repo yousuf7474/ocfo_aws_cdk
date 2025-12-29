@@ -1,0 +1,7 @@
+{
+  "dataSourceName": "knowledge-base-quick-start-sl293-data-source",
+  "bucketName": "ocio-aws-test-bedrock-kb-647132523552-us-east-1",
+  "prefixes": [
+    "FAQ/"
+  ]
+}

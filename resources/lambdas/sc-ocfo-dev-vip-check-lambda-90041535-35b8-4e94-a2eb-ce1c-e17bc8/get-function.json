@@ -1,0 +1,63 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "a68c997c-6579-4a17-ba0d-f92d4fce8f0b",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:06 GMT",
+      "content-type": "application/json",
+      "content-length": "3709",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "a68c997c-6579-4a17-ba0d-f92d4fce8f0b"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8",
+    "Runtime": "python3.11",
+    "Role": "arn:aws:iam::647132523552:role/sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-6594e7",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 660,
+    "Description": "Lambda function: sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1ce44d0cda",
+    "Timeout": 30,
+    "MemorySize": 256,
+    "LastModified": "2025-12-09T17:44:11.783+0000",
+    "CodeSha256": "pALCYDG7vkLysBXv2YDl9yj6Y2rexylt2FtEiSrJWpE=",
+    "Version": "$LATEST",
+    "Environment": {
+      "Error": {
+        "ErrorCode": "AccessDeniedException",
+        "Message": "Lambda was unable to decrypt your environment variables because the KMS access was denied. Please check your KMS permissions. KMS Exception: AccessDeniedException KMS Message: User: arn:aws:iam::647132523552:user/cdk_deployment is not authorized to perform: kms:Decrypt on the resource associated with this ciphertext because the resource does not exist in this Region, no resource-based policies allow access, or a resource-based policy explicitly denies access"
+      }
+    },
+    "KMSKeyArn": "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a",
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "1b084a2d-a026-4966-b1a1-77963a227959",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:621ac689144ea9bc996443b608b02d97cdd92d2c95af1da8c74a08767be04952"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8-9fa910a8-a5e6-49be-9ed4-caa2c6518b29?versionId=HZTNp0Un.WrEISHBn3TplKWLYGUhxtCE&X-Amz-Security-Token=IQoJb3JpZ2luX2VjED0aCXVzLWVhc3QtMSJHMEUCIHxFRnUqBo6GpjDV6sDv4ojdjQsHzQOkqaKRh%2BLyBdchAiEA12f6LW9nPkrudNhiwUEMI1EZcQYYjcoy%2FMXLNejZn%2F0qiwIIBRAAGgw3NDk2Nzg5MDI4MzkiDDLzAG6WUJZBP3jXQSroAQXUzHM3AW4ZtvsZIlVpszEPVGe%2BQwUvUcGloHdkZZikgh2Q6vfHTFTPL0Wx3g7FYZpcmbuBP6qzKShSGEg6Htaaje8T0nCXWpxPwYIurxjPg%2BqL8%2FpjiKMiG3maYTIxnobBbT0IwRVSpnGKQ0lbIuOIgcwyfowkp%2FIPeMS4%2BZODj3N%2BLJzR0TIId%2FENnvx0mXg0pKbEjlWLfCHN1OJdeMG3W%2FtSnVZEZxOF%2BL9Qne3tYKAsKlMik5X7ImH7IvGXRz7lyw3FJfktlyVBkqhVS4nCirW%2FXEuSsKlG7mo5u3ZOIqdDResOwYYw66uoygY6jQF1c4YwXmb5AQXqQVaF4D4WZmyvuG4A1K0EVrdgY3riMelqfxPERFSUOgAih4ldfdRjbaWsRN7fe2ODjFsK7O%2FLQXOwVUivgQmRnIPUPoaR2BIDGBAheTnb%2BNmzPWtM1DK0vJ%2BiIx4yzggQ9aFz%2BMAgFCx%2FGEz50D0lbfzYZVXNJj8Y6mWUHKoK1ir9qes%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060206Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY3WPYUQ6QH%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=9176bb0ff20e7b2d5391df4a73600f8c5b474fc07089febf13c2b87ff0150862"
+  }
+}

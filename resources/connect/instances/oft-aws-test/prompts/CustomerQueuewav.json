@@ -1,0 +1,8 @@
+{
+  "logicalName": "CustomerQueuewav",
+  "name": "CustomerQueue.wav",
+  "description": "",
+  "contentType": "audio/wav",
+  "file": "connect_assets/prompts/CustomerQueuewav.wav",
+  "tags": {}
+}

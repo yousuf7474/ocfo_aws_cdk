@@ -1,0 +1,84 @@
+{
+  "logicalName": "OFT-Uproperty-Outbound-Flow",
+  "name": "OFT-Uproperty-Outbound-Flow",
+  "description": "",
+  "type": "OUTBOUND_WHISPER",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": 40,
+        "y": 40
+      },
+      "ActionMetadata": {
+        "0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae": {
+          "position": {
+            "x": 267.2,
+            "y": 104
+          }
+        },
+        "3f03d11b-c57d-4e39-8292-79e573708f0a": {
+          "position": {
+            "x": 615.2,
+            "y": 136.8
+          }
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Enabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "en-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": []
+              },
+              "Voice": {
+                "AnalyticsModes": [
+                  "PostContact",
+                  "AutomatedInteraction"
+                ]
+              }
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "0e7e6bce-c4b2-47ad-ba2e-b8d567b232ae",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "3f03d11b-c57d-4e39-8292-79e573708f0a"
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "3f03d11b-c57d-4e39-8292-79e573708f0a",
+        "Type": "EndFlowExecution",
+        "Transitions": {}
+      }
+    ]
+  }
+}

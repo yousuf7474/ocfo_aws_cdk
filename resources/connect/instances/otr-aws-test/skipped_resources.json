@@ -1,0 +1,42 @@
+{
+  "instanceAlias": "otr-aws-test",
+  "instanceId": "8ea6801f-6fb0-4a02-8642-0fbddcd618b8",
+  "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/8ea6801f-6fb0-4a02-8642-0fbddcd618b8",
+  "instanceAccount": "647132523552",
+  "region": "us-east-1",
+  "skippedAt": "2025-12-23T04:59:01.714665+00:00",
+  "totalSkipped": 5,
+  "reason": "cross_account_lex_references",
+  "skippedResources": [
+    {
+      "resourceType": "queue",
+      "name": "027cb97e-36fa-4c10-bd9f-9620a438be44",
+      "id": "027cb97e-36fa-4c10-bd9f-9620a438be44",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "54653144-9ea1-42f7-97aa-41e6df5b03f0",
+      "id": "54653144-9ea1-42f7-97aa-41e6df5b03f0",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "5a522320-06cc-4560-baa0-3bdb80d3c62c",
+      "id": "5a522320-06cc-4560-baa0-3bdb80d3c62c",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "643b260f-6626-411b-9694-e0200cbb21ab",
+      "id": "643b260f-6626-411b-9694-e0200cbb21ab",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "90f94f21-a51b-44d8-8450-635ccb0fe7ef",
+      "id": "90f94f21-a51b-44d8-8450-635ccb0fe7ef",
+      "reason": "Queue not found: ResourceNotFoundException"
+    }
+  ]
+}

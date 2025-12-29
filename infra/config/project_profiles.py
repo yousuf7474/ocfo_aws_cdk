@@ -34,6 +34,10 @@ CORE_LAMBDAS = frozenset(
     {
         "faq-content-retrieval-function",
         "ocfo-prompts-lambda",
+        # Commonly shared lambdas across all profiles
+        "queue-wait-time-minutes",  # dc-ocfo-queue-wait-time-minutes base name
+        "dc-ocfo-queue-wait-time-minutes",
+        "callrecording-controls",  # dc-ocfo-callrecording-controls base name
     }
 )
 
@@ -53,8 +57,11 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             ),
             extra_flow_whitelist=frozenset(
                 {
-                    # Main DIFS flow lives under connect_flows/ofos
+                    # All flows from resources/connect/instances/ofos-aws-test/flows/
                     "OFOS-DIFS-Main-Flow",
+                    "OFOS-DIFS-Survey-Flow",
+                    "OFOS-DIFS-Agent-Whisper-Flow",
+                    # Note: OCFO-InQueue-Flow is handled by InQueueFlowStack
                 }
             ),
         ),
@@ -72,6 +79,9 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             "connect-qic-dynamic-agent",
             "phone-number-validation",
             "phone-number-validation-sms",
+            # OFOS-specific lambdas
+            "OFOS-DIFS-phone-number-validation-Callback",
+            "OFOS-DIFS-phone-number-validation-SMS",
         }),
     ),
     "oft.aws": ProjectProfile(
@@ -87,6 +97,25 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                     "OCFO-Agent-Whisper-Flow",
                     "OCFO-CCU-ReferenceNumber-Popup-Flow",
                     "OCFO-OFT-Unclaimed-Property-Letter-ID-Popup-Flow",
+                }
+            ),
+            extra_flow_whitelist=frozenset(
+                {
+                    # All flows from resources/connect/instances/oft-aws-test/flows/
+                    "OFT-CCU-Outbound-Flow",
+                    "OFT-Uproperty-Outbound-Flow",
+                    "OFT-CCU-Customer-Queue-Flow",
+                    "OFT-UProperty-Customer-Queue-Flow",
+                    "OFT-CCU-Main-Flow",
+                    "OFT-CCU-Dispostion-Popup-Flow",
+                    "OFT-CCU-Survey-Flow",
+                    "OFT-UProperty-Survey-Flow",
+                    "OFT-UProperty-Letter-ID-Popup-Flow",
+                    "OFT-CCU-ReferenceNumber-Popup-Flow",
+                    "OFT-CCU-Agent-Whisper-Flow",
+                    "OFT-UProperty-Agent-Whisper-Flow",
+                    # Note: OCFO-InQueue-Flow is handled by InQueueFlowStack
+                    # Note: OFT-UProperty-Customer-Queue-Flow-testing.json is excluded (testing file)
                 }
             ),
         ),
@@ -130,8 +159,15 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
             {
                 "connect-qic-dynamic-agent",
                 "dc-ocfo-callrecording-controls",
+                "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e",
                 "phone-number-validation",
                 "phone-number-validation-sms",
+                # OFT-specific lambdas
+                "OFT-CCU-FAQ-Fullfillment-Lambda",
+                "oft-ccu-faq-fullfillment-lambda",
+                "dc-oft-uproperty-letterid-validation",
+                "dc-ocfo-ccu-referencenumber-validation",
+                "ccu-referencenumber-validation",
             }
         ),
     ),
@@ -140,7 +176,17 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
         description="OCIO Service Desk workloads",
         flow_features=FlowFeatureSet(
             include_service_desk=True,
-            extra_flow_whitelist=frozenset({"OCIO-SD-TicketDetails-Popup-Flow"}),
+            extra_flow_whitelist=frozenset({
+                # All flows from resources/connect/instances/ocio-aws-test/flows/
+                "OCIO-SD-Outbound-Flow",
+                "OCIO-SD-Customer-Queue-Flow",
+                "OCIO-SD-Survey-Flow",
+                "OCIO-SD-SelfService-StatusCheck-Flow",
+                "OCIO-SD-Main-Flow",
+                "OCIO-SD-TicketDetails-Popup-Flow",
+                "OCIO-SD-Agent-Whisper-Flow",
+                # Note: OCFO-InQueue-Flow is handled by InQueueFlowStack
+            }),
         ),
         queue_whitelist=frozenset(
             {
@@ -177,18 +223,31 @@ PROJECT_PROFILES: Mapping[str, ProjectProfile] = {
                 "vip-check-lambda",
                 "zendesk-ticket-status-check-lambda",
                 "sc-ocfo-dev-vip-check-lambda",
+                "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8",
+                "ocfo-dc-cdk-dev-vip-check-lambda",
                 "ocfo-dc-cdk-dev-zendesk-ticket-status-check-lambda",
                 "dc-ocfo-zendesk-ticket-creation-lambda-test",
                 "ad-integration-api",
                 "phone-number-validation",
                 "phone-number-validation-sms",
+                # OCIO-specific lambdas
+                "ocio-servicedesk-zendesk-ticket-status-check",
+                "ocio-servicedesk-zendesk-ticket-update-lambda",
             }
         ),
     ),
     "otr.aws": ProjectProfile(
         project_name="otr.aws",
         description="OTR shared resources placeholder",
-        flow_features=FlowFeatureSet(),
+        flow_features=FlowFeatureSet(
+            extra_flow_whitelist=frozenset(
+                {
+                    # All flows from resources/connect/instances/otr-aws-test/flows/
+                    "OCFO-Agent-Whisper-Flow",
+                    # Note: OCFO-InQueue-Flow is handled by InQueueFlowStack
+                }
+            ),
+        ),
         queue_whitelist=frozenset(),
         hours_whitelist=frozenset(),
         lex_alias_whitelist=frozenset(),

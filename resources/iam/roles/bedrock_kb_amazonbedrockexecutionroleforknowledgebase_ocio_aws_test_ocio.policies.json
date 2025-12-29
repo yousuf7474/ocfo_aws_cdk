@@ -1,0 +1,132 @@
+{
+  "logicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_ocio_aws_test_ocio",
+  "roleName": "AmazonBedrockExecutionRoleForKnowledgeBase_ocio_aws_test_ocio",
+  "inlinePolicies": [
+    {
+      "policyName": "BedrockKbAccess",
+      "statements": [
+        {
+          "effect": "Allow",
+          "sid": "S3Access",
+          "actions": [
+            "s3:DeleteObject",
+            "s3:GetBucketLocation",
+            "s3:GetObject",
+            "s3:GetObjectVersion",
+            "s3:ListBucket",
+            "s3:PutObject"
+          ],
+          "resources": [
+            "arn:aws:s3:::ocio-aws-test-bedrock-kb-647132523552-us-east-1",
+            "arn:aws:s3:::ocio-aws-test-bedrock-kb-647132523552-us-east-1/*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "BedrockModelAccess",
+          "actions": [
+            "bedrock:InvokeModel",
+            "bedrock:InvokeModelWithResponseStream"
+          ],
+          "resources": [
+            "arn:aws:bedrock:us-east-1::foundation-model/*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "KMSAccess",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:Encrypt",
+            "kms:GenerateDataKey",
+            "kms:GenerateDataKeyWithoutPlaintext"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/cdf2375d-caea-4571-af1c-623ce31c62c1"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "sid": "S3VectorsAccess",
+          "actions": [
+            "s3vectors:*"
+          ],
+          "resources": [
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/ocio-aws-test-bedrock-kb-vectors-647132523552-us-east-1",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/ocio-aws-test-bedrock-kb-vectors-647132523552-us-east-1/index/*",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/bedrock-knowledge-base-*",
+            "arn:aws:s3vectors:us-east-1:000000000000:bucket/bedrock-knowledge-base-*/index/*"
+          ]
+        }
+      ]
+    },
+    {
+      "policyName": "s3_other_services_polic_bedrock_kb",
+      "statements": [
+        {
+          "effect": "Allow",
+          "sid": "AllowS3KmsKeyViaS3OrBedrock",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/cdf2375d-caea-4571-af1c-623ce31c62c1"
+          ],
+          "conditions": {
+            "StringEquals": {
+              "kms:ViaService": [
+                "s3.us-east-1.amazonaws.com",
+                "bedrock.us-east-1.amazonaws.com"
+              ]
+            }
+          }
+        },
+        {
+          "effect": "Allow",
+          "sid": "AllowDefaultKmsKeyViaApprovedServices",
+          "actions": [
+            "kms:Decrypt",
+            "kms:DescribeKey",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/f2a5f8d3-9cdd-4db2-8ec5-b693b419d854"
+          ],
+          "conditions": {
+            "StringEquals": {
+              "kms:ViaService": [
+                "connect.us-east-1.amazonaws.com",
+                "lex.us-east-1.amazonaws.com",
+                "lambda.us-east-1.amazonaws.com",
+                "dynamodb.us-east-1.amazonaws.com",
+                "states.us-east-1.amazonaws.com",
+                "events.us-east-1.amazonaws.com",
+                "apigateway.us-east-1.amazonaws.com",
+                "sqs.us-east-1.amazonaws.com",
+                "sns.us-east-1.amazonaws.com",
+                "quicksight.us-east-1.amazonaws.com",
+                "iam.us-east-1.amazonaws.com",
+                "kms.us-east-1.amazonaws.com",
+                "cognito-idp.us-east-1.amazonaws.com",
+                "cognito-identity.us-east-1.amazonaws.com",
+                "secretsmanager.us-east-1.amazonaws.com",
+                "cloudtrail.us-east-1.amazonaws.com",
+                "polly.us-east-1.amazonaws.com",
+                "kinesis.us-east-1.amazonaws.com",
+                "kinesisanalytics.us-east-1.amazonaws.com",
+                "firehose.us-east-1.amazonaws.com",
+                "ses.us-east-1.amazonaws.com",
+                "logs.us-east-1.amazonaws.com",
+                "app-integrations.us-east-1.amazonaws.com",
+                "bedrock.us-east-1.amazonaws.com"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

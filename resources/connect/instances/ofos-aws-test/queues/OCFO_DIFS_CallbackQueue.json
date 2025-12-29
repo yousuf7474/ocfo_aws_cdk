@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_DIFS_CallbackQueue",
+  "name": "OCFO_DIFS_CallbackQueue",
+  "description": "DIFS Callback Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "DIFS"
+  },
+  "tags": {}
+}

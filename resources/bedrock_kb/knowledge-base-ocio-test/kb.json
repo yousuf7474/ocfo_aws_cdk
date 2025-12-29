@@ -1,0 +1,5 @@
+{
+  "knowledgeBaseName": "knowledge-base-ocio-test",
+  "roleLogicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_ocio_aws_test_ocio",
+  "embeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1"
+}

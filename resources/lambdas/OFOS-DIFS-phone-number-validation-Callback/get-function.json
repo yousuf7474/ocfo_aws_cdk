@@ -1,0 +1,56 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "b2369a28-c145-4587-9fbe-dfc7100d56e2",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:07 GMT",
+      "content-type": "application/json",
+      "content-length": "2935",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "b2369a28-c145-4587-9fbe-dfc7100d56e2"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "OFOS-DIFS-phone-number-validation-Callback",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:OFOS-DIFS-phone-number-validation-Callback",
+    "Runtime": "python3.14",
+    "Role": "arn:aws:iam::647132523552:role/service-role/OFOS-DIFS-phone-number-validation-Callback-role-s6nn1m0s",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 665,
+    "Description": "",
+    "Timeout": 3,
+    "MemorySize": 128,
+    "LastModified": "2025-12-09T19:28:44.000+0000",
+    "CodeSha256": "7dS63D4+FJaaCYA9sIhj0Kb7V4m2lH0j/We1EYoqK7s=",
+    "Version": "$LATEST",
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "b84e758d-00ba-46c1-8c7c-1eeda8eb9e2e",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:385976ccfc84dbbc4d14a018678b4b1815e7957d85765e7c781f009319418b70"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/OFOS-DIFS-phone-number-validation-Callback"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/OFOS-DIFS-phone-number-validation-Callback-145707ca-2cc7-4256-a466-df77c773f6d4?versionId=zmga49TVgVC8uEvSVlIabI0OS9hci0j9&X-Amz-Security-Token=IQoJb3JpZ2luX2VjED0aCXVzLWVhc3QtMSJIMEYCIQCTCdyNQKR8g2%2FKmQvlV0CdSWjO3vKSCKSmjbFPzp9EuAIhAPCjslydSgy%2ByIZcR8FaE4zoFSjbB3ww9WhG2ggwsZiVKosCCAUQABoMNzQ5Njc4OTAyODM5IgxWJHANHZBD8g0D7SEq6AHixV9y4cZKgBGJCMcov8TU9wIAuWey%2F3ohfdb9MOknp%2FYCcj3Bqy2HscEwsRiCjDUcDcIqAQs%2BMf6EtfqAbbF5FG%2B9NvwShy3xpTPqFGkIvjNocpcY0e2lpU%2BmBUlqIuPad%2B4ug5OPWCPy4DbnVYR8AzHe9DRuPQwcddvixAyfcWCbt3D4w%2FCQ6gsKVqVred3h5PQcLzuXr8fMe%2BdGcOIBw%2FKhpnwKzpwjLx5t3YgEsh0u0Gw8nvzfQfjW5nTVZDaPYUYGbUDzjy6%2BP22uPpi3qlhXt5AtyfJ6Dam6i1sUnYXLSUdc4P1%2BMLmqqMoGOowBem52oMzQWbRqz50UROFjXpQcP76ZG2r9B%2FAqxZ0SYmZCDgx4%2BYKsQq1fmRnqDIcrK3NC82%2FDKkWdTlO1AZ8exvTWU5y636oiFUmoULv%2FWaqKrHpTUC8nw1GL86YcJSMQ7HtZeLWgDMNRRafhALfuitIhao4A%2BMe0x2qXGiLV6WsLBAVuCmLzj3VbStU%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060207Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY3YXW2ZYTJ%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=766e7e0d88ec3e6d7cbc1977f7bcdce45a6377d52c240752b80b12b9d173575a"
+  }
+}

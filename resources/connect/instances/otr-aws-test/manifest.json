@@ -1,0 +1,29 @@
+{
+  "exportVersion": "1.0",
+  "source": {
+    "connectInstance": {
+      "instanceAlias": "otr-aws-test",
+      "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/8ea6801f-6fb0-4a02-8642-0fbddcd618b8",
+      "region": "us-east-1"
+    },
+    "exportedAt": "2025-12-23T04:59:01.702825+00:00"
+  },
+  "target": {
+    "connectInstanceRef": {
+      "Ref": "ConnectInstanceArn",
+      "name": "otr-aws-test"
+    }
+  },
+  "deployOrder": [
+    "hours",
+    "prompts",
+    "queues",
+    "routing_profiles",
+    "modules",
+    "flows"
+  ],
+  "validation": {
+    "failOnUnresolvedRefs": true,
+    "failOnMissingTimeoutTransitions": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_ofos_difs_phone_number_validation_callback_role_s6nn1m0s",
+  "roleName": "OFOS-DIFS-phone-number-validation-Callback-role-s6nn1m0s",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-21b9f969-075e-46a1-9696-91fc60ffa14e"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "logicalName": "lex_awsserviceroleforlexv2bots",
+  "roleName": "AWSServiceRoleForLexV2Bots",
+  "description": "Service-linked role required for Amazon Lex V2 bots managed by Connect pipelines",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lexv2.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "AmazonLexV2BotPolicy"
+  ]
+}

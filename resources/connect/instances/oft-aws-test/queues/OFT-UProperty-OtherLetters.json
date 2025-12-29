@@ -1,0 +1,14 @@
+{
+  "logicalName": "OFT-UProperty-OtherLetters",
+  "name": "OFT-UProperty-OtherLetters",
+  "description": "Unclaimed Property Otherletters Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Unclaimed Property"
+  },
+  "tags": {}
+}

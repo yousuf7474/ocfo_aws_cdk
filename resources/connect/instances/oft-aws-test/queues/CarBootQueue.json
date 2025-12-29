@@ -1,0 +1,11 @@
+{
+  "logicalName": "CarBootQueue",
+  "name": "CarBootQueue",
+  "description": "Queue for Car Boot",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "tags": {}
+}

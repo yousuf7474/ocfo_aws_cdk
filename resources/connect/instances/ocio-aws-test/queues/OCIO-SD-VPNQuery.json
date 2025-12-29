@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-VPNQuery",
+  "name": "OCIO-SD-VPNQuery",
+  "description": "SD VPN Query",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

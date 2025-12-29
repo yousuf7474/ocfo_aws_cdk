@@ -1,0 +1,64 @@
+{
+  "logicalName": "SD-Callback-Hours",
+  "name": "SD-Callback-Hours",
+  "description": "",
+  "timeZone": "America/New_York",
+  "config": [
+    {
+      "day": "FRIDAY",
+      "startTime": {
+        "hours": 10,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 14,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "TUESDAY",
+      "startTime": {
+        "hours": 10,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 20,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "MONDAY",
+      "startTime": {
+        "hours": 10,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 14,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "THURSDAY",
+      "startTime": {
+        "hours": 10,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 14,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "WEDNESDAY",
+      "startTime": {
+        "hours": 10,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 14,
+        "minutes": 0
+      }
+    }
+  ],
+  "tags": {}
+}

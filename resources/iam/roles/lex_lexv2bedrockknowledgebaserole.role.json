@@ -1,0 +1,14 @@
+{
+  "logicalName": "lex_lexv2bedrockknowledgebaserole",
+  "roleName": "LexV2BedrockKnowledgeBaseRole",
+  "description": "Custom role for Lex V2 bot with Bedrock Knowledge Base permissions",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lexv2.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/LexV2BedrockCombinedPolicy"
+  ]
+}

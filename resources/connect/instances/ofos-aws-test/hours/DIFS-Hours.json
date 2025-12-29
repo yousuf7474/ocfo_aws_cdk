@@ -1,0 +1,64 @@
+{
+  "logicalName": "DIFS-Hours",
+  "name": "DIFS-Hours",
+  "description": "",
+  "timeZone": "America/New_York",
+  "config": [
+    {
+      "day": "THURSDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 30
+      },
+      "endTime": {
+        "hours": 21,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "MONDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 30
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "FRIDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 30
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "TUESDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 30
+      },
+      "endTime": {
+        "hours": 20,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "WEDNESDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 30
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    }
+  ],
+  "tags": {}
+}

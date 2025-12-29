@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-StatusCheck",
+  "name": "OCIO-SD-StatusCheck",
+  "description": "Service Desk Status Check",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

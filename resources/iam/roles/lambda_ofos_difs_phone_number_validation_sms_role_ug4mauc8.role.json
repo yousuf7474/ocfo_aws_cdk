@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_ofos_difs_phone_number_validation_sms_role_ug4mauc8",
+  "roleName": "OFOS-DIFS-phone-number-validation-SMS-role-ug4mauc8",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-ae211348-34df-498f-a9bf-b2251834fed3"
+  ]
+}

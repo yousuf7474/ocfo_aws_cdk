@@ -1,0 +1,65 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "549c9d42-135d-4682-8b25-afbc2485699f",
+    "HTTPStatusCode": 200,
+    "HTTPHeaders": {
+      "date": "Tue, 23 Dec 2025 06:02:10 GMT",
+      "content-type": "application/json",
+      "content-length": "3262",
+      "connection": "keep-alive",
+      "x-amzn-requestid": "549c9d42-135d-4682-8b25-afbc2485699f"
+    },
+    "RetryAttempts": 0
+  },
+  "Configuration": {
+    "FunctionName": "ocio-servicedesk-zendesk-ticket-update-lambda",
+    "FunctionArn": "arn:aws:lambda:us-east-1:647132523552:function:ocio-servicedesk-zendesk-ticket-update-lambda",
+    "Runtime": "python3.14",
+    "Role": "arn:aws:iam::647132523552:role/service-role/ocio-servicedesk-zendesk-ticket-update-lambda-role-p4t5cyv8",
+    "Handler": "lambda_function.lambda_handler",
+    "CodeSize": 1759,
+    "Description": "",
+    "Timeout": 303,
+    "MemorySize": 128,
+    "LastModified": "2025-12-09T18:23:54.000+0000",
+    "CodeSha256": "T1cKy3ZKYq5x+w7vQqfI2AlnxJHmf6K5DJ40joXF00o=",
+    "Version": "$LATEST",
+    "Environment": {
+      "Variables": {
+        "ZENDESK_DOMAIN": "dc841537466685.zendesk.com",
+        "ZENDESK_USERNAME": "noreply_ocfo_caas@dc.gov/token",
+        "ZENDESK_BRAND_ID": "360001146033",
+        "ZENDESK_BRAND_NAME": "OCFO Service Desk SANDBOX",
+        "ZENDESK_SECRET": "ZGRaqlrmaCikN2FJq1k4isQGehXEPXX72HrNsgOT"
+      }
+    },
+    "TracingConfig": {
+      "Mode": "PassThrough"
+    },
+    "RevisionId": "68be1d61-aa32-4488-9897-79bfdd65d3df",
+    "State": "Active",
+    "LastUpdateStatus": "Successful",
+    "PackageType": "Zip",
+    "Architectures": [
+      "x86_64"
+    ],
+    "EphemeralStorage": {
+      "Size": 512
+    },
+    "SnapStart": {
+      "ApplyOn": "None",
+      "OptimizationStatus": "Off"
+    },
+    "RuntimeVersionConfig": {
+      "RuntimeVersionArn": "arn:aws:lambda:us-east-1::runtime:385976ccfc84dbbc4d14a018678b4b1815e7957d85765e7c781f009319418b70"
+    },
+    "LoggingConfig": {
+      "LogFormat": "Text",
+      "LogGroup": "/aws/lambda/ocio-servicedesk-zendesk-ticket-update-lambda"
+    }
+  },
+  "Code": {
+    "RepositoryType": "S3",
+    "Location": "https://prod-04-2014-tasks.s3.us-east-1.amazonaws.com/snapshots/647132523552/ocio-servicedesk-zendesk-ticket-update-lambda-e4f0f70a-ad82-45b7-a187-b9b02eb8895c?versionId=ozX8XPCMenN0KFsT9B7gO97GKpuSeKf2&X-Amz-Security-Token=IQoJb3JpZ2luX2VjEDYaCXVzLWVhc3QtMSJHMEUCIQCysrrE5OoyECQmFr0pF4IdcTgcsFVJurxq4%2BGtffR7ywIgXfdytdIJcLrtJayfm%2BUvRCP6fxAp4jHLyBqOqUUx%2FGMqlAII%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2F%2FARAAGgw3NDk2Nzg5MDI4MzkiDEMrUrZLBgCgSPd58yroAS6LTWbVX3BqYZjEJDRrITfUx7QGuCHRgE4MhxA8XY6wluzPpJo%2FiPT1yJyFvaIGit%2FFbXCkATIpc1fT%2B1m%2BQNkXUUc%2FM9vRZmKzaUM3TxpUHrz2Gwg%2B0n1rpuil4rcigDExX6i1pVIlZlmLS3OHnXNYrjI94To7fjIH8GQgXxcYe7Da8y%2Fr%2B72WH0bU%2BAOUJgPCuVWkEm62GHY6vlJHH58%2BgSy9v5h8iTvJsT2ljUJDKwwm%2FBSG8QxZjsIoaQBuJ%2B4SBk%2F1Y0pR4q5K7uGYIVQ%2FzwO21Xj6Ll4iT2K6PP0IEGPsMQ7OUiEws%2FOmygY6jQGObgAez0rBmJd%2Bx1SJqCq5IzfbmQge4AMYnBMG4gYMMYUdEFVP862D8yQswp6vt6iKFgoWRGZJdz2M56X9UPOzk0PMlMTR5r5%2B8lQzxKwKL1T60tnNSb%2BohyreYbyXzLD9PMQpLmUnX7KMQ0KbmpCRawDLZNBFisx8b9Z5j7OloGger%2BPcpqWeEG5T5sY%3D&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20251223T060210Z&X-Amz-SignedHeaders=host&X-Amz-Expires=600&X-Amz-Credential=ASIA25DCYHY3U3KDQPP7%2F20251223%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Signature=c27ec61cbfcfbb0572035c16eb3ffc53fa3952d7d05b5d1429a6a0b25d312024"
+  }
+}

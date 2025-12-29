@@ -1,0 +1,419 @@
+{
+  "logicalName": "OFT-CCU-Dispostion-Popup-Flow",
+  "name": "OFT-CCU-Dispostion-Popup-Flow",
+  "description": "",
+  "type": "CONTACT_FLOW",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": -547.2,
+        "y": -104
+      },
+      "ActionMetadata": {
+        "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2": {
+          "position": {
+            "x": -408,
+            "y": -20.8
+          }
+        },
+        "31deccc0-c114-412a-9183-6854acb8a05c": {
+          "position": {
+            "x": 828,
+            "y": 194.4
+          }
+        },
+        "6e6538f0-e9b0-44b7-a1f7-783684899a43": {
+          "position": {
+            "x": 560.8,
+            "y": -208
+          },
+          "parameters": {
+            "ViewResource": {
+              "Id": {
+                "displayName": "Confirmation"
+              }
+            },
+            "InvocationTimeLimitSeconds": {
+              "unit": 1
+            },
+            "ViewData": {
+              "AttributeBar": {
+                "useJson": true
+              },
+              "Graphic": {
+                "useJson": true
+              },
+              "Next": {
+                "useJson": true
+              }
+            }
+          }
+        },
+        "2018cdcc-bf0b-495a-9d5c-4a78c95e5424": {
+          "position": {
+            "x": -43.2,
+            "y": -113.6
+          },
+          "parameters": {
+            "ViewResource": {
+              "Id": {
+                "displayName": "Form"
+              }
+            },
+            "InvocationTimeLimitSeconds": {
+              "unit": 1
+            },
+            "ViewData": {
+              "Sections": {
+                "useJson": true
+              },
+              "AttributeBar": {
+                "useJson": true
+              }
+            }
+          }
+        },
+        "e95c8abd-037d-4201-8b5a-f58405bdf1ad": {
+          "position": {
+            "x": 262.4,
+            "y": -168.8
+          },
+          "dynamicParams": []
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "01f14ba4-c8a7-4a21-87d9-cdfd3d8c07c2",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "2018cdcc-bf0b-495a-9d5c-4a78c95e5424"
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "31deccc0-c114-412a-9183-6854acb8a05c",
+        "Type": "DisconnectParticipant",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "ViewResource": {
+            "Id": "arn:aws:connect:us-east-1:aws:view/confirmation:1",
+            "Version": "Latest"
+          },
+          "ViewData": {
+            "Heading": "Successfully",
+            "AttributeBar": [
+              {
+                "Label": "Language",
+                "Value": "$.Attributes.Language",
+                "Copyable": false
+              },
+              {
+                "Label": "Reference Number",
+                "Value": "$.Attributes.ReferenceNumber",
+                "Copyable": false
+              },
+              {
+                "Label": "Queue Name",
+                "Value": "$.Attributes.Queue",
+                "Copyable": false
+              }
+            ],
+            "Graphic": {
+              "Include": true
+            },
+            "Next": {
+              "Label": "Done"
+            }
+          },
+          "InvocationTimeLimitSeconds": "30"
+        },
+        "Identifier": "6e6538f0-e9b0-44b7-a1f7-783684899a43",
+        "Type": "ShowView",
+        "Transitions": {
+          "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+          "Conditions": [
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Next"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "NoMatchingError"
+            },
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "TimeLimitExceeded"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "ViewResource": {
+            "Id": "arn:aws:connect:us-east-1:aws:view/form:1"
+          },
+          "InvocationTimeLimitSeconds": "900",
+          "ViewData": {
+            "Sections": [
+              {
+                "IsEditable": false,
+                "Configuration": {
+                  "Layout": {
+                    "Columns": [
+                      "12"
+                    ]
+                  }
+                },
+                "Type": "FormSection",
+                "Heading": "Dispositions",
+                "Items": [
+                  {
+                    "Type": "Dropdown",
+                    "Name": "disposition",
+                    "Label": "Disposition",
+                    "Required": false,
+                    "Options": [
+                      {
+                        "Label": "Installment Payment Plan",
+                        "Value": "Installment Payment Plan"
+                      },
+                      {
+                        "Label": "Settled in Full",
+                        "Value": "Settled in Full"
+                      },
+                      {
+                        "Label": "Future Payment",
+                        "Value": "Future Payment"
+                      },
+                      {
+                        "Label": "No Arrangement",
+                        "Value": "No Arrangement"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "IsEditable": false,
+                "Configuration": {
+                  "Layout": {
+                    "Columns": [
+                      "12"
+                    ]
+                  }
+                },
+                "Type": "FormSection",
+                "Heading": "Agency",
+                "Items": [
+                  {
+                    "Type": "Dropdown",
+                    "Name": "agency",
+                    "Label": "Agency",
+                    "Required": false,
+                    "Options": [
+                      {
+                        "Label": "Department of Motor Vehicles (DMV)",
+                        "Value": "DMV"
+                      },
+                      {
+                        "Label": "Department of Consumer and Regulatory Affairs (DCRA)",
+                        "Value": "DCRA"
+                      },
+                      {
+                        "Label": "Department of Buildings (DOB)",
+                        "Value": "DOB"
+                      },
+                      {
+                        "Label": "Department of Licensing and Consumer Protection (DLCP)",
+                        "Value": "DLCP"
+                      },
+                      {
+                        "Label": "Department of Energy and Environment (DOEE)",
+                        "Value": "DOEE"
+                      },
+                      {
+                        "Label": "The District Department of Transportation (DDOT)",
+                        "Value": "DDOT"
+                      },
+                      {
+                        "Label": "Fire and Emergency Medical Service (FEMS)",
+                        "Value": "FEMS"
+                      },
+                      {
+                        "Label": "Metropolitan Police Department (MPD)",
+                        "Value": "MPD"
+                      },
+                      {
+                        "Label": "Office of the Attorney General (OAG)",
+                        "Value": "OAG"
+                      },
+                      {
+                        "Label": "Office of Finance and Treasury (OFT)",
+                        "Value": "OFT"
+                      },
+                      {
+                        "Label": "Board of Ethics and Government Accountability (BEGA)",
+                        "Value": "BEGA"
+                      },
+                      {
+                        "Label": "Office of Planning (OP)",
+                        "Value": "OP"
+                      },
+                      {
+                        "Label": "Alcoholic Beverage Regulation Administration (ABRA)",
+                        "Value": "ABRA"
+                      },
+                      {
+                        "Label": "Office of the State Superintendent of Education (OSSE)",
+                        "Value": "OSSE"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "IsEditable": true,
+                "Configuration": {
+                  "Layout": {
+                    "Columns": [
+                      "12"
+                    ]
+                  }
+                },
+                "Type": "FormSection",
+                "Heading": "Notes / Summary",
+                "Items": [
+                  {
+                    "Type": "TextArea",
+                    "Name": "agentNotes",
+                    "Label": "Notes",
+                    "Rows": 6,
+                    "Required": false,
+                    "MaxLength": 4000
+                  }
+                ]
+              }
+            ],
+            "AttributeBar": [
+              {
+                "Label": "Language",
+                "Value": "$.Attributes.Language",
+                "Copyable": false
+              },
+              {
+                "Label": "Reference Number",
+                "Value": "$.Attributes.ReferenceNumber",
+                "Copyable": false
+              },
+              {
+                "Label": "Queue Name",
+                "Value": "$.Attributes.Queue",
+                "Copyable": false
+              }
+            ],
+            "Heading": "Central Collections Unit",
+            "Next": "Submit"
+          }
+        },
+        "Identifier": "2018cdcc-bf0b-495a-9d5c-4a78c95e5424",
+        "Type": "ShowView",
+        "Transitions": {
+          "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+          "Conditions": [
+            {
+              "NextAction": "e95c8abd-037d-4201-8b5a-f58405bdf1ad",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Back"
+                ]
+              }
+            },
+            {
+              "NextAction": "e95c8abd-037d-4201-8b5a-f58405bdf1ad",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Next"
+                ]
+              }
+            },
+            {
+              "NextAction": "e95c8abd-037d-4201-8b5a-f58405bdf1ad",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Step"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "NoMatchingError"
+            },
+            {
+              "NextAction": "31deccc0-c114-412a-9183-6854acb8a05c",
+              "ErrorType": "TimeLimitExceeded"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "Disposition": "$.Views.ViewResultData.FormData.disposition.0",
+            "Agency": "$.Views.ViewResultData.FormData.agency.0",
+            "AgentNotes": "$.Views.ViewResultData.FormData.agentNotes"
+          },
+          "TargetContact": "Related"
+        },
+        "Identifier": "e95c8abd-037d-4201-8b5a-f58405bdf1ad",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "6e6538f0-e9b0-44b7-a1f7-783684899a43",
+          "Errors": [
+            {
+              "NextAction": "6e6538f0-e9b0-44b7-a1f7-783684899a43",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

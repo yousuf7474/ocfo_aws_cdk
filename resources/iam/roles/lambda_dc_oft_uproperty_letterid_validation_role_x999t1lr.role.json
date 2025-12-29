@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_dc_oft_uproperty_letterid_validation_role_x999t1lr",
+  "roleName": "dc-oft-uproperty-letterid-validation-role-x999t1lr",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-a4a49aec-0cd4-42c9-97c9-5e38c8dcbd38"
+  ]
+}

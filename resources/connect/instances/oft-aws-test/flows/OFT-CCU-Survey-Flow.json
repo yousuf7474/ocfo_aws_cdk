@@ -1,0 +1,564 @@
+{
+  "logicalName": "OFT-CCU-Survey-Flow",
+  "name": "OFT-CCU-Survey-Flow",
+  "description": "",
+  "type": "CONTACT_FLOW",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [
+      {
+        "name": "PostCall-SurveyBot-CCU-ocfo-test",
+        "alias": "dev"
+      }
+    ],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "90f3df59-50be-4ab5-aafa-f167941fd9b4",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": 468.8,
+        "y": 837.6
+      },
+      "ActionMetadata": {
+        "75b9d2a5-389b-4f0a-be61-369d9dba54b2": {
+          "position": {
+            "x": 2357.6,
+            "y": 869.6
+          }
+        },
+        "ff8cafba-84ea-4888-a444-c4ba078c16b8": {
+          "position": {
+            "x": 2056,
+            "y": 1147.2
+          }
+        },
+        "Opt for Survey Menu-copy-1-copy-1": {
+          "position": {
+            "x": 1854.4,
+            "y": 772.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "dev",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "PostCall-SurveyBot-CCU-ocfo-test"
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "PostCall-SurveyBot-CCU-ocfo-test",
+          "lexV2BotAliasName": "dev",
+          "conditionMetadata": [
+            {
+              "id": "2a019b80-2eff-4306-9449-32622999b077",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "SurveyConsentYes"
+            },
+            {
+              "id": "4ca4e39c-c5ba-45ce-94be-0b30f13112f0",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "SurveyConsentNo"
+            }
+          ]
+        },
+        "3fe69309-4c36-4229-9263-7087566e85e3": {
+          "position": {
+            "x": 2812.8,
+            "y": 791.2
+          }
+        },
+        "46b1dc51-7c88-4df8-b3ba-b47e85512248": {
+          "position": {
+            "x": 2177.6,
+            "y": 576.8
+          },
+          "parameters": {
+            "Attributes": {
+              "SurveyQ1-IssueResolved": {
+                "useDynamic": true
+              },
+              "SurveyQ2-Helpful": {
+                "useDynamic": true
+              },
+              "SurveyQ3-Professionalism": {
+                "useDynamic": true
+              },
+              "SurveyQ4-Knowledgable": {
+                "useDynamic": true
+              }
+            }
+          },
+          "dynamicParams": [
+            "SurveyQ1-IssueResolved",
+            "SurveyQ2-Helpful",
+            "SurveyQ3-Professionalism",
+            "SurveyQ4-Knowledgable"
+          ]
+        },
+        "Survey End Message": {
+          "position": {
+            "x": 2442.4,
+            "y": 572.8
+          },
+          "isFriendlyName": true
+        },
+        "Prompt-Survey-Qs-copy-1": {
+          "position": {
+            "x": 1392.8,
+            "y": 1044.8
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "90f3df59-50be-4ab5-aafa-f167941fd9b4": {
+          "position": {
+            "x": 554.4,
+            "y": 600
+          }
+        },
+        "c30b12fa-a959-4865-9d68-bd83e8c7a4f1": {
+          "position": {
+            "x": 1054.4,
+            "y": 1340
+          },
+          "parameters": {
+            "TextToSpeechVoice": {
+              "languageCode": "en-US"
+            }
+          },
+          "overrideConsoleVoice": true
+        },
+        "17cbe7ac-2783-46d0-ac9b-84c296e97b13": {
+          "position": {
+            "x": 803.2,
+            "y": 612
+          }
+        },
+        "Breadcrumb-copy-1": {
+          "position": {
+            "x": 1568.8,
+            "y": 789.6
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "c447c63e-f65b-45c8-ab26-32fb8a6da17a": {
+          "position": {
+            "x": 548.8,
+            "y": 1013.6
+          },
+          "conditions": [],
+          "conditionMetadata": [
+            {
+              "id": "0c418ea1-e6ef-4842-82ca-c6160dc21fec",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "Spanish"
+            }
+          ]
+        },
+        "Prompt-Survey-Qs-Spanish": {
+          "position": {
+            "x": 1289.6,
+            "y": 756.8
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "0fe7bc8d-4907-4982-9cb6-0f7e0a677214": {
+          "position": {
+            "x": 788,
+            "y": 906.4
+          }
+        },
+        "0f5db534-c199-4067-9e30-0b0336db3c72": {
+          "position": {
+            "x": 1027.2,
+            "y": 902.4
+          },
+          "parameters": {
+            "TextToSpeechVoice": {
+              "languageCode": "es-US"
+            }
+          },
+          "overrideConsoleVoice": true
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmSurveyOptOut"
+        },
+        "Identifier": "75b9d2a5-389b-4f0a-be61-369d9dba54b2",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "3fe69309-4c36-4229-9263-7087566e85e3",
+          "Errors": [
+            {
+              "NextAction": "3fe69309-4c36-4229-9263-7087566e85e3",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "ff8cafba-84ea-4888-a444-c4ba078c16b8",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "75b9d2a5-389b-4f0a-be61-369d9dba54b2",
+          "Conditions": [
+            {
+              "NextAction": "Opt for Survey Menu-copy-1-copy-1",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "75b9d2a5-389b-4f0a-be61-369d9dba54b2",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmSurveyMenu",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "PostCall-SurveyBot-CCU-ocfo-test",
+              "alias": "dev"
+            }
+          },
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          }
+        },
+        "Identifier": "Opt for Survey Menu-copy-1-copy-1",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "ff8cafba-84ea-4888-a444-c4ba078c16b8",
+          "Conditions": [
+            {
+              "NextAction": "46b1dc51-7c88-4df8-b3ba-b47e85512248",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "SurveyConsentYes"
+                ]
+              }
+            },
+            {
+              "NextAction": "75b9d2a5-389b-4f0a-be61-369d9dba54b2",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "SurveyConsentNo"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "ff8cafba-84ea-4888-a444-c4ba078c16b8",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "ff8cafba-84ea-4888-a444-c4ba078c16b8",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "3fe69309-4c36-4229-9263-7087566e85e3",
+        "Type": "DisconnectParticipant",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "SurveyQ1-IssueResolved": "$.Lex.Slots.IssueResolved",
+            "SurveyQ2-Helpful": "$.Lex.Slots.Helpful",
+            "SurveyQ3-Professionalism": "$.Lex.Slots.Professionalism",
+            "SurveyQ4-Knowledgable": "$.Lex.Slots.Knowledgable"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "46b1dc51-7c88-4df8-b3ba-b47e85512248",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Survey End Message",
+          "Errors": [
+            {
+              "NextAction": "Survey End Message",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmSurveyOptOut"
+        },
+        "Identifier": "Survey End Message",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "3fe69309-4c36-4229-9263-7087566e85e3",
+          "Errors": [
+            {
+              "NextAction": "3fe69309-4c36-4229-9263-7087566e85e3",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmSurveyMenu": "<speak>\n  <prosody rate=\"90%\">\n    Thank you for calling the District of Columbia.\n    We value your feedback. To help us improve your experience, please take a short survey.\n    You can say \"continue\" or press 1 to continue.  \n       You can say \"opt out\" or press 2 to opt out.\n  </prosody>\n</speak>\n",
+            "prmSurveyOptOut": "<speak>\n<prosody rate=\"90%\">\nThank you for calling DC OCFO. Goodbye! \n</prosody>\n</speak>"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompt-Survey-Qs-copy-1",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Breadcrumb-copy-1",
+          "Errors": [
+            {
+              "NextAction": "Breadcrumb-copy-1",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "90f3df59-50be-4ab5-aafa-f167941fd9b4",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "17cbe7ac-2783-46d0-ac9b-84c296e97b13"
+        }
+      },
+      {
+        "Parameters": {
+          "TextToSpeechVoice": "Matthew",
+          "TextToSpeechEngine": "Generative",
+          "TextToSpeechStyle": "None"
+        },
+        "Identifier": "c30b12fa-a959-4865-9d68-bd83e8c7a4f1",
+        "Type": "UpdateContactTextToSpeechVoice",
+        "Transitions": {
+          "NextAction": "Prompt-Survey-Qs-copy-1",
+          "Errors": [
+            {
+              "NextAction": "Prompt-Survey-Qs-copy-1",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Enabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "en-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": []
+              },
+              "Voice": {
+                "AnalyticsModes": [
+                  "RealTime"
+                ]
+              }
+            },
+            "SummaryConfiguration": {
+              "SummaryModes": [
+                "PostContact"
+              ]
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "17cbe7ac-2783-46d0-ac9b-84c296e97b13",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "c447c63e-f65b-45c8-ab26-32fb8a6da17a"
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "OCFO_ContactFlowName": "OCFO_CallFlowName_Survey_Flow",
+            "OCFO_Breadcrumb": "$.Attributes.OCFO_Breadcrumb|$.Attributes.OCFO_ContactFlowName"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Breadcrumb-copy-1",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Opt for Survey Menu-copy-1-copy-1",
+          "Errors": [
+            {
+              "NextAction": "Opt for Survey Menu-copy-1-copy-1",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "ComparisonValue": "$.Attributes.Language"
+        },
+        "Identifier": "c447c63e-f65b-45c8-ab26-32fb8a6da17a",
+        "Type": "Compare",
+        "Transitions": {
+          "NextAction": "c30b12fa-a959-4865-9d68-bd83e8c7a4f1",
+          "Conditions": [
+            {
+              "NextAction": "0fe7bc8d-4907-4982-9cb6-0f7e0a677214",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "Spanish"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "c30b12fa-a959-4865-9d68-bd83e8c7a4f1",
+              "ErrorType": "NoMatchingCondition"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmSurveyMenu": "<speak>\n  <prosody rate=\"90%\">\n    Gracias por llamar al Distrito de Columbia.\n    Para ayudarnos a mejorar, le pedimos que complete una breve encuesta.\n    Diga \"continuar\" o presione 1 para continuar.\n    Diga \"no participar\" o presione 2 para salir.\n  </prosody>\n</speak>\n",
+            "prmSurveyOptOut": "<speak>\n  <prosody rate=\"90%\">\n    Gracias por comunicarse con DC OCFO. \u00a1Que tenga un buen d\u00eda!\n  </prosody>\n</speak>\n"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompt-Survey-Qs-Spanish",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Breadcrumb-copy-1",
+          "Errors": [
+            {
+              "NextAction": "Breadcrumb-copy-1",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Disabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "es-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": []
+              },
+              "Voice": {
+                "AnalyticsModes": [
+                  "RealTime"
+                ]
+              }
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "0fe7bc8d-4907-4982-9cb6-0f7e0a677214",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "0f5db534-c199-4067-9e30-0b0336db3c72"
+        }
+      },
+      {
+        "Parameters": {
+          "TextToSpeechVoice": "Lupe",
+          "TextToSpeechEngine": "Generative",
+          "TextToSpeechStyle": "None"
+        },
+        "Identifier": "0f5db534-c199-4067-9e30-0b0336db3c72",
+        "Type": "UpdateContactTextToSpeechVoice",
+        "Transitions": {
+          "NextAction": "Prompt-Survey-Qs-Spanish",
+          "Errors": [
+            {
+              "NextAction": "Prompt-Survey-Qs-Spanish",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "logicalName": "CCU-Callback-Hours",
+  "name": "CCU-Callback-Hours",
+  "description": "",
+  "timeZone": "America/New_York",
+  "config": [
+    {
+      "day": "TUESDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 16,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "WEDNESDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 20,
+        "minutes": 30
+      }
+    },
+    {
+      "day": "FRIDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 21,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "MONDAY",
+      "startTime": {
+        "hours": 9,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 17,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "SATURDAY",
+      "startTime": {
+        "hours": 9,
+        "minutes": 0
+      },
+      "endTime": {
+        "hours": 22,
+        "minutes": 0
+      }
+    },
+    {
+      "day": "THURSDAY",
+      "startTime": {
+        "hours": 8,
+        "minutes": 15
+      },
+      "endTime": {
+        "hours": 21,
+        "minutes": 0
+      }
+    }
+  ],
+  "tags": {}
+}

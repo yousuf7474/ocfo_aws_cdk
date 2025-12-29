@@ -1,0 +1,5 @@
+{
+  "knowledgeBaseName": "knowledge-base-oft-test",
+  "roleLogicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_oft_aws_test_oft",
+  "embeddingModelArn": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1"
+}

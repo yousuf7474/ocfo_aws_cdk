@@ -1,0 +1,102 @@
+{
+  "instanceAlias": "ocio-aws-test",
+  "instanceId": "2e6cfb97-e641-4061-b9ac-7d658c76018e",
+  "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/2e6cfb97-e641-4061-b9ac-7d658c76018e",
+  "instanceAccount": "647132523552",
+  "region": "us-east-1",
+  "skippedAt": "2025-12-23T04:58:52.022894+00:00",
+  "totalSkipped": 15,
+  "reason": "cross_account_lex_references",
+  "skippedResources": [
+    {
+      "resourceType": "queue",
+      "name": "0b1bdff3-6c37-4065-82d3-983fe33e9f52",
+      "id": "0b1bdff3-6c37-4065-82d3-983fe33e9f52",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "3f325f68-99aa-4cfb-bc69-a855606256b5",
+      "id": "3f325f68-99aa-4cfb-bc69-a855606256b5",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "4884939b-99a5-4eb5-8289-e311dcfe3720",
+      "id": "4884939b-99a5-4eb5-8289-e311dcfe3720",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "4abf080e-bec3-400a-b646-94d2ebc59654",
+      "id": "4abf080e-bec3-400a-b646-94d2ebc59654",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "5ba66a77-d3d0-4feb-875f-8c0f1cba251e",
+      "id": "5ba66a77-d3d0-4feb-875f-8c0f1cba251e",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "6045dfe1-6623-468c-ab42-3cb3e02cb7e7",
+      "id": "6045dfe1-6623-468c-ab42-3cb3e02cb7e7",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "9ade4fcd-9210-4c34-8f6c-5bca06e0023c",
+      "id": "9ade4fcd-9210-4c34-8f6c-5bca06e0023c",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "9c15c07b-6092-4803-8315-1442ea04ce81",
+      "id": "9c15c07b-6092-4803-8315-1442ea04ce81",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "ab971ae5-7ea1-44b7-a655-87fda28e883f",
+      "id": "ab971ae5-7ea1-44b7-a655-87fda28e883f",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "b7b78086-d858-4bc4-94c9-81905a83f788",
+      "id": "b7b78086-d858-4bc4-94c9-81905a83f788",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "ccf5fabc-b4c3-4106-b4db-6f3241c5e3a4",
+      "id": "ccf5fabc-b4c3-4106-b4db-6f3241c5e3a4",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "cdad309b-6a9f-4639-9350-d5aa4d6c7f68",
+      "id": "cdad309b-6a9f-4639-9350-d5aa4d6c7f68",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "d4662c36-c9b0-40e9-8a03-29dcfe924f66",
+      "id": "d4662c36-c9b0-40e9-8a03-29dcfe924f66",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "d48e28b8-ac10-4cc2-9ce1-4199d4c8359b",
+      "id": "d48e28b8-ac10-4cc2-9ce1-4199d4c8359b",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "d4b9d3bc-a01e-4345-a15e-3a828e5f4f73",
+      "id": "d4b9d3bc-a01e-4345-a15e-3a828e5f4f73",
+      "reason": "Queue not found: ResourceNotFoundException"
+    }
+  ]
+}

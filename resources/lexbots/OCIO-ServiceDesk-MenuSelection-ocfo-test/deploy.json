@@ -1,0 +1,7 @@
+{
+  "botName": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+  "locale": "en_US",
+  "createAlias": true,
+  "aliasName": "dev",
+  "roleLogicalName": "lex_awsserviceroleforlexv2bots"
+}

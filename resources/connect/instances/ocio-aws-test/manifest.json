@@ -1,0 +1,29 @@
+{
+  "exportVersion": "1.0",
+  "source": {
+    "connectInstance": {
+      "instanceAlias": "ocio-aws-test",
+      "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/2e6cfb97-e641-4061-b9ac-7d658c76018e",
+      "region": "us-east-1"
+    },
+    "exportedAt": "2025-12-23T04:58:51.907564+00:00"
+  },
+  "target": {
+    "connectInstanceRef": {
+      "Ref": "ConnectInstanceArn",
+      "name": "ocio-aws-test"
+    }
+  },
+  "deployOrder": [
+    "hours",
+    "prompts",
+    "queues",
+    "routing_profiles",
+    "modules",
+    "flows"
+  ],
+  "validation": {
+    "failOnUnresolvedRefs": true,
+    "failOnMissingTimeoutTransitions": true
+  }
+}

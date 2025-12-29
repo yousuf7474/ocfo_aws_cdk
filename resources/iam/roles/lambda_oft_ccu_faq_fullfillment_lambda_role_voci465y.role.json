@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_oft_ccu_faq_fullfillment_lambda_role_voci465y",
+  "roleName": "OFT-CCU-FAQ-Fullfillment-Lambda-role-voci465y",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-e0e2cf10-f7c6-4862-aebd-b2eaa5909259"
+  ]
+}

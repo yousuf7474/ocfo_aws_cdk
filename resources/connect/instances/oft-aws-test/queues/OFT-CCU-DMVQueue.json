@@ -1,0 +1,14 @@
+{
+  "logicalName": "OFT-CCU-DMVQueue",
+  "name": "OFT-CCU-DMVQueue",
+  "description": "Central Collections Unit DMV Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Central Collections Unit"
+  },
+  "tags": {}
+}

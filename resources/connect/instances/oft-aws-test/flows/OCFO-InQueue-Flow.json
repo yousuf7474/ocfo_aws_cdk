@@ -1,0 +1,43 @@
+{
+  "logicalName": "OCFO-InQueue-Flow",
+  "name": "OCFO-InQueue-Flow",
+  "description": "In-Queue flow for event hooks",
+  "type": "CUSTOMER_QUEUE",
+  "tags": {},
+  "dependencies": {
+    "queues": [],
+    "prompts": [],
+    "modules": [],
+    "lexBots": [],
+    "lambdas": [],
+    "hours": []
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "a",
+    "Actions": [
+      {
+        "Identifier": "a",
+        "Type": "MessageParticipant",
+        "Parameters": {
+          "Text": "Thank you for waiting."
+        },
+        "Transitions": {
+          "NextAction": "b",
+          "Errors": [
+            {
+              "NextAction": "b",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Identifier": "b",
+        "Type": "DisconnectParticipant",
+        "Parameters": {},
+        "Transitions": {}
+      }
+    ]
+  }
+}

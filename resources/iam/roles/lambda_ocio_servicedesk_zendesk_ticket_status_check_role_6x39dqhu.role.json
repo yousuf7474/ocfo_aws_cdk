@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_ocio_servicedesk_zendesk_ticket_status_check_role_6x39dqhu",
+  "roleName": "ocio-servicedesk-zendesk-ticket-status-check-role-6x39dqhu",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-31759b9a-b6c4-4d62-92b5-55202101028d"
+  ]
+}

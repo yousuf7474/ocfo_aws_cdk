@@ -1,0 +1,316 @@
+{
+  "instanceAlias": "oft-aws-test",
+  "instanceId": "07892fd2-5f7a-4688-b865-dd2055c8fc26",
+  "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/07892fd2-5f7a-4688-b865-dd2055c8fc26",
+  "instanceAccount": "647132523552",
+  "region": "us-east-1",
+  "skippedAt": "2025-12-23T04:58:35.346650+00:00",
+  "totalSkipped": 49,
+  "reason": "cross_account_lex_references",
+  "skippedResources": [
+    {
+      "resourceType": "queue",
+      "name": "01bc7ef1-1ac4-44bb-902b-38c8eee38bde",
+      "id": "01bc7ef1-1ac4-44bb-902b-38c8eee38bde",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "196eb2e3-debe-454b-bc01-a25c06ac6827",
+      "id": "196eb2e3-debe-454b-bc01-a25c06ac6827",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "1bd8fa32-e608-45aa-97af-1c36e45b6676",
+      "id": "1bd8fa32-e608-45aa-97af-1c36e45b6676",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "1d6a0d98-292a-4bc2-acd4-427e0f46a814",
+      "id": "1d6a0d98-292a-4bc2-acd4-427e0f46a814",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "22e7646b-843d-41d1-8718-5e39945da859",
+      "id": "22e7646b-843d-41d1-8718-5e39945da859",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "231fb0c2-e58c-474b-b60a-a5d630a6ad9e",
+      "id": "231fb0c2-e58c-474b-b60a-a5d630a6ad9e",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "273b2245-2cf4-45f6-a40f-f508aae736b8",
+      "id": "273b2245-2cf4-45f6-a40f-f508aae736b8",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "2bb94dc1-0213-403e-be89-543d55b3e193",
+      "id": "2bb94dc1-0213-403e-be89-543d55b3e193",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "2cd46b04-bae2-417b-8619-d52b9738c040",
+      "id": "2cd46b04-bae2-417b-8619-d52b9738c040",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "2f44897c-d064-4452-a687-b707078c2cdb",
+      "id": "2f44897c-d064-4452-a687-b707078c2cdb",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "328a1719-18e1-4950-82a5-98b000ab76a5",
+      "id": "328a1719-18e1-4950-82a5-98b000ab76a5",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "394a715d-a174-425c-85f7-2464c9a224ad",
+      "id": "394a715d-a174-425c-85f7-2464c9a224ad",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "3b286ccd-8865-4f21-b2b6-dcafd03f5716",
+      "id": "3b286ccd-8865-4f21-b2b6-dcafd03f5716",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "406442c5-dff0-4a25-9d35-261e0eecce4e",
+      "id": "406442c5-dff0-4a25-9d35-261e0eecce4e",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "47017ac1-eabd-4b9f-87c9-10782319f7ec",
+      "id": "47017ac1-eabd-4b9f-87c9-10782319f7ec",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "4a4089d4-6288-4133-b67b-40d550a20763",
+      "id": "4a4089d4-6288-4133-b67b-40d550a20763",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "5035967a-c3af-428e-9648-d810f3fba8ad",
+      "id": "5035967a-c3af-428e-9648-d810f3fba8ad",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "52d4b4d4-53ea-401d-82ae-9f1c736dad85",
+      "id": "52d4b4d4-53ea-401d-82ae-9f1c736dad85",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "55d739ec-545e-4286-91d5-ebc0b08ae515",
+      "id": "55d739ec-545e-4286-91d5-ebc0b08ae515",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "598aa1e8-2411-4d17-ace2-b0f6bce16ef3",
+      "id": "598aa1e8-2411-4d17-ace2-b0f6bce16ef3",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "5debab2e-f22e-4fef-81bc-3da8abe78188",
+      "id": "5debab2e-f22e-4fef-81bc-3da8abe78188",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "651bf1ba-4a1b-4388-9d81-3187d151a3ba",
+      "id": "651bf1ba-4a1b-4388-9d81-3187d151a3ba",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "67d33a35-160f-4b40-a00c-6228eb3e84ac",
+      "id": "67d33a35-160f-4b40-a00c-6228eb3e84ac",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "6fe1156f-6515-46c4-8ad0-e1bc8b2d179d",
+      "id": "6fe1156f-6515-46c4-8ad0-e1bc8b2d179d",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "751a672d-5786-4224-b5c7-9a5305404dc5",
+      "id": "751a672d-5786-4224-b5c7-9a5305404dc5",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "7c51778c-64d9-477e-8bcf-2bb299474609",
+      "id": "7c51778c-64d9-477e-8bcf-2bb299474609",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "800d8574-e6c3-4ad3-b219-694821fab6e7",
+      "id": "800d8574-e6c3-4ad3-b219-694821fab6e7",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "8472c8d4-0b5b-46b1-a02c-feb05b0c257f",
+      "id": "8472c8d4-0b5b-46b1-a02c-feb05b0c257f",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "8beaedc5-d3df-40fa-a243-d699cf70640a",
+      "id": "8beaedc5-d3df-40fa-a243-d699cf70640a",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "97e62187-269e-4389-82b1-a4badc11dee9",
+      "id": "97e62187-269e-4389-82b1-a4badc11dee9",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "9de4f16c-5765-4f0d-a357-dda597bee2c3",
+      "id": "9de4f16c-5765-4f0d-a357-dda597bee2c3",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "a27ae7ec-69a7-4d35-ad74-7f441d8f6a07",
+      "id": "a27ae7ec-69a7-4d35-ad74-7f441d8f6a07",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "a327065c-f241-4eeb-b5b8-f312c494f180",
+      "id": "a327065c-f241-4eeb-b5b8-f312c494f180",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "a3b8ca2d-9cdc-48ca-9f55-40a187b6641c",
+      "id": "a3b8ca2d-9cdc-48ca-9f55-40a187b6641c",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "a67b9060-d38f-439b-b12c-b6f894f3d115",
+      "id": "a67b9060-d38f-439b-b12c-b6f894f3d115",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "b132ea00-4f3a-4378-b39e-13349e9a642c",
+      "id": "b132ea00-4f3a-4378-b39e-13349e9a642c",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "b23e3088-c44e-4dd8-8e8d-375fdc894fc6",
+      "id": "b23e3088-c44e-4dd8-8e8d-375fdc894fc6",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "b67e1d78-dfd9-4ddd-a754-b283856b4280",
+      "id": "b67e1d78-dfd9-4ddd-a754-b283856b4280",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "b9abe887-fc52-403a-86fe-c6797f60f14b",
+      "id": "b9abe887-fc52-403a-86fe-c6797f60f14b",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "baff8cb9-a7a9-4827-808a-ccd91aee5a58",
+      "id": "baff8cb9-a7a9-4827-808a-ccd91aee5a58",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "be809c93-6e63-46f1-9dba-c3d69dfe114a",
+      "id": "be809c93-6e63-46f1-9dba-c3d69dfe114a",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "d5df58ea-1071-451b-aa70-cd3e21bd8019",
+      "id": "d5df58ea-1071-451b-aa70-cd3e21bd8019",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "de0c7a6e-42ad-470e-92bf-c733565b812f",
+      "id": "de0c7a6e-42ad-470e-92bf-c733565b812f",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "dfc3f950-98b4-487a-93f4-0badff77bffb",
+      "id": "dfc3f950-98b4-487a-93f4-0badff77bffb",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "ed69df12-e657-49c7-a3a8-fee946557416",
+      "id": "ed69df12-e657-49c7-a3a8-fee946557416",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "edd31563-488a-4718-8aa9-52aa8c592ac0",
+      "id": "edd31563-488a-4718-8aa9-52aa8c592ac0",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "f115c574-0af1-4d07-aae8-3239ebb57300",
+      "id": "f115c574-0af1-4d07-aae8-3239ebb57300",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "f282ade3-6ef3-460a-a489-3460eaec5e25",
+      "id": "f282ade3-6ef3-460a-a489-3460eaec5e25",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "contact_flow",
+      "resourceId": "83955020-e8f9-4105-9535-ea1f351ffe51",
+      "logicalName": "OFT-UProperty-Main-Flow",
+      "name": "OFT-UProperty-Main-Flow",
+      "reason": "cross_account_lex_references",
+      "crossAccountLexReferences": [
+        {
+          "botId": "unknown",
+          "botAliasArn": "arn:aws:lex:us-east-1:538393771272:bot-alias/UYGWYHFRSO/W1OMOZSAOV",
+          "lexAccount": "538393771272",
+          "connectAccount": "647132523552",
+          "path": "Actions[57].Parameters.Attributes.OFT_LexBot-SMS-Agent-Menu"
+        }
+      ]
+    }
+  ]
+}

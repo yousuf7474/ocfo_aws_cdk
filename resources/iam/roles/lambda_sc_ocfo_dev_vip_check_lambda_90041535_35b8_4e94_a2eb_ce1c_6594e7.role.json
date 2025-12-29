@@ -1,0 +1,11 @@
+{
+  "logicalName": "lambda_sc_ocfo_dev_vip_check_lambda_90041535_35b8_4e94_a2eb_ce1c_6594e7",
+  "roleName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-6594e7",
+  "description": "Execution role for Lambda function",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  }
+}

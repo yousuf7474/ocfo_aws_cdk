@@ -1,0 +1,11 @@
+{
+  "logicalName": "DMVQueue",
+  "name": "DMVQueue",
+  "description": "Queue for DMV",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "tags": {}
+}

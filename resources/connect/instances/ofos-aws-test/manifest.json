@@ -1,0 +1,29 @@
+{
+  "exportVersion": "1.0",
+  "source": {
+    "connectInstance": {
+      "instanceAlias": "ofos-aws-test",
+      "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88",
+      "region": "us-east-1"
+    },
+    "exportedAt": "2025-12-23T04:59:16.310600+00:00"
+  },
+  "target": {
+    "connectInstanceRef": {
+      "Ref": "ConnectInstanceArn",
+      "name": "ofos-aws-test"
+    }
+  },
+  "deployOrder": [
+    "hours",
+    "prompts",
+    "queues",
+    "routing_profiles",
+    "modules",
+    "flows"
+  ],
+  "validation": {
+    "failOnUnresolvedRefs": true,
+    "failOnMissingTimeoutTransitions": true
+  }
+}

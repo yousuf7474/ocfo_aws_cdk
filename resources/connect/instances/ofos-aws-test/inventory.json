@@ -1,0 +1,186 @@
+{
+  "queues": [
+    {
+      "logicalName": "OCFO_DIFS_CallbackQueue",
+      "name": "OCFO_DIFS_CallbackQueue"
+    },
+    {
+      "logicalName": "OCFO_DIFS_GeneralQueue",
+      "name": "OCFO_DIFS_GeneralQueue"
+    }
+  ],
+  "prompts": [
+    {
+      "logicalName": "Beepwav",
+      "name": "Beep.wav"
+    },
+    {
+      "logicalName": "CustomerHoldwav",
+      "name": "CustomerHold.wav"
+    },
+    {
+      "logicalName": "CustomerQueuewav",
+      "name": "CustomerQueue.wav"
+    },
+    {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "name": "Music_Jazz_MyTimetoFly_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "name": "Music_Pop_ThisAndThatIsLife_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "name": "Music_Rock_EverywhereTheSunShines_Inst.wav"
+    },
+    {
+      "logicalName": "ShortMusicPrompt",
+      "name": "ShortMusicPrompt"
+    },
+    {
+      "logicalName": "shortmusic60sec",
+      "name": "shortmusic60sec"
+    }
+  ],
+  "hours": [
+    {
+      "logicalName": "CCU-Callback-Hours",
+      "name": "CCU-Callback-Hours"
+    },
+    {
+      "logicalName": "CCU-Hours",
+      "name": "CCU-Hours"
+    },
+    {
+      "logicalName": "DIFS-Callback-Hours",
+      "name": "DIFS-Callback-Hours"
+    },
+    {
+      "logicalName": "DIFS-Hours",
+      "name": "DIFS-Hours"
+    }
+  ],
+  "modules": [
+    {
+      "logicalName": "OFOS-DIFS-Broadcast-Module",
+      "name": "OFOS-DIFS-Broadcast-Module"
+    },
+    {
+      "logicalName": "OFOS-DIFS-Emergency-Weather-Module",
+      "name": "OFOS-DIFS-Emergency-Weather-Module"
+    },
+    {
+      "logicalName": "OFOS-DIFS-SMS-Module",
+      "name": "OFOS-DIFS-SMS-Module"
+    }
+  ],
+  "flows": [
+    {
+      "logicalName": "OCFO-InQueue-Flow",
+      "name": "OCFO-InQueue-Flow"
+    },
+    {
+      "logicalName": "OFOS-DIFS-Agent-Whisper-Flow",
+      "name": "OFOS-DIFS-Agent-Whisper-Flow"
+    },
+    {
+      "logicalName": "OFOS-DIFS-Main-Flow",
+      "name": "OFOS-DIFS-Main-Flow"
+    },
+    {
+      "logicalName": "OFOS-DIFS-Survey-Flow",
+      "name": "OFOS-DIFS-Survey-Flow"
+    }
+  ],
+  "lex": {
+    "bots": [
+      {
+        "logicalName": "DIFS-FAQ-Bot-ocfo-test",
+        "botName": "DIFS-FAQ-Bot-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "ITU7VXU01N",
+          "botAliasId": "OTGNQZAVGD",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/ITU7VXU01N/OTGNQZAVGD"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "DIFS-Menu-Selection-ocfo-test",
+        "botName": "DIFS-Menu-Selection-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "LBKWPDUPT0",
+          "botAliasId": "J29RTIH6UD",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/LBKWPDUPT0/J29RTIH6UD"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "PostCall-SurveyBot-DIFS-ocfo-test",
+        "botName": "PostCall-SurveyBot-DIFS-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "XGHSJJNDNX",
+          "botAliasId": "PBHOEEYCMD",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/XGHSJJNDNX/PBHOEEYCMD"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      },
+      {
+        "logicalName": "SendSMS-Bot-DIFS-ocfo-test",
+        "botName": "SendSMS-Bot-DIFS-ocfo-test",
+        "locale": "en_US",
+        "source": {
+          "botId": "DNIPJNKFGT",
+          "botAliasId": "LRRAW6TKWF",
+          "botAliasArn": "arn:aws:lex:us-east-1:647132523552:bot-alias/DNIPJNKFGT/LRRAW6TKWF"
+        },
+        "deploy": {
+          "aliasName": "dev",
+          "createAlias": true
+        }
+      }
+    ],
+    "referenceIndex": {
+      "bySourceAliasArn": {
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/DNIPJNKFGT/LRRAW6TKWF": {
+          "logicalName": "SendSMS-Bot-DIFS-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/LBKWPDUPT0/J29RTIH6UD": {
+          "logicalName": "DIFS-Menu-Selection-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/ITU7VXU01N/OTGNQZAVGD": {
+          "logicalName": "DIFS-FAQ-Bot-ocfo-test",
+          "aliasName": "dev"
+        },
+        "arn:aws:lex:us-east-1:647132523552:bot-alias/XGHSJJNDNX/PBHOEEYCMD": {
+          "logicalName": "PostCall-SurveyBot-DIFS-ocfo-test",
+          "aliasName": "dev"
+        }
+      }
+    }
+  },
+  "lambdas": [
+    {
+      "logicalName": "DCSendSMS-MultipleInstances",
+      "functionName": "DCSendSMS-MultipleInstances"
+    }
+  ]
+}

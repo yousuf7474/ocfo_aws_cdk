@@ -1,0 +1,9 @@
+{
+  "functionName": "OFOS-DIFS-phone-number-validation-SMS",
+  "runtime": "python3.14",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 303,
+  "memorySize": 128,
+  "vpcEnabled": false,
+  "roleLogicalName": "lambda_ofos_difs_phone_number_validation_sms_role_ug4mauc8"
+}

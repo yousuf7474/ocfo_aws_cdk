@@ -1,0 +1,15 @@
+{
+  "logicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_ocio_aws_test_ocio",
+  "roleName": "AmazonBedrockExecutionRoleForKnowledgeBase_ocio_aws_test_ocio",
+  "description": "Execution role for Bedrock KB ocio-aws-test-ocio",
+  "assumeRole": {
+    "servicePrincipals": [
+      "bedrock.amazonaws.com"
+    ],
+    "conditions": {
+      "StringEquals": {
+        "aws:SourceAccount": "647132523552"
+      }
+    }
+  }
+}

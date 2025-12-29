@@ -1,0 +1,106 @@
+{
+  "logicalName": "lambda_dc_ocfo_callrecording_controls_11251ce0_3064_45be_8c6a_0f_eb6b37",
+  "roleName": "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-eb6b37",
+  "inlinePolicies": [
+    {
+      "policyName": "connect-contact-recording-policy",
+      "statements": [
+        {
+          "effect": "Allow",
+          "sid": "VisualEditor0",
+          "actions": [
+            "connect:ResumeContactRecording",
+            "connect:StartContactRecording",
+            "connect:StartContactStreaming",
+            "connect:StopContactRecording",
+            "connect:StopContactStreaming",
+            "connect:SuspendContactRecording"
+          ],
+          "resources": [
+            "*"
+          ]
+        }
+      ]
+    },
+    {
+      "policyName": "LambdaExecutionPolicy",
+      "statements": [
+        {
+          "effect": "Allow",
+          "actions": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "resources": [
+            "arn:aws:logs:us-east-1:000000000000:*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "ssm:GetParameter",
+            "ssm:GetParameters"
+          ],
+          "resources": [
+            {
+              "Ref": "SsmParamArn",
+              "name": "*"
+            }
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "dynamodb:BatchGetItem",
+            "dynamodb:BatchWriteItem",
+            "dynamodb:DeleteItem",
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:Query",
+            "dynamodb:Scan",
+            "dynamodb:UpdateItem"
+          ],
+          "resources": [
+            {
+              "Ref": "DynamoTableArn",
+              "name": "*"
+            }
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "sns:Publish"
+          ],
+          "resources": [
+            "*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "ec2:AssignPrivateIpAddresses",
+            "ec2:CreateNetworkInterface",
+            "ec2:DeleteNetworkInterface",
+            "ec2:DescribeNetworkInterfaces",
+            "ec2:UnassignPrivateIpAddresses"
+          ],
+          "resources": [
+            "*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "kms:Decrypt",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a"
+          ]
+        }
+      ]
+    }
+  ]
+}

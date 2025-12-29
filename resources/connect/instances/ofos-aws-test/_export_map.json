@@ -1,0 +1,100 @@
+{
+  "sourceIdToLogicalName": {
+    "08668408-6146-467c-9d1c-73dc9b0a23ae": {
+      "logicalName": "DIFS-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "6c02f18e-727c-4aa1-8eb3-097f639b50d2": {
+      "logicalName": "CCU-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "85afbe03-bef9-4692-a9a1-447cbb76c3f3": {
+      "logicalName": "CCU-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "b4ed1a72-585d-4f08-8c02-6e289dee5c8b": {
+      "logicalName": "DIFS-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "02169cae-4d53-45cb-889a-644e88ea20c4": {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "resourceType": "prompt"
+    },
+    "4b3027e8-9a15-4d45-a64b-40a00d80a841": {
+      "logicalName": "CustomerQueuewav",
+      "resourceType": "prompt"
+    },
+    "59668333-91d2-4799-9696-9d3e30133b83": {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "resourceType": "prompt"
+    },
+    "69975bf8-5961-4132-9939-103897946826": {
+      "logicalName": "shortmusic60sec",
+      "resourceType": "prompt"
+    },
+    "94bdf9cb-ff70-45c5-b883-1cfb853f21c7": {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "resourceType": "prompt"
+    },
+    "bc87551f-6c9c-4e24-b2f1-9b03442eb0b9": {
+      "logicalName": "Beepwav",
+      "resourceType": "prompt"
+    },
+    "d57be1da-7e3e-47e2-be49-b61a27d8587f": {
+      "logicalName": "CustomerHoldwav",
+      "resourceType": "prompt"
+    },
+    "dccdb3b5-e682-4d8c-af56-891edcdceeb5": {
+      "logicalName": "ShortMusicPrompt",
+      "resourceType": "prompt"
+    },
+    "e1aabb9c-c67e-4526-b9f3-9c4488d4d026": {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "resourceType": "prompt"
+    },
+    "3232f8d3-17ca-4226-9bfb-7a8881a3495d": {
+      "logicalName": "OCFO_DIFS_CallbackQueue",
+      "resourceType": "queue"
+    },
+    "d4303b8f-6466-4600-bed8-2f99ba096852": {
+      "logicalName": "OCFO_DIFS_GeneralQueue",
+      "resourceType": "queue"
+    },
+    "7b3f0f29-e7f6-4c56-9e01-cd2f3539c89d": {
+      "logicalName": "Basic_Routing_Profile",
+      "resourceType": "routing_profile"
+    },
+    "bf160df4-665c-4643-b9d6-2b9a7dd83097": {
+      "logicalName": "OFOS-DIFS-General",
+      "resourceType": "routing_profile"
+    },
+    "ff46f010-28df-4af0-a745-5a23d1840d54": {
+      "logicalName": "OFOS-DIFS-Broadcast-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "267ede87-ca74-44cf-8d1f-3b1c80ac3f4e": {
+      "logicalName": "OFOS-DIFS-Emergency-Weather-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "68e3c21c-9341-4dee-bb91-0ea42691c154": {
+      "logicalName": "OFOS-DIFS-SMS-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "b1b6267d-33a9-41d5-85f2-dc0b472d4111": {
+      "logicalName": "OFOS-DIFS-Agent-Whisper-Flow",
+      "resourceType": "contact_flow"
+    },
+    "a5a6e19b-5dba-41ce-8dbc-5aa55ae2919c": {
+      "logicalName": "OFOS-DIFS-Main-Flow",
+      "resourceType": "contact_flow"
+    },
+    "586ad43c-a857-44c7-a4a5-865823e63ad3": {
+      "logicalName": "OFOS-DIFS-Survey-Flow",
+      "resourceType": "contact_flow"
+    },
+    "40c2147d-fb51-4cc7-8430-a8d5b30b3d47": {
+      "logicalName": "OCFO-InQueue-Flow",
+      "resourceType": "contact_flow"
+    }
+  }
+}

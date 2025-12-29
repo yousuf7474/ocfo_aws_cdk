@@ -1,0 +1,9 @@
+{
+  "functionName": "OFT-CCU-FAQ-Fullfillment-Lambda",
+  "runtime": "python3.14",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 3,
+  "memorySize": 128,
+  "vpcEnabled": false,
+  "roleLogicalName": "lambda_oft_ccu_faq_fullfillment_lambda_role_voci465y"
+}

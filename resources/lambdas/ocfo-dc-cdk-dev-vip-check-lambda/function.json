@@ -1,0 +1,9 @@
+{
+  "functionName": "ocfo-dc-cdk-dev-vip-check-lambda",
+  "runtime": "python3.14",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 303,
+  "memorySize": 128,
+  "vpcEnabled": false,
+  "roleLogicalName": "lambda_ocfo_dc_cdk_dev_vip_check_lambda_role_fwvtn9h9"
+}

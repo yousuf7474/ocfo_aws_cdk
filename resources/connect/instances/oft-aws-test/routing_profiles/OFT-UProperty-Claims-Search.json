@@ -1,0 +1,16 @@
+{
+  "logicalName": "OFT-UProperty-Claims-Search",
+  "name": "OFT-UProperty-Claims-Search",
+  "description": "Unclaimed Property Claim Search Routing Profile",
+  "defaultOutboundQueue": {
+    "Ref": "ConnectQueueId",
+    "name": "OFT-UProperty-ClaimProperty"
+  },
+  "mediaConcurrencies": [
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

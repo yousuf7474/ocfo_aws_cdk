@@ -1,0 +1,1 @@
+{"name":"YesNoSlot","identifier":"YZJ8KI5UCS","description":null,"slotTypeValues":[{"synonyms":[{"value":"yes"},{"value":"1"}],"sampleValue":{"value":"Yes"}},{"synonyms":[{"value":"2"},{"value":"no"}],"sampleValue":{"value":"No"}}],"parentSlotTypeSignature":null,"valueSelectionSetting":{"resolutionStrategy":"TOP_RESOLUTION","advancedRecognitionSetting":null,"regexFilter":null}}

@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_UP_HolderReportQueue",
+  "name": "OCFO_UP_HolderReportQueue",
+  "description": "Queue for Holder Report",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

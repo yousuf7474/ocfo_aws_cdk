@@ -216,7 +216,14 @@ class PipelineStack(Stack):
             # Do not fail synthesis if introspection above changes between CDK versions
             pass
 
-        # Deploy stage (single environment dev per requirements)
+        # =====================================================================
+        # Single Stage Deployment with Proper Dependencies
+        # =====================================================================
+        # Stack dependencies within DeployStage ensure proper ordering:
+        # 1. DynamoDB → Lambda → Lex → Hours → Queues → Modules → Flows
+        # 2. ARNs are passed directly via CDK tokens (no SSM placeholders)
+        # 3. CloudFormation resolves cross-stack references at deploy time
+        # =====================================================================
         deploy = DeployStage(
             self,
             f"{stack_prefix}-deploy",
@@ -231,8 +238,6 @@ class PipelineStack(Stack):
             s3_kms_key_arn=s3_kms_key_arn,
             default_kms_key_arn=default_kms_key_arn,
         )
-
-        # Add deploy stage - rely on CloudFormation's native rollback behavior when a stage fails.
-        deploy_stage = pipeline.add_stage(deploy)
+        pipeline.add_stage(deploy)
 
         # cdk-nag entirely removed per project preference

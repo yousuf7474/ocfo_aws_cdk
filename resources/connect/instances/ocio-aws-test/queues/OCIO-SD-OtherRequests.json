@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-OtherRequests",
+  "name": "OCIO-SD-OtherRequests",
+  "description": "Service Desk Other Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Service Desk"
+  },
+  "tags": {}
+}

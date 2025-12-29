@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_UP_OtherLettersQueue",
+  "name": "OCFO_UP_OtherLettersQueue",
+  "description": "Queue for Other Letters",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

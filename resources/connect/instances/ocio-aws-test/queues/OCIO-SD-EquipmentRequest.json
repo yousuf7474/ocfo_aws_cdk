@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-EquipmentRequest",
+  "name": "OCIO-SD-EquipmentRequest",
+  "description": "Service Desk Equipment Request",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "Service Desk"
+  },
+  "tags": {}
+}

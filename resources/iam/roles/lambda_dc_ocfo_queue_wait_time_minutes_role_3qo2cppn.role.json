@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_dc_ocfo_queue_wait_time_minutes_role_3qo2cppn",
+  "roleName": "dc-ocfo-queue-wait-time-minutes-role-3qo2cppn",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-8341e4cb-c680-45f1-a4d3-7499203e9dea"
+  ]
+}

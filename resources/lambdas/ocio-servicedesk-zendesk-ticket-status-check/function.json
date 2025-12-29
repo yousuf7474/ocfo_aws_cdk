@@ -1,0 +1,14 @@
+{
+  "functionName": "ocio-servicedesk-zendesk-ticket-status-check",
+  "runtime": "python3.14",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 63,
+  "memorySize": 128,
+  "vpcEnabled": false,
+  "environment": {
+    "ZENDESK_DOMAIN": "dc841537466685.zendesk.com",
+    "ZENDESK_EMAIL": "noreply_ocfo_caas@dc.gov/token",
+    "ZENDESK_TOKEN": "ZGRaqlrmaCikN2FJq1k4isQGehXEPXX72HrNsgOT"
+  },
+  "roleLogicalName": "lambda_ocio_servicedesk_zendesk_ticket_status_check_role_6x39dqhu"
+}

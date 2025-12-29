@@ -1,102 +1,62 @@
+"""
+Queues Stack for Amazon Connect.
+
+Creates queue resources from:
+1. Discovered queues in resources/connect/instances/{instance}/queues/
+2. Defined queue configurations for standard queue types
+
+Instance folder naming: {domain}-aws-{env} (e.g., ocio-aws-test for test)
+
+IMPORTANT: Queue names are deployed EXACTLY as defined in the JSON files
+to ensure flows and routing profiles can reference them correctly.
+"""
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+import os
 import re
-from typing import Dict, Iterable, List, Sequence
+from dataclasses import dataclass
+from typing import Any, Dict, Iterable, List, Sequence
 
 import aws_cdk as cdk
-from aws_cdk import Stack, aws_connect as connect, aws_ssm as ssm
+from aws_cdk import Stack, aws_connect as connect
+
+try:
+    from ..utils.resource_discovery import (
+        get_instance_folder_for_environment,
+        RESOURCES_DIR,
+    )
+except ImportError:
+    from utils.resource_discovery import (  # type: ignore
+        get_instance_folder_for_environment,
+        RESOURCES_DIR,
+    )
 
 
-@dataclass(frozen=True)
-class QueueDefinition:
-    key: str
-    connect_name: str
-    ssm_suffix: str
-    hours_keys: Sequence[str]
-    description: str = ""
-
-
-QUEUE_DEFINITIONS: Dict[str, QueueDefinition] = {
-    "SearchQueue": QueueDefinition("SearchQueue", "OCFO_UP_SearchQueue", "queue/search", ("oft",)),
-    "ClaimsPropertyQueue": QueueDefinition("ClaimsPropertyQueue", "OCFO_UP_ClaimsPropertyQueue", "queue/claims-property", ("oft",)),
-    "HolderReportQueue": QueueDefinition("HolderReportQueue", "OCFO_UP_HolderReportQueue", "queue/holder-report", ("oft",)),
-    "AuditLetterQueue": QueueDefinition("AuditLetterQueue", "OCFO_UP_AuditLetterQueue", "queue/audit-letter", ("oft",)),
-    "OtherLettersQueue": QueueDefinition("OtherLettersQueue", "OCFO_UP_OtherLettersQueue", "queue/other-letters", ("oft",)),
-    "OFT_UnclaimedProperty_CallbackQueue": QueueDefinition(
-        "OFT_UnclaimedProperty_CallbackQueue",
-        "OFT_UnclaimedProperty_CallbackQueue",
-        "queue/oft-callback",
-        ("oft_callback", "oft", "ocio_callback", "ocio"),
-    ),
-    "CarBootQueue": QueueDefinition("CarBootQueue", "CarBootQueue", "queue/car-boot", ("ccu",)),
-    "DMVQueue": QueueDefinition("DMVQueue", "DMVQueue", "queue/dmv", ("ccu",)),
-    "OtherQueue": QueueDefinition("OtherQueue", "OtherQueue", "queue/other", ("ccu",)),
-    "OCFO_SD_ApplicationRequest": QueueDefinition(
-        "OCFO_SD_ApplicationRequest",
-        "OCFO_SD_ApplicationRequest",
-        "queue/sd/application-request",
-        ("ocio",),
-    ),
-    "OCFO_SD_EquipmentRequest": QueueDefinition(
-        "OCFO_SD_EquipmentRequest",
-        "OCFO_SD_EquipmentRequest",
-        "queue/sd/equipment-request",
-        ("ocio",),
-    ),
-    "OCFO_SD_OtherRequests": QueueDefinition(
-        "OCFO_SD_OtherRequests",
-        "OCFO_SD_OtherRequests",
-        "queue/sd/other-requests",
-        ("ocio",),
-    ),
-    "OCFO_SD_VIPQueue": QueueDefinition(
-        "OCFO_SD_VIPQueue",
-        "OCFO_SD_VIPQueue",
-        "queue/sd/vip",
-        ("ocio",),
-    ),
-    "OCFO_SD_VPNQuery": QueueDefinition(
-        "OCFO_SD_VPNQuery",
-        "OCFO_SD_VPNQuery",
-        "queue/sd/vpn",
-        ("ocio",),
-    ),
-    "OCFO_SD_StatusCheck": QueueDefinition(
-        "OCFO_SD_StatusCheck",
-        "OCFO_SD_StatusCheck",
-        "queue/sd/status-check",
-        ("ocio",),
-    ),
-    "ServiceDeskDefaultQueue": QueueDefinition(
-        "ServiceDeskDefaultQueue",
-        "OCFO_SD_DefaultQueue",
-        "queue/sd/default",
-        ("ocio",),
-    ),
-    "BasicQueue": QueueDefinition(
-        "BasicQueue",
-        "BasicQueue",
-        "queue/basic",
-        ("ocio", "ccu", "oft"),
-        "General purpose queue used by shared modules",
-    ),
-    "DIFSGeneralQueue": QueueDefinition(
-        "DIFSGeneralQueue",
-        "OCFO_DIFS_GeneralQueue",
-        "queue/difs/general",
-        ("ccu",),
-    ),
-    "DIFS_CallbackQueue": QueueDefinition(
-        "DIFS_CallbackQueue",
-        "OCFO_DIFS_CallbackQueue",
-        "queue/difs/callback",
-        ("ccu", "ccu_callback"),
-    ),
+# Hours name to key mapping for resolving hours references
+HOURS_NAME_TO_KEY = {
+    "OCIO-Hours": "ocio",
+    "OCIO-Callback-Hours": "ocio_callback",
+    "SD-Callback-Hours": "sd_callback",
+    "CCU-Hours": "ccu",
+    "CCU-Callback-Hours": "ccu_callback",
+    "OFT-Hours": "oft",
+    "OFT-Callback-Hours": "oft_callback",
+    "DIFS-Hours": "difs",
+    "DIFS-Callback-Hours": "difs_callback",
 }
 
 
 class QueuesStack(Stack):
+    """
+    Creates queue resources for a Connect instance.
+    
+    Discovers queues from resources/connect/instances/{instance}/queues/ folder
+    and creates them with proper hours associations.
+    
+    Queue names are preserved exactly as defined in JSON to match flow references.
+    """
+    
     def __init__(
         self,
         scope: cdk.App,
@@ -104,120 +64,183 @@ class QueuesStack(Stack):
         *,
         project: str,
         environment_name: str,
-        connect_instance_arn_ssm_param: str,
+        connect_instance_arn: str,
         hours_arn_lookup: Dict[str, str],
         queue_whitelist: Iterable[str] | None = None,
         precreated_queue_arns: Dict[str, str] | None = None,
+        instance_folder: str | None = None,
         **kwargs,
     ) -> None:
         super().__init__(scope, construct_id, **kwargs)
 
-        instance_arn = ssm.StringParameter.from_string_parameter_attributes(
-            self,
-            "InstanceIdParam",
-            parameter_name=connect_instance_arn_ssm_param,
-            simple_name=False,
-        ).string_value
+        instance_arn = connect_instance_arn
 
-        def _queue_name(base: str) -> str:
-            candidate = (base or "").strip()
-            if not candidate:
-                raise ValueError("Queue name cannot be empty.")
-            if len(candidate) > 100:
-                raise ValueError(
-                    f"Queue name '{candidate}' exceeds the 100 character limit enforced by Amazon Connect."
-                )
-            if re.search(r"[^A-Za-z0-9 _-]", candidate):
-                raise ValueError(
-                    f"Queue name '{candidate}' contains unsupported characters. "
-                    "Only letters, numbers, spaces, hyphens, and underscores are allowed."
-                )
-            return candidate
+        # Determine instance folder
+        if not instance_folder:
+            domain = project.split("-")[0] if "-" in project else project
+            instance_folder = get_instance_folder_for_environment(domain, environment_name)
 
-        # Use provided whitelist if it's not None, otherwise default to all queues
-        # Note: Empty iterable means "no queues" - don't confuse with None (all queues)
-        requested = sorted(queue_whitelist if queue_whitelist is not None else QUEUE_DEFINITIONS.keys())
-        missing_defs = [name for name in requested if name not in QUEUE_DEFINITIONS]
-        if missing_defs:
-            raise ValueError(f"Unknown queue keys requested: {', '.join(sorted(missing_defs))}")
+        # Load discovered queues from resources
+        discovered_queues = self._load_discovered_queues(instance_folder)
+        print(f"[QueuesStack] Discovered {len(discovered_queues)} queues from {instance_folder}")
+        for q_name in discovered_queues:
+            print(f"[QueuesStack]   - {q_name}")
 
         precreated_queue_arns = precreated_queue_arns or {}
 
-        self.queue_param_names: Dict[str, str] = {
-            # In-queue flow reference (always available)
-            "OCFOCustomerQueue": f"/connect/{project}/{environment_name}/flow/inqueue",
-        }
+        # Store ARNs directly - no SSM parameters
+        self.queue_arns: Dict[str, str] = {}
 
-        created_queue_arns: List[str] = []
+        # Process BasicQueue separately (always exists in Connect instances)
+        if precreated_queue_arns.get("BasicQueue"):
+            self.queue_arns["BasicQueue"] = precreated_queue_arns["BasicQueue"]
+            print(f"[QueuesStack] Using pre-existing BasicQueue ARN")
 
-        def _resolve_hours(defn: QueueDefinition) -> str:
-            for hours_key in defn.hours_keys:
-                arn = hours_arn_lookup.get(hours_key)
-                if arn:
-                    return arn
-            raise ValueError(
-                f"Queue '{defn.key}' requires one of the hours {defn.hours_keys}, "
-                f"but none were provisioned for project '{project}'."
-            )
-
-        for queue_key in requested:
-            defn = QUEUE_DEFINITIONS[queue_key]
-            queue_name = _queue_name(defn.connect_name)
-            queue_arn = None
+        # Create queues from discovered JSON files
+        for queue_name, queue_data in discovered_queues.items():
+            # Skip BasicQueue (use pre-existing)
+            if queue_name.lower() in ("basicqueue", "basic queue"):
+                continue
             
-            # BasicQueue always exists in Connect instances - must be provided via precreated_queue_arns
-            if defn.key == "BasicQueue":
-                queue_arn = precreated_queue_arns.get("BasicQueue")
-                if not queue_arn:
-                    raise ValueError(
-                        f"BasicQueue ARN must be provided via environment variable. "
-                        f"Set {project.replace('-', '_').upper()}_{environment_name.upper()}_BASIC_QUEUE_ARN "
-                        "with the existing BasicQueue ARN from your Connect instance."
-                    )
-            else:
-                # Other queues are created by CDK
-                hours_arn = _resolve_hours(defn)
-                queue_resource = connect.CfnQueue(
-                    self,
-                    f"{defn.key.replace(' ', '')}Resource",
-                    hours_of_operation_arn=hours_arn,
-                    instance_arn=instance_arn,
-                    name=queue_name,
-                    description=defn.description or f"Queue for {defn.connect_name}",
-                )
-                queue_arn = queue_resource.attr_queue_arn
+            # Get the exact display name from JSON - NO PROJECT PREFIX
+            display_name = queue_data.get("name", queue_name)
+            description = queue_data.get("description", f"Queue: {display_name}")
             
-            created_queue_arns.append(queue_arn)
-            param = ssm.StringParameter(
-                self,
-                f"{defn.key.replace(' ', '')}Param",
-                parameter_name=f"/connect/{project}/{environment_name}/{defn.ssm_suffix}",
-                string_value=queue_arn,
-            )
-            self.queue_param_names[defn.key] = param.parameter_name
+            # Resolve hours of operation
+            hours_config = queue_data.get("hoursOfOperation", {})
+            hours_name = hours_config.get("name", "")
+            hours_arn = self._resolve_hours_arn(hours_name, hours_arn_lookup)
+            
+            if not hours_arn:
+                print(f"[QueuesStack] Warning: No hours ARN found for '{hours_name}' in queue {queue_name}, using first available")
+                if hours_arn_lookup:
+                    hours_arn = next(iter(hours_arn_lookup.values()))
+                else:
+                    print(f"[QueuesStack] Error: No hours available for {queue_name}, skipping")
+                    continue
 
-        if created_queue_arns:
-            routing_profile_name = _queue_name("DefaultRoutingProfile")
-            routing_profile = connect.CfnRoutingProfile(
+            # Create safe logical ID for CDK
+            safe_id = re.sub(r"[^A-Za-z0-9]", "", queue_name)
+
+            # Get optional outbound caller config
+            outbound_config = queue_data.get("outboundCallerConfig", {})
+            outbound_caller_id_name = outbound_config.get("outboundCallerIdName")
+
+            # Create the queue with EXACT name from JSON
+            queue_resource = connect.CfnQueue(
                 self,
-                "DefaultRoutingProfile",
-                default_outbound_queue_arn=created_queue_arns[0],
-                description="Default routing profile",
+                f"{safe_id}Queue",
+                hours_of_operation_arn=hours_arn,
                 instance_arn=instance_arn,
-                media_concurrencies=[
-                    connect.CfnRoutingProfile.MediaConcurrencyProperty(channel="VOICE", concurrency=1)
-                ],
-                name=routing_profile_name,
+                name=display_name,  # Use exact name from JSON
+                description=description,
+                max_contacts=queue_data.get("maxContacts") if queue_data.get("maxContacts", 0) > 0 else None,
+                outbound_caller_config=connect.CfnQueue.OutboundCallerConfigProperty(
+                    outbound_caller_id_name=outbound_caller_id_name,
+                ) if outbound_caller_id_name else None,
             )
-            routing_profile.cfn_options.deletion_policy = cdk.CfnDeletionPolicy.RETAIN
+            
+            # Store the ARN using the queue name as key (both logical and display names)
+            self.queue_arns[queue_name] = queue_resource.attr_queue_arn
+            if display_name != queue_name:
+                self.queue_arns[display_name] = queue_resource.attr_queue_arn
+            
+            # Also store with logical name if different
+            logical_name = queue_data.get("logicalName", "")
+            if logical_name and logical_name not in self.queue_arns:
+                self.queue_arns[logical_name] = queue_resource.attr_queue_arn
+            
+            print(f"[QueuesStack] Created queue: {display_name}")
 
-        # Backwards-compatible aliases
-        if "OFT_UnclaimedProperty_CallbackQueue" in self.queue_param_names:
-            self.queue_param_names.setdefault(
-                "OFT_CCU_CallbackQueue", self.queue_param_names["OFT_UnclaimedProperty_CallbackQueue"]
-            )
-        if "ServiceDeskDefaultQueue" in self.queue_param_names:
-            self.queue_param_names["Service Desk Default Queue"] = self.queue_param_names["ServiceDeskDefaultQueue"]
-        if "BasicQueue" in self.queue_param_names:
-            self.queue_param_names["User Authentication Queue"] = self.queue_param_names["BasicQueue"]
+        # Add backwards-compatible aliases for common queue names
+        self._add_queue_aliases()
 
+        print(f"[QueuesStack] Total queues: {len(self.queue_arns)}")
+
+    def _load_discovered_queues(self, instance_folder: str) -> Dict[str, Dict[str, Any]]:
+        """Load queue definitions from resources/connect/instances/{instance}/queues/."""
+        queues_path = os.path.join(RESOURCES_DIR, "connect", "instances", instance_folder, "queues")
+        if not os.path.isdir(queues_path):
+            print(f"[QueuesStack] No queues directory found at {queues_path}")
+            return {}
+        
+        result = {}
+        for fname in os.listdir(queues_path):
+            if not fname.lower().endswith(".json"):
+                continue
+            file_path = os.path.join(queues_path, fname)
+            try:
+                with open(file_path, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                queue_name = data.get("name", os.path.splitext(fname)[0])
+                result[queue_name] = data
+            except Exception as e:
+                print(f"[QueuesStack] Warning: Failed to load {fname}: {e}")
+                continue
+        
+        return result
+
+    def _resolve_hours_arn(self, hours_name: str, hours_arn_lookup: Dict[str, str]) -> str | None:
+        """Resolve an hours name to its ARN."""
+        if not hours_name:
+            return None
+        
+        # Try direct key lookup first
+        hours_key = HOURS_NAME_TO_KEY.get(hours_name)
+        if hours_key and hours_key in hours_arn_lookup:
+            return hours_arn_lookup[hours_key]
+        
+        # Try name-based inference
+        lower_name = hours_name.lower()
+        
+        if "ocio" in lower_name or "sd" in lower_name:
+            if "callback" in lower_name:
+                arn = hours_arn_lookup.get("ocio_callback") or hours_arn_lookup.get("sd_callback")
+            else:
+                arn = hours_arn_lookup.get("ocio")
+            if arn:
+                return arn
+        
+        if "ccu" in lower_name:
+            if "callback" in lower_name:
+                arn = hours_arn_lookup.get("ccu_callback")
+            else:
+                arn = hours_arn_lookup.get("ccu")
+            if arn:
+                return arn
+        
+        if "oft" in lower_name or "uproperty" in lower_name:
+            if "callback" in lower_name:
+                arn = hours_arn_lookup.get("oft_callback")
+            else:
+                arn = hours_arn_lookup.get("oft")
+            if arn:
+                return arn
+        
+        if "difs" in lower_name:
+            if "callback" in lower_name:
+                arn = hours_arn_lookup.get("difs_callback")
+            else:
+                arn = hours_arn_lookup.get("difs")
+            if arn:
+                return arn
+        
+        return None
+
+    def _add_queue_aliases(self) -> None:
+        """Add backwards-compatible aliases for queue names."""
+        # Common alias mappings
+        aliases = [
+            # OFT/CCU aliases
+            ("OFT_UnclaimedProperty_CallbackQueue", ["OFT_CCU_CallbackQueue"]),
+            ("OFT-UProperty-Callback", ["OFT_UnclaimedProperty_CallbackQueue"]),
+            # Service Desk aliases
+            ("ServiceDeskDefaultQueue", ["Service Desk Default Queue"]),
+            ("BasicQueue", ["User Authentication Queue"]),
+        ]
+        
+        for source, targets in aliases:
+            if source in self.queue_arns:
+                for target in targets:
+                    if target not in self.queue_arns:
+                        self.queue_arns[target] = self.queue_arns[source]

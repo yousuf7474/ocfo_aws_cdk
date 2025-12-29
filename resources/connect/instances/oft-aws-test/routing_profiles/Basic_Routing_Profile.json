@@ -1,0 +1,20 @@
+{
+  "logicalName": "Basic_Routing_Profile",
+  "name": "Basic Routing Profile",
+  "description": "A simple routing profile.",
+  "mediaConcurrencies": [
+    {
+      "channel": "CHAT",
+      "concurrency": 2
+    },
+    {
+      "channel": "TASK",
+      "concurrency": 1
+    },
+    {
+      "channel": "VOICE",
+      "concurrency": 1
+    }
+  ],
+  "tags": {}
+}

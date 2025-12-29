@@ -1,0 +1,1361 @@
+{
+  "logicalName": "OFOS-DIFS-Main-Flow",
+  "name": "OFOS-DIFS-Main-Flow",
+  "description": "",
+  "type": "CONTACT_FLOW",
+  "tags": {},
+  "dependencies": {
+    "queues": [
+      "OCFO_DIFS_GeneralQueue"
+    ],
+    "prompts": [],
+    "modules": [
+      "OFOS-DIFS-Broadcast-Module",
+      "OFOS-DIFS-Emergency-Weather-Module",
+      "OFOS-DIFS-SMS-Module"
+    ],
+    "lexBots": [
+      {
+        "name": "DIFS-Menu-Selection-ocfo-test",
+        "alias": "dev"
+      },
+      {
+        "name": "DIFS-FAQ-Bot-ocfo-test",
+        "alias": "dev"
+      }
+    ],
+    "lambdas": [],
+    "hours": [
+      "DIFS-Hours"
+    ]
+  },
+  "content": {
+    "Version": "2019-10-30",
+    "StartAction": "49f14ea4-538c-4f87-a203-33bef558ea3f",
+    "Metadata": {
+      "entryPointPosition": {
+        "x": -244.8,
+        "y": 15.2
+      },
+      "ActionMetadata": {
+        "19441d99-abd4-46a2-9d54-a22877c33e0f": {
+          "position": {
+            "x": 1081.6,
+            "y": 396
+          }
+        },
+        "Greetings": {
+          "position": {
+            "x": 473.6,
+            "y": -270.4
+          },
+          "isFriendlyName": true
+        },
+        "49f14ea4-538c-4f87-a203-33bef558ea3f": {
+          "position": {
+            "x": -79.2,
+            "y": -88
+          }
+        },
+        "337f0bf5-7570-4194-a90a-5a309dff54f7": {
+          "position": {
+            "x": -76.8,
+            "y": 117.6
+          }
+        },
+        "CC-Closed": {
+          "position": {
+            "x": 1104.8,
+            "y": 160.8
+          },
+          "isFriendlyName": true
+        },
+        "ee2387d4-3224-4277-bab2-648d773b845f": {
+          "position": {
+            "x": 217.6,
+            "y": 299.2
+          },
+          "parameters": {
+            "TextToSpeechVoice": {
+              "languageCode": "en-US"
+            }
+          },
+          "overrideConsoleVoice": true
+        },
+        "Prompts": {
+          "position": {
+            "x": 180.8,
+            "y": -196
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "Flow Variables": {
+          "position": {
+            "x": 212,
+            "y": 71.2
+          },
+          "isFriendlyName": true,
+          "dynamicParams": []
+        },
+        "91ff5be1-1534-4523-8ecd-c5102c66d804": {
+          "position": {
+            "x": 3565.6,
+            "y": -315.2
+          }
+        },
+        "3db6ff3b-6f44-482c-9609-82b715e87b89": {
+          "position": {
+            "x": 1888,
+            "y": 134.4
+          },
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "Disclaimer - Call Rec and Survey": {
+          "position": {
+            "x": 496.8,
+            "y": 1.6
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "BroadcastModule": {
+          "position": {
+            "x": 513.6,
+            "y": 248.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "FlowModuleId": {
+              "displayName": "OFOS-DIFS-Broadcast-Module",
+              "Alias": {
+                "displayName": "$LATEST"
+              }
+            }
+          },
+          "contactFlowModuleName": "OFOS-DIFS-Broadcast-Module"
+        },
+        "Survey": {
+          "position": {
+            "x": 738.4,
+            "y": -268.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "EventHooks": {
+              "CustomerRemaining": {
+                "displayName": "OFOS-DIFS-Survey-Flow"
+              }
+            }
+          },
+          "contactFlow": {
+            "text": "OFOS-DIFS-Survey-Flow",
+            "id": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/586ad43c-a857-44c7-a4a5-865823e63ad3"
+          }
+        },
+        "Agent Whisper": {
+          "position": {
+            "x": 770.4,
+            "y": 0.8
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "EventHooks": {
+              "AgentWhisper": {
+                "displayName": "OFOS-DIFS-Agent-Whisper-Flow"
+              }
+            }
+          },
+          "contactFlow": {
+            "text": "OFOS-DIFS-Agent-Whisper-Flow",
+            "id": {
+              "Ref": "ConnectFlowId",
+              "name": "OFOS-DIFS-Agent-Whisper-Flow"
+            }
+          },
+          "customerOrAgent": false
+        },
+        "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf": {
+          "position": {
+            "x": 1082.4,
+            "y": -106.4
+          },
+          "parameters": {
+            "HoursOfOperationId": {
+              "displayName": "OFOS-DIFS"
+            }
+          },
+          "Hours": {
+            "id": {
+              "Ref": "ConnectHoursId",
+              "name": "DIFS-Hours"
+            },
+            "text": "OFOS-DIFS"
+          }
+        },
+        "70ce820e-29ed-4378-a7e1-25fc773b8526": {
+          "position": {
+            "x": 1569.6,
+            "y": 203.2
+          }
+        },
+        "Emergency & Weather Msg": {
+          "position": {
+            "x": 1344,
+            "y": -292
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "FlowModuleId": {
+              "displayName": "OFOS-DIFS-Emergency-Weather-Module",
+              "Alias": {
+                "displayName": "$LATEST"
+              }
+            }
+          },
+          "contactFlowModuleName": "OFOS-DIFS-Emergency-Weather-Module"
+        },
+        "Send SMS": {
+          "position": {
+            "x": 1860,
+            "y": -408
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "FlowModuleId": {
+              "displayName": "OFOS-DIFS-SMS-Module",
+              "Alias": {
+                "displayName": "$LATEST"
+              }
+            }
+          },
+          "contactFlowModuleName": "OFOS-DIFS-SMS-Module"
+        },
+        "GoodBye Msg": {
+          "position": {
+            "x": 3079.2,
+            "y": -696
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            }
+          },
+          "useDynamic": true
+        },
+        "c3b8eebb-1f7d-49a7-9dde-4fca5d57db44": {
+          "position": {
+            "x": 2700.8,
+            "y": -404.8
+          }
+        },
+        "670a136f-aaed-48cf-9d6e-03638e0a9cab": {
+          "position": {
+            "x": 2072,
+            "y": -681.6
+          },
+          "conditions": [],
+          "conditionMetadata": [
+            {
+              "id": "38d64f92-0680-46de-a94c-f30659f0730c",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "false"
+            }
+          ]
+        },
+        "Additional Assistance": {
+          "position": {
+            "x": 2362.4,
+            "y": -591.2
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "difs-menu",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "DIFS-Menu-Selection-ocfo-test"
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "DIFS-Menu-Selection-ocfo-test",
+          "lexV2BotAliasName": "difs-menu",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "c2f9333a-e3a7-4dc6-a2f2-a5bc633889c4",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "AdditionalAssistanceYes"
+            },
+            {
+              "id": "e21bb177-212f-4e21-97f6-d63091c0abb2",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "AdditionalAssistanceNo"
+            }
+          ]
+        },
+        "00647acc-5714-4a82-9d22-0e09d6be6f2c": {
+          "position": {
+            "x": 3133.6,
+            "y": -178.4
+          }
+        },
+        "ba70e874-1a4a-404f-941a-9645ec03cc65": {
+          "position": {
+            "x": 2564,
+            "y": -172
+          },
+          "parameters": {
+            "QueueId": {
+              "displayName": "OCFO_DIFS_GeneralQueue"
+            }
+          },
+          "queue": {
+            "text": "OCFO_DIFS_GeneralQueue"
+          }
+        },
+        "1f66c16f-884d-43b2-9213-9b37f8e1aded": {
+          "position": {
+            "x": 2844,
+            "y": -177.6
+          },
+          "parameters": {
+            "EventHooks": {
+              "CustomerQueue": {
+                "displayName": "OFOS-DIFS-Customer-Queue-Flow"
+              }
+            }
+          },
+          "contactFlow": {
+            "text": "OFOS-DIFS-Customer-Queue-Flow",
+            "id": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/2e48f92b-069b-4173-8b35-41e144ae3984"
+          },
+          "customerOrAgent": true
+        },
+        "b9a553cc-a624-4a80-b36a-d0d2a64b385d": {
+          "position": {
+            "x": 2875.2,
+            "y": 184.8
+          }
+        },
+        "02e02e67-978e-44d4-8839-5c6329530f5b": {
+          "position": {
+            "x": 2291.2,
+            "y": -170.4
+          },
+          "dynamicParams": []
+        },
+        "FAQ-Menu2": {
+          "position": {
+            "x": 2451.2,
+            "y": 289.6
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "difs-faq",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "DIFS-FAQ-Bot-ocfo-test"
+              }
+            }
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "DIFS-FAQ-Bot-ocfo-test",
+          "lexV2BotAliasName": "difs-faq",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "61ee1a4d-abc5-4d60-97f2-37683b5e93ad",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "QNAIntent"
+            },
+            {
+              "id": "1b452ffe-3f95-488c-a771-7d2125516699",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "MoreHelp"
+            }
+          ]
+        },
+        "25ec7051-086d-4645-ae7b-8e66458ab20e": {
+          "position": {
+            "x": 2412.8,
+            "y": 892
+          }
+        },
+        "e66e0962-4dde-4294-be97-b51abdeaaffa": {
+          "position": {
+            "x": 1631.2,
+            "y": -182.4
+          },
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "difs-menu",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "DIFS-Menu-Selection-ocfo-test"
+              }
+            }
+          },
+          "dynamicMetadata": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": false,
+            "x-amz-lex:audio:end-timeout-ms:*:*": false
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "DIFS-Menu-Selection-ocfo-test",
+          "lexV2BotAliasName": "difs-menu",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "d104e446-b949-4b24-af90-2f99c0bdbe2c",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "DIFSSupplier"
+            },
+            {
+              "id": "120805d1-4f47-4c74-b2d6-ffe58c426a34",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "GeneralInquiry-HelpDesk"
+            },
+            {
+              "id": "e62df6da-8533-4ae6-874e-635d198bd04a",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "FAQ"
+            }
+          ]
+        },
+        "70629b61-2339-4a86-9ca8-ecae7cd2eca0": {
+          "position": {
+            "x": 2728,
+            "y": 572
+          }
+        },
+        "FAQ-Menu1": {
+          "position": {
+            "x": 2190.4,
+            "y": 500
+          },
+          "isFriendlyName": true,
+          "parameters": {
+            "SSML": {
+              "useDynamic": true
+            },
+            "LexV2Bot": {
+              "AliasArn": {
+                "displayName": "difs-faq",
+                "useLexBotDropdown": true,
+                "lexV2BotName": "DIFS-FAQ-Bot-ocfo-test"
+              }
+            }
+          },
+          "useLexBotDropdown": true,
+          "lexV2BotName": "DIFS-FAQ-Bot-ocfo-test",
+          "lexV2BotAliasName": "difs-faq",
+          "useDynamic": true,
+          "conditionMetadata": [
+            {
+              "id": "f695e5fd-651b-4c00-9952-54839ee54adf",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "QNAIntent"
+            },
+            {
+              "id": "a39e4c08-e3c6-4ec4-9b62-7655acbdaa01",
+              "operator": {
+                "name": "Equals",
+                "value": "Equals",
+                "shortDisplay": "="
+              },
+              "value": "GobackMainMenu"
+            }
+          ]
+        }
+      },
+      "Annotations": []
+    },
+    "Actions": [
+      {
+        "Parameters": {},
+        "Identifier": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+        "Type": "DisconnectParticipant",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmGreetingMessage"
+        },
+        "Identifier": "Greetings",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "Disclaimer - Call Rec and Survey",
+          "Errors": [
+            {
+              "NextAction": "Disclaimer - Call Rec and Survey",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowLoggingBehavior": "Enabled"
+        },
+        "Identifier": "49f14ea4-538c-4f87-a203-33bef558ea3f",
+        "Type": "UpdateFlowLoggingBehavior",
+        "Transitions": {
+          "NextAction": "337f0bf5-7570-4194-a90a-5a309dff54f7"
+        }
+      },
+      {
+        "Parameters": {
+          "RecordingBehavior": {
+            "RecordedParticipants": [
+              "Agent",
+              "Customer"
+            ],
+            "IVRRecordingBehavior": "Enabled"
+          },
+          "AnalyticsBehavior": {
+            "Enabled": "True",
+            "AnalyticsLanguage": "en-US",
+            "AnalyticsRedactionBehavior": "Disabled",
+            "AnalyticsRedactionResults": "RedactedAndOriginal",
+            "ChannelConfiguration": {
+              "Chat": {
+                "AnalyticsModes": []
+              },
+              "Voice": {
+                "AnalyticsModes": [
+                  "RealTime"
+                ]
+              }
+            },
+            "SummaryConfiguration": {
+              "SummaryModes": [
+                "PostContact"
+              ]
+            },
+            "SentimentConfiguration": {
+              "Enabled": "True"
+            }
+          }
+        },
+        "Identifier": "337f0bf5-7570-4194-a90a-5a309dff54f7",
+        "Type": "UpdateContactRecordingBehavior",
+        "Transitions": {
+          "NextAction": "Prompts"
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmClosedMessage"
+        },
+        "Identifier": "CC-Closed",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+          "Errors": [
+            {
+              "NextAction": "19441d99-abd4-46a2-9d54-a22877c33e0f",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "TextToSpeechVoice": "Matthew",
+          "TextToSpeechEngine": "Generative",
+          "TextToSpeechStyle": "None"
+        },
+        "Identifier": "ee2387d4-3224-4277-bab2-648d773b845f",
+        "Type": "UpdateContactTextToSpeechVoice",
+        "Transitions": {
+          "NextAction": "Greetings",
+          "Errors": [
+            {
+              "NextAction": "Greetings",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "prmClosedMessage": "<speak>\n<prosody rate=\"90%\">\nThank you for calling OCFO District Integrated Financial System Unit. \nPlease call us back during our business hours. \nOur business hours are Monday to Friday, 8 AM to 4:30pm, except Government Holidays. \n</prosody>\n</speak>",
+            "prmGreetingMessage": "<speak>\n<prosody rate=\"90%\">\nWelcome to The District of Columbia District Integrated Financial System Unit. \n</prosody>\n</speak>",
+            "prmMainMenu": "<speak>\n<prosody rate=\"90%\">\nPlease listen carefully to the following options.  <break time=\"200ms\"/>\nFor supplier related questions say or Press 1.\nfor General inquiry or Help desk, say or press 2.\nfor Frequently asked questions, say or press 3\n</prosody>\n</speak>",
+            "prmAdditionalAssistance": "<speak>\n<prosody rate=\"90%\">\nIs there anything else we can help you with?\n</prosody>\n</speak>",
+            "prmGoodByeMsg": "<speak>\n<prosody rate=\"90%\">\nThank you for contacting The District of Columbia D I F S Unit. Good Bye!\n</prosody>\n</speak>",
+            "prmFAQInitialMessage": "<speak>\n<prosody rate=\"90%\">\nWhat can I help you with today?\n</prosody>\n</speak>",
+            "prmCallRecDisclaimer": "<speak>\n<prosody rate=\"90%\">\nThis call may be recorded for quality and training purposes. \n<break time=\"300ms\"/>\nPlease stay on the line to answer a short survey after the agent hangs up. \n</prosody>\n</speak>",
+            "prmMainMenuLoop": "<speak>\n  <prosody rate=\"95%\">\n    Sorry, it seems you\u2019re having trouble choosing a menu option.\n    <break time=\"100ms\"/>\n    Transferring you to an agent.\n  </prosody>\n</speak>",
+            "prmFAQ-Menu1": "<speak>\n  <prosody rate=\"90%\">\n    <p>What can I help you with today?\nor say go back for the previous menu\n</p>\n  </prosody>\n</speak>",
+            "prmFAQ-Menu2": "<speak>\n<prosody rate=\"90%\">    \nHope that helps! Need help with anything else? You can:\n\nAsk another question.\n\nOr say \u2018Connect me to an agent\u2019 to speak with a representative.\"\n</prosody>\n</speak>"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Prompts",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "Flow Variables",
+          "Errors": [
+            {
+              "NextAction": "Flow Variables",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "OFOS_ContactFlowName": "OFOS_DIFS_MainFlow",
+            "OFOS_Breadcrumb": "$.Attributes.OFOS_Breadcrumb|$.Attributes.OFOS_ContactFlowName",
+            "ALIAS": "DIFS",
+            "BroadcastModule": {
+              "Ref": "ConnectModuleId",
+              "name": "OFOS-DIFS-Broadcast-Module"
+            },
+            "SurveyFlow": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/586ad43c-a857-44c7-a4a5-865823e63ad3",
+            "EmergencyWeatherModule": {
+              "Ref": "ConnectModuleId",
+              "name": "OFOS-DIFS-Emergency-Weather-Module"
+            },
+            "IsEmergency": "false",
+            "IsBroadcastMessage": "false",
+            "OCFOAgentWhisperFlow": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/867c3e4c-a957-4e11-8ec5-cba1f13f40c5",
+            "DIFS-GeneralQueue": {
+              "Ref": "ConnectQueueId",
+              "name": "OCFO_DIFS_GeneralQueue"
+            },
+            "DIFS-CustomerQueueFlow": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/0b681e23-ef09-4004-810b-4ac1450df486",
+            "DIFS_LexBot": "arn:aws:lex:us-east-1:647132523552:bot-alias/LBKWPDUPT0",
+            "DIFS_SMS_Module": {
+              "Ref": "ConnectModuleId",
+              "name": "OFOS-DIFS-SMS-Module"
+            },
+            "DIFS-FAQ-LexBot": "arn:aws:lex:us-east-1:647132523552:bot-alias/ITU7VXU01N"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "Flow Variables",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "ee2387d4-3224-4277-bab2-648d773b845f",
+          "Errors": [
+            {
+              "NextAction": "ee2387d4-3224-4277-bab2-648d773b845f",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+        "Type": "DisconnectParticipant",
+        "Transitions": {}
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmMainMenuLoop"
+        },
+        "Identifier": "3db6ff3b-6f44-482c-9609-82b715e87b89",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+          "Errors": [
+            {
+              "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmCallRecDisclaimer"
+        },
+        "Identifier": "Disclaimer - Call Rec and Survey",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "BroadcastModule",
+          "Errors": [
+            {
+              "NextAction": "BroadcastModule",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowModuleId": {
+            "Ref": "ConnectModuleId",
+            "name": "OFOS-DIFS-Broadcast-Module"
+          }
+        },
+        "Identifier": "BroadcastModule",
+        "Type": "InvokeFlowModule",
+        "Transitions": {
+          "NextAction": "Survey",
+          "Errors": [
+            {
+              "NextAction": "Survey",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "Survey",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "EventHooks": {
+            "CustomerRemaining": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/586ad43c-a857-44c7-a4a5-865823e63ad3"
+          }
+        },
+        "Identifier": "Survey",
+        "Type": "UpdateContactEventHooks",
+        "Transitions": {
+          "NextAction": "Agent Whisper",
+          "Errors": [
+            {
+              "NextAction": "Agent Whisper",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "EventHooks": {
+            "AgentWhisper": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/b1b6267d-33a9-41d5-85f2-dc0b472d4111"
+          },
+          "EventHooksConfiguration": {
+            "AgentWhisper": {
+              "DisableExecution": "false"
+            }
+          }
+        },
+        "Identifier": "Agent Whisper",
+        "Type": "UpdateContactEventHooks",
+        "Transitions": {
+          "NextAction": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+          "Errors": [
+            {
+              "NextAction": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "HoursOfOperationId": {
+            "Ref": "ConnectHoursId",
+            "name": "DIFS-Hours"
+          }
+        },
+        "Identifier": "d9a0caf2-fb7e-45ce-810c-cca1371b8ecf",
+        "Type": "CheckHoursOfOperation",
+        "Transitions": {
+          "NextAction": "CC-Closed",
+          "Conditions": [
+            {
+              "NextAction": "Emergency & Weather Msg",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "True"
+                ]
+              }
+            },
+            {
+              "NextAction": "CC-Closed",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "False"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "CC-Closed",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "70ce820e-29ed-4378-a7e1-25fc773b8526",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "3db6ff3b-6f44-482c-9609-82b715e87b89",
+          "Conditions": [
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "3db6ff3b-6f44-482c-9609-82b715e87b89",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowModuleId": {
+            "Ref": "ConnectModuleId",
+            "name": "OFOS-DIFS-Emergency-Weather-Module"
+          }
+        },
+        "Identifier": "Emergency & Weather Msg",
+        "Type": "InvokeFlowModule",
+        "Transitions": {
+          "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+          "Errors": [
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "FlowModuleId": {
+            "Ref": "ConnectModuleId",
+            "name": "OFOS-DIFS-SMS-Module"
+          }
+        },
+        "Identifier": "Send SMS",
+        "Type": "InvokeFlowModule",
+        "Transitions": {
+          "NextAction": "670a136f-aaed-48cf-9d6e-03638e0a9cab",
+          "Errors": [
+            {
+              "NextAction": "670a136f-aaed-48cf-9d6e-03638e0a9cab",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "670a136f-aaed-48cf-9d6e-03638e0a9cab",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmGoodByeMsg"
+        },
+        "Identifier": "GoodBye Msg",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+          "Errors": [
+            {
+              "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "c3b8eebb-1f7d-49a7-9dde-4fca5d57db44",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "GoodBye Msg",
+          "Conditions": [
+            {
+              "NextAction": "Additional Assistance",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "GoodBye Msg",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "ComparisonValue": "$.Attributes.isSMS"
+        },
+        "Identifier": "670a136f-aaed-48cf-9d6e-03638e0a9cab",
+        "Type": "Compare",
+        "Transitions": {
+          "NextAction": "Additional Assistance",
+          "Conditions": [
+            {
+              "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "false"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "Additional Assistance",
+              "ErrorType": "NoMatchingCondition"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmAdditionalAssistance",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "DIFS-Menu-Selection-ocfo-test",
+              "alias": "dev"
+            }
+          },
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          }
+        },
+        "Identifier": "Additional Assistance",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "c3b8eebb-1f7d-49a7-9dde-4fca5d57db44",
+          "Conditions": [
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "AdditionalAssistanceYes"
+                ]
+              }
+            },
+            {
+              "NextAction": "GoodBye Msg",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "AdditionalAssistanceNo"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "c3b8eebb-1f7d-49a7-9dde-4fca5d57db44",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "c3b8eebb-1f7d-49a7-9dde-4fca5d57db44",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {},
+        "Identifier": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
+        "Type": "TransferContactToQueue",
+        "Transitions": {
+          "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+          "Errors": [
+            {
+              "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+              "ErrorType": "QueueAtCapacity"
+            },
+            {
+              "NextAction": "91ff5be1-1534-4523-8ecd-c5102c66d804",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "QueueId": {
+            "Ref": "ConnectQueueId",
+            "name": "OCFO_DIFS_GeneralQueue"
+          }
+        },
+        "Identifier": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+        "Type": "UpdateContactTargetQueue",
+        "Transitions": {
+          "NextAction": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+          "Errors": [
+            {
+              "NextAction": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "EventHooks": {
+            "CustomerQueue": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88/contact-flow/2e48f92b-069b-4173-8b35-41e144ae3984"
+          }
+        },
+        "Identifier": "1f66c16f-884d-43b2-9213-9b37f8e1aded",
+        "Type": "UpdateContactEventHooks",
+        "Transitions": {
+          "NextAction": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
+          "Errors": [
+            {
+              "NextAction": "00647acc-5714-4a82-9d22-0e09d6be6f2c",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "b9a553cc-a624-4a80-b36a-d0d2a64b385d",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+          "Conditions": [
+            {
+              "NextAction": "FAQ-Menu2",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "Attributes": {
+            "AgentWhisper": "DIFS"
+          },
+          "TargetContact": "Current"
+        },
+        "Identifier": "02e02e67-978e-44d4-8839-5c6329530f5b",
+        "Type": "UpdateContactAttributes",
+        "Transitions": {
+          "NextAction": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+          "Errors": [
+            {
+              "NextAction": "ba70e874-1a4a-404f-941a-9645ec03cc65",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmFAQ-Menu2",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "DIFS-FAQ-Bot-ocfo-test",
+              "alias": "dev"
+            }
+          }
+        },
+        "Identifier": "FAQ-Menu2",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "b9a553cc-a624-4a80-b36a-d0d2a64b385d",
+          "Conditions": [
+            {
+              "NextAction": "70629b61-2339-4a86-9ca8-ecae7cd2eca0",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "QNAIntent"
+                ]
+              }
+            },
+            {
+              "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "MoreHelp"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "b9a553cc-a624-4a80-b36a-d0d2a64b385d",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "b9a553cc-a624-4a80-b36a-d0d2a64b385d",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "LoopCount": "3"
+        },
+        "Identifier": "25ec7051-086d-4645-ae7b-8e66458ab20e",
+        "Type": "Loop",
+        "Transitions": {
+          "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+          "Conditions": [
+            {
+              "NextAction": "FAQ-Menu1",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "ContinueLooping"
+                ]
+              }
+            },
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DoneLooping"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmMainMenu",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "DIFS-Menu-Selection-ocfo-test",
+              "alias": "dev"
+            }
+          },
+          "LexSessionAttributes": {
+            "x-amz-lex:dtmf:end-timeout-ms:*:*": "3000",
+            "x-amz-lex:audio:end-timeout-ms:*:*": "3000"
+          }
+        },
+        "Identifier": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "70ce820e-29ed-4378-a7e1-25fc773b8526",
+          "Conditions": [
+            {
+              "NextAction": "Send SMS",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "DIFSSupplier"
+                ]
+              }
+            },
+            {
+              "NextAction": "02e02e67-978e-44d4-8839-5c6329530f5b",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "GeneralInquiry-HelpDesk"
+                ]
+              }
+            },
+            {
+              "NextAction": "FAQ-Menu1",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "FAQ"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "70ce820e-29ed-4378-a7e1-25fc773b8526",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "70ce820e-29ed-4378-a7e1-25fc773b8526",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "<speak>\n</speak>"
+        },
+        "Identifier": "70629b61-2339-4a86-9ca8-ecae7cd2eca0",
+        "Type": "MessageParticipant",
+        "Transitions": {
+          "NextAction": "FAQ-Menu2",
+          "Errors": [
+            {
+              "NextAction": "FAQ-Menu2",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      },
+      {
+        "Parameters": {
+          "SSML": "$.Attributes.prmFAQ-Menu1",
+          "LexV2Bot": {
+            "AliasArn": {
+              "Ref": "LexBotAliasArn",
+              "name": "DIFS-FAQ-Bot-ocfo-test",
+              "alias": "dev"
+            }
+          }
+        },
+        "Identifier": "FAQ-Menu1",
+        "Type": "ConnectParticipantWithLexBot",
+        "Transitions": {
+          "NextAction": "25ec7051-086d-4645-ae7b-8e66458ab20e",
+          "Conditions": [
+            {
+              "NextAction": "70629b61-2339-4a86-9ca8-ecae7cd2eca0",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "QNAIntent"
+                ]
+              }
+            },
+            {
+              "NextAction": "e66e0962-4dde-4294-be97-b51abdeaaffa",
+              "Condition": {
+                "Operator": "Equals",
+                "Operands": [
+                  "GobackMainMenu"
+                ]
+              }
+            }
+          ],
+          "Errors": [
+            {
+              "NextAction": "25ec7051-086d-4645-ae7b-8e66458ab20e",
+              "ErrorType": "NoMatchingCondition"
+            },
+            {
+              "NextAction": "25ec7051-086d-4645-ae7b-8e66458ab20e",
+              "ErrorType": "NoMatchingError"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

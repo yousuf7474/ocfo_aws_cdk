@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCIO-SD-VIPQueue",
+  "name": "OCIO-SD-VIPQueue",
+  "description": "Service Desk VIP Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OCIO-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

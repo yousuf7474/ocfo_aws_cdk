@@ -1,0 +1,769 @@
+{
+  "generated_at": "2025-12-29T12:57:00.999304",
+  "summary": {
+    "total_instances": 4,
+    "total_resources": 127,
+    "ok": 99,
+    "missing": 11,
+    "config_diff": 17
+  },
+  "instances": [
+    {
+      "alias": "otr-aws-test",
+      "arn": "arn:aws:connect:us-east-1:451949150028:instance/fed579a9-e4c7-406f-bcc6-30e16433e001",
+      "resources": {
+        "ok": [
+          {
+            "type": "FLOW",
+            "name": "OCFO-Agent-Whisper-Flow",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "Basic Routing Profile",
+            "differences": []
+          }
+        ],
+        "missing": [
+          {
+            "type": "PROMPT",
+            "name": "Beep.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerHold.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerQueue.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Jazz_MyTimetoFly_Inst.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThisAndThatIsLife_Inst.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Rock_EverywhereTheSunShines_Inst.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          }
+        ],
+        "config_diff": [
+          {
+            "type": "FLOW",
+            "name": "OCFO-InQueue-Flow",
+            "differences": [
+              "Name difference: local='OCFO-InQueue-Flow' vs deployed='otr-aws-InQueue-Flow'"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "alias": "ofos-aws-test",
+      "arn": "arn:aws:connect:us-east-1:451949150028:instance/b91a1ef8-cf87-4184-b5ca-2eccc581a2da",
+      "resources": {
+        "ok": [
+          {
+            "type": "FLOW",
+            "name": "OFOS-DIFS-Agent-Whisper-Flow",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFOS-DIFS-Broadcast-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFOS-DIFS-Emergency-Weather-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFOS-DIFS-SMS-Module",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_DIFS_CallbackQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_DIFS_GeneralQueue",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "CCU-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "CCU-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "DIFS-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "DIFS-Hours",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "Basic Routing Profile",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFOS-DIFS-General",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Beep.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerHold.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerQueue.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Jazz_MyTimetoFly_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThisAndThatIsLife_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Rock_EverywhereTheSunShines_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "ShortMusicPrompt",
+            "differences": []
+          }
+        ],
+        "missing": [
+          {
+            "type": "PROMPT",
+            "name": "shortmusic60sec",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          }
+        ],
+        "config_diff": [
+          {
+            "type": "FLOW",
+            "name": "OCFO-InQueue-Flow",
+            "differences": [
+              "Name difference: local='OCFO-InQueue-Flow' vs deployed='ofos-aws-InQueue-Flow'"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFOS-DIFS-Main-Flow",
+            "differences": [
+              "Missing actions in deployed (by Identifier): ['BroadcastModule']",
+              "Extra actions in deployed (by Identifier): ['--Token-TOKEN-1635--']",
+              "Missing Lex bot dependencies in deployed: ['DIFS-FAQ-Bot-ocfo-test', 'DIFS-Menu-Selection-ocfo-test'] | Local Lex bots in flow: ['DIFS-FAQ-Bot-ocfo-test', 'DIFS-Menu-Selection-ocfo-test'] | Deployed Lex bots in flow: []"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFOS-DIFS-Survey-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['PostCall-SurveyBot-DIFS-ocfo-test'] | Local Lex bots in flow: ['PostCall-SurveyBot-DIFS-ocfo-test'] | Deployed Lex bots in flow: []"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "alias": "ocio-aws-test",
+      "arn": "arn:aws:connect:us-east-1:451949150028:instance/36ca5f84-4736-420b-841d-b8fd6567ee42",
+      "resources": {
+        "ok": [
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-Agent-Whisper-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-Outbound-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-TicketDetails-Popup-Flow",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OCIO-SD-Broadcast-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OCIO-SD-Emergency-Weather-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OCIO-SD-SMS-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OCIO-SD-Zendesk-Ticket-Creation-Module",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-ApplicationRequest",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-CallbackQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-EquipmentRequest",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-OtherRequests",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-PasswordResetAccountUnlock",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-StatusCheck",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-VIPQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCIO-SD-VPNQuery",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "OCIO-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "OCIO-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "SD-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "Basic Routing Profile",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OCIO-ServiceDesk",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Beep.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerHold.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerQueue.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Jazz_MyTimetoFly_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThisAndThatIsLife_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Rock_EverywhereTheSunShines_Inst.wav",
+            "differences": []
+          }
+        ],
+        "missing": [
+          {
+            "type": "PROMPT",
+            "name": "shortmusic60.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          }
+        ],
+        "config_diff": [
+          {
+            "type": "FLOW",
+            "name": "OCFO-InQueue-Flow",
+            "differences": [
+              "Name difference: local='OCFO-InQueue-Flow' vs deployed='ocio-aws-InQueue-Flow'"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-Customer-Queue-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['OCIO-SD-Callback-Bot-ocfo-test'] | Local Lex bots in flow: ['OCIO-SD-Callback-Bot-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['dc-ocfo-queue-wait-time-minutes'] | Local Lambdas in flow: ['dc-ocfo-queue-wait-time-minutes'] | Deployed Lambdas in flow: ['ocio-aws-dev-queue-wait-time-minutes']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-Main-Flow",
+            "differences": [
+              "Missing actions in deployed (by Identifier): ['BroadcastModule']",
+              "Extra actions in deployed (by Identifier): ['--Token-TOKEN-3911--']",
+              "Missing module dependencies in deployed: ['OCIO-SD-Agent-Whisper-Flow', 'OCIO-SD-TicketDetails-Popup-Flow'] | Local modules in flow: ['OCIO-SD-Agent-Whisper-Flow', 'OCIO-SD-Broadcast-Module', 'OCIO-SD-Emergency-Weather-Module', 'OCIO-SD-SMS-Module', 'OCIO-SD-TicketDetails-Popup-Flow', 'OCIO-SD-Zendesk-Ticket-Creation-Module'] | Deployed modules available: ['BroadcastModule', 'Emergency-Weather-Module', 'OCIO-SD-Broadcast-Module', 'OCIO-SD-Emergency-Weather-Module', 'OCIO-SD-SMS-Module', 'OCIO-SD-Zendesk-Ticket-Creation-Module', 'SMS-Module'] | Modules found in deployed flow content: ['BroadcastModule', 'Emergency-Weather-Module', 'OCIO-SD-SMS-Module', 'OCIO-SD-Zendesk-Ticket-Creation-Module']",
+              "Missing Lex bot dependencies in deployed: ['OCIO-SD-FAQ-Bot-ocfo-test', 'OCIO-SD-OtherHelp-Bot-ocfo-test', 'OCIO-ServiceDesk-MenuSelection-ocfo-test'] | Local Lex bots in flow: ['OCIO-SD-FAQ-Bot-ocfo-test', 'OCIO-SD-OtherHelp-Bot-ocfo-test', 'OCIO-ServiceDesk-MenuSelection-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['ocfo-dc-cdk-dev-vip-check-lambda', 'sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8'] | Local Lambdas in flow: ['ocfo-dc-cdk-dev-vip-check-lambda', 'sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-e17bc8'] | Deployed Lambdas in flow: ['ocio-aws-dev-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-d99f49']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-SelfService-StatusCheck-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['OCIO-SD-Confirmation-Bot', 'OCIO-SD-OtherHelp-Bot-ocfo-test', 'OCIO-SD-TicketNumberStatus-Bot-ocfo-test'] | Local Lex bots in flow: ['OCIO-SD-Confirmation-Bot', 'OCIO-SD-OtherHelp-Bot-ocfo-test', 'OCIO-SD-TicketNumberStatus-Bot-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['ocio-servicedesk-zendesk-ticket-status-check', 'ocio-servicedesk-zendesk-ticket-update-lambda'] | Local Lambdas in flow: ['ocio-servicedesk-zendesk-ticket-status-check', 'ocio-servicedesk-zendesk-ticket-update-lambda'] | Deployed Lambdas in flow: ['ocio-aws-dev-servicedesk-zendesk-ticket-status-check', 'ocio-aws-dev-servicedesk-zendesk-ticket-update-lambda']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OCIO-SD-Survey-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['OCIO-SD-PostCall-Survey-Bot-ocfo-test'] | Local Lex bots in flow: ['OCIO-SD-PostCall-Survey-Bot-ocfo-test'] | Deployed Lex bots in flow: []"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "alias": "oft-aws-test",
+      "arn": "arn:aws:connect:us-east-1:451949150028:instance/2ff334de-3e41-4577-9064-689666d2e2bc",
+      "resources": {
+        "ok": [
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Agent-Whisper-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Dispostion-Popup-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Outbound-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-UProperty-Agent-Whisper-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-UProperty-Letter-ID-Popup-Flow",
+            "differences": []
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-Uproperty-Outbound-Flow",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-CCU-Broadcast-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-CCU-Emergency-Weather-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-CCU-ReferenceNumberModule",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-CCU-SMS-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-UProperty-Broadcast-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-UProperty-Emergency-Weather-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-UProperty-GetLetterID-Module",
+            "differences": []
+          },
+          {
+            "type": "MODULE",
+            "name": "OFT-UProperty-SMS-Module",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "CarBootQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "DMVQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_UP_AuditLetterQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_UP_ClaimsPropertyQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_UP_HolderReportQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_UP_OtherLettersQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OCFO_UP_SearchQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-CCU-CallbackQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-CCU-CarBootQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-CCU-DMVQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-CCU-OtherQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-AuditLetter",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-Callback",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-ClaimProperty",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-HolderReporting",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-OtherLetters",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT-UProperty-SearchProperty",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OFT_UnclaimedProperty_CallbackQueue",
+            "differences": []
+          },
+          {
+            "type": "QUEUE",
+            "name": "OtherQueue",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "CCU-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "CCU-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "OFT-Callback-Hours",
+            "differences": []
+          },
+          {
+            "type": "HOURS",
+            "name": "OFT-Hours",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "Basic Routing Profile",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFT-CCU-RP",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFT-UProperty-Admin",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFT-UProperty-Audit-Claims-Search",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFT-UProperty-Claims-Search",
+            "differences": []
+          },
+          {
+            "type": "ROUTING_PROFILE",
+            "name": "OFT-UProperty-Holder-Claims-Search",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Beep.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerHold.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "CustomerQueue.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Jazz_MyTimetoFly_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThisAndThatIsLife_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav",
+            "differences": []
+          },
+          {
+            "type": "PROMPT",
+            "name": "Music_Rock_EverywhereTheSunShines_Inst.wav",
+            "differences": []
+          }
+        ],
+        "missing": [
+          {
+            "type": "PROMPT",
+            "name": "Eng-Spa-Menu-Selection",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          },
+          {
+            "type": "PROMPT",
+            "name": "shortmusic60.wav",
+            "differences": [
+              "Prompt not found in deployed instance"
+            ]
+          }
+        ],
+        "config_diff": [
+          {
+            "type": "FLOW",
+            "name": "OCFO-InQueue-Flow",
+            "differences": [
+              "Name difference: local='OCFO-InQueue-Flow' vs deployed='oft-aws-InQueue-Flow'"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Customer-Queue-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['CallBack-Bot-UProperty-ocfo-test'] | Local Lex bots in flow: ['CallBack-Bot-UProperty-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['dc-ocfo-queue-wait-time-minutes'] | Local Lambdas in flow: ['dc-ocfo-queue-wait-time-minutes'] | Deployed Lambdas in flow: ['oft-aws-dev-queue-wait-time-minutes']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Main-Flow",
+            "differences": [
+              "Missing actions in deployed (by Identifier): ['DMVQueue', 'BroadcastModule', 'CarBootQueue', 'OtherQueue']",
+              "Extra actions in deployed (by Identifier): ['--Token-TOKEN-2741--', '--Token-TOKEN-2687--', '--Token-TOKEN-2690--', '--Token-TOKEN-2761--']",
+              "Missing module dependencies in deployed: ['OFT-CCU-Agent-Whisper-Flow', 'OFT-CCU-Dispostion-Popup-Flow', 'OFT-CCU-ReferenceNumber-Popup-Flow', 'OFT-CCU-Survey-Flow'] | Local modules in flow: ['OFT-CCU-Agent-Whisper-Flow', 'OFT-CCU-Broadcast-Module', 'OFT-CCU-Dispostion-Popup-Flow', 'OFT-CCU-Emergency-Weather-Module', 'OFT-CCU-ReferenceNumber-Popup-Flow', 'OFT-CCU-ReferenceNumberModule', 'OFT-CCU-SMS-Module', 'OFT-CCU-Survey-Flow'] | Deployed modules available: ['BroadcastModule', 'Emergency-Weather-Module', 'OFT-CCU-Broadcast-Module', 'OFT-CCU-Emergency-Weather-Module', 'OFT-CCU-ReferenceNumberModule', 'OFT-CCU-SMS-Module', 'OFT-UProperty-Broadcast-Module', 'OFT-UProperty-Emergency-Weather-Module', 'OFT-UProperty-GetLetterID-Module', 'OFT-UProperty-SMS-Module', 'SMS-Module'] | Modules found in deployed flow content: ['BroadcastModule', 'Emergency-Weather-Module', 'OFT-CCU-SMS-Module']",
+              "Missing Lex bot dependencies in deployed: ['OFT-CCU-FAQ-Bot-ocfo-test', 'OFT-CCU-Language-Selection-ocfo-test', 'OFT-CCU-MenuSelection-ocfo-test'] | Local Lex bots in flow: ['OFT-CCU-FAQ-Bot-ocfo-test', 'OFT-CCU-Language-Selection-ocfo-test', 'OFT-CCU-MenuSelection-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['OFT-CCU-FAQ-Fullfillment-Lambda'] | Local Lambdas in flow: ['OFT-CCU-FAQ-Fullfillment-Lambda'] | Deployed Lambdas in flow: []"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-ReferenceNumber-Popup-Flow",
+            "differences": [
+              "Missing Lambda dependencies in deployed: ['dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e'] | Local Lambdas in flow: ['dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e'] | Deployed Lambdas in flow: ['oft-aws-dev-callrecording-controls-11251ce0-3064-45be-8c6-258f72']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-CCU-Survey-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['PostCall-SurveyBot-CCU-ocfo-test'] | Local Lex bots in flow: ['PostCall-SurveyBot-CCU-ocfo-test'] | Deployed Lex bots in flow: []"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-UProperty-Customer-Queue-Flow-testing",
+            "differences": [
+              "Missing actions in deployed (by Identifier): ['Time in Queue-copy-1-copy-2', '9c2bd7cf-b1c8-4d90-ab1b-820ac49647e9', 'e910678b-61a0-4a28-82c1-09f3e5d49c47', 'f84a3d06-3673-4fd6-b3e6-56ef795a259d', '151c90e7-4798-4414-b418-632f5bab93c6', '1012cdb4-1a18-4a5e-b9f6-eb223591d7ad']",
+              "Extra actions in deployed (by Identifier): ['5f5a2943-d416-4f6c-9c86-6ec957973ce4', 'c0de4152-cc73-428b-9eff-563862b4f5ac', '58f102d4-150a-45e6-befe-1758ec704d22', '93b8f335-3924-4b0d-b3e3-0dff491e38c4', '7b768657-9590-4851-a981-6a8fba59fae6', '8314601c-aaf1-4258-9ff7-6c1429dcfec9']",
+              "Missing Lex bot dependencies in deployed: ['CallBack-Bot-UProperty-ocfo-test'] | Local Lex bots in flow: ['CallBack-Bot-UProperty-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['dc-ocfo-queue-wait-time-minutes'] | Local Lambdas in flow: ['dc-ocfo-queue-wait-time-minutes'] | Deployed Lambdas in flow: ['oft-aws-dev-queue-wait-time-minutes']",
+              "Name difference: local='OFT-UProperty-Customer-Queue-Flow-testing' vs deployed='OFT-UProperty-Customer-Queue-Flow'"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-UProperty-Customer-Queue-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['CallBack-Bot-UProperty-ocfo-test'] | Local Lex bots in flow: ['CallBack-Bot-UProperty-ocfo-test'] | Deployed Lex bots in flow: []",
+              "Missing Lambda dependencies in deployed: ['dc-ocfo-queue-wait-time-minutes'] | Local Lambdas in flow: ['dc-ocfo-queue-wait-time-minutes'] | Deployed Lambdas in flow: ['oft-aws-dev-queue-wait-time-minutes']"
+            ]
+          },
+          {
+            "type": "FLOW",
+            "name": "OFT-UProperty-Survey-Flow",
+            "differences": [
+              "Missing Lex bot dependencies in deployed: ['PostCall-SurveyBot-UProperty-ocfo-test'] | Local Lex bots in flow: ['PostCall-SurveyBot-UProperty-ocfo-test'] | Deployed Lex bots in flow: []"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

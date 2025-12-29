@@ -1,0 +1,14 @@
+{
+  "Arn": "arn:aws:connect:us-east-1:647132523552:instance/07892fd2-5f7a-4688-b865-dd2055c8fc26/contact-flow/632edb04-b5e9-49f3-bae5-e33300489603",
+  "Id": "632edb04-b5e9-49f3-bae5-e33300489603",
+  "Name": "OCFO-InQueue-Flow",
+  "Type": "CUSTOMER_QUEUE",
+  "State": "ACTIVE",
+  "Status": "PUBLISHED",
+  "Description": "In-Queue flow for event hooks",
+  "Content": "{\"Version\": \"2019-10-30\", \"StartAction\": \"a\", \"Actions\": [{\"Identifier\": \"a\", \"Type\": \"MessageParticipant\", \"Parameters\": {\"Text\": \"Thank you for waiting.\"}, \"Transitions\": {\"NextAction\": \"b\", \"Errors\": [{\"NextAction\": \"b\", \"ErrorType\": \"NoMatchingError\"}]}}, {\"Identifier\": \"b\", \"Type\": \"DisconnectParticipant\", \"Parameters\": {}, \"Transitions\": {}}]}",
+  "Tags": {},
+  "FlowContentSha256": "364827a43d57d61a9d58a257b1bb96bfb58bc0f122b93fdbb89def5b13ac513f",
+  "LastModifiedTime": "2025-12-09 02:28:00.640000-06:00",
+  "LastModifiedRegion": "us-east-1"
+}

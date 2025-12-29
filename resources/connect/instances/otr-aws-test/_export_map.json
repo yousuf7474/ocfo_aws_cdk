@@ -1,0 +1,44 @@
+{
+  "sourceIdToLogicalName": {
+    "0bb057eb-347e-45ee-935a-4a6adf229a40": {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "resourceType": "prompt"
+    },
+    "1e395fc6-8acd-42f2-9bfb-76877631f5de": {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "resourceType": "prompt"
+    },
+    "2ed8e567-d32b-4d5c-9acf-c62ecccd4086": {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "resourceType": "prompt"
+    },
+    "baf3b1ae-8cee-41e8-8f74-441e641c4eb2": {
+      "logicalName": "Beepwav",
+      "resourceType": "prompt"
+    },
+    "d228d2bc-007e-4fbc-86f6-eb2aefe39727": {
+      "logicalName": "CustomerQueuewav",
+      "resourceType": "prompt"
+    },
+    "d64c6781-822e-4e6f-8007-4c5a2031d6c2": {
+      "logicalName": "CustomerHoldwav",
+      "resourceType": "prompt"
+    },
+    "e0af1a31-ab75-469d-b248-707d8a467503": {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "resourceType": "prompt"
+    },
+    "24128df9-59ef-4b17-8536-82427a726dc2": {
+      "logicalName": "Basic_Routing_Profile",
+      "resourceType": "routing_profile"
+    },
+    "e058df27-9926-4644-a9b8-040312168054": {
+      "logicalName": "OCFO-Agent-Whisper-Flow",
+      "resourceType": "contact_flow"
+    },
+    "d3daa67a-2f03-4f1c-acd8-baee77c697fc": {
+      "logicalName": "OCFO-InQueue-Flow",
+      "resourceType": "contact_flow"
+    }
+  }
+}

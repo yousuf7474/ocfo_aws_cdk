@@ -1,0 +1,1488 @@
+{
+  "generated_at": "2025-12-29T12:05:50.528279",
+  "summary": {
+    "total_bots": 29,
+    "ok": 14,
+    "missing": 4,
+    "config_diff": 11,
+    "total_intents": 142,
+    "intents_ok": 130,
+    "intents_missing": 0,
+    "intents_with_issues": 12,
+    "bedrock_kb_issues": 0
+  },
+  "bots": [
+    {
+      "name": "CallBack-Bot-DIFS-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "OHVEZG60NK",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmNewCallbackNumber' not found"
+            ],
+            "missing_slots": [
+              "ConfirmNewCallbackNumber"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "CallBack-Bot-CCU-ocfo-test",
+      "status": "OK",
+      "bot_id": "QYNZNT7BXY",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "DIFS-FAQ-Bot-ocfo-test",
+      "status": "MISSING",
+      "bot_id": "",
+      "alias": "",
+      "differences": [
+        "Bot 'DIFS-FAQ-Bot-ocfo-test' not found in AWS"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "iam_roles",
+      "status": "ERROR",
+      "bot_id": "",
+      "alias": "",
+      "differences": [
+        "Could not load local bot configuration"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "CallBack-Bot-UProperty-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "FKRANDM5XQ",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmNewCallbackNumber' not found",
+              "Slot 'ConfirmOriginalNumber' not found",
+              "Slot 'RequestCallbackNumber' not found"
+            ],
+            "missing_slots": [
+              "ConfirmNewCallbackNumber",
+              "ConfirmOriginalNumber",
+              "RequestCallbackNumber"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "DIFS-Menu-Selection-ocfo-test",
+      "status": "MISSING",
+      "bot_id": "",
+      "alias": "",
+      "differences": [
+        "Bot 'DIFS-Menu-Selection-ocfo-test' not found in AWS"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-SD-Confirmation-Bot",
+      "status": "CONFIG_DIFF",
+      "bot_id": "LQMK1TFODG",
+      "alias": "dev",
+      "differences": [
+        "Bot name 'ocio-aws-OCIO-SD-Confirmation-Bot' does not match required pattern: {ocio|oft|otr|ofos}-aws-*-{dev|test|prod} or {ocio|oft|otr|ofos}-aws-*-ocfo-{dev|test|prod}"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ConfirmTicketDetails",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Return",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-SD-CollectTicketDetails-Bot-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "C1NT51LN4E",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "TransferToAgent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "CollectTicketDetails",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'issueDescription' not found"
+            ],
+            "missing_slots": [
+              "issueDescription"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "OCIO-SD-Callback-Bot-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "5LCT9GYRRH",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Return",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmOriginalNumber' not found"
+            ],
+            "missing_slots": [
+              "ConfirmOriginalNumber"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "OCIO-SD-FAQ-Bot-ocfo-test",
+      "status": "MISSING",
+      "bot_id": "",
+      "alias": "",
+      "differences": [
+        "Bot 'OCIO-SD-FAQ-Bot-ocfo-test' not found in AWS"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-SD-PostCall-Survey-Bot-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "LGMK5FYPRJ",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentNo",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "SurveyConsentYes",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'Professionalism' not found"
+            ],
+            "missing_slots": [
+              "Professionalism"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "OCIO-SD-OtherHelp-Bot-ocfo-test",
+      "status": "OK",
+      "bot_id": "6NT95I1NL9",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AnotherQuestion",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "AnyOtherHelp",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "MainMenu",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ThankYou",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-SD-SendSMS-Bot-ocfo-test",
+      "status": "OK",
+      "bot_id": "7EINWBO3B9",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-CCU-FAQ-Bot-ocfo-test",
+      "status": "MISSING",
+      "bot_id": "",
+      "alias": "",
+      "differences": [
+        "Bot 'OFT-CCU-FAQ-Bot-ocfo-test' not found in AWS"
+      ],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-SD-TicketNumberStatus-Bot-ocfo-test",
+      "status": "OK",
+      "bot_id": "O191CHBLUN",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AnyOtherHelp",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ConfirmTicketNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Re-EnterTicket",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "TicketStatus",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OCIO-ServiceDesk-MenuSelection-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "YY0V6YLOFG",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FAQ",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OtherRequests",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Return",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SelfServiceSMS",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "StatusCheck",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "VPNQuery",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "ApplicationRequest",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmIntent' not found"
+            ],
+            "missing_slots": [
+              "ConfirmIntent"
+            ],
+            "missing_utterances": []
+          },
+          {
+            "name": "EquipmentRequest",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmIntent' not found"
+            ],
+            "missing_slots": [
+              "ConfirmIntent"
+            ],
+            "missing_utterances": []
+          },
+          {
+            "name": "PasswordResetOrAccountUnlock",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmIntent' not found"
+            ],
+            "missing_slots": [
+              "ConfirmIntent"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "OFT-CCU-GetReferenceNumber-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "KEEUAUCTRQ",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press1",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press2",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press9",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press1",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press2",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Press9",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "GetReferenceNumber",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ReferenceNumber' not found"
+            ],
+            "missing_slots": [
+              "ReferenceNumber"
+            ],
+            "missing_utterances": []
+          },
+          {
+            "name": "GetReferenceNumber",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ReferenceNumber' not found"
+            ],
+            "missing_slots": [
+              "ReferenceNumber"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "OFT-CCU-Language-Selection-ocfo-test",
+      "status": "OK",
+      "bot_id": "PNKYLYRWJA",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "EnglishLanguage",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OtherLanguage",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "RepeatLanguage",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SpanishLanguage",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-UProperty-GetLetterID-ocfo-test",
+      "status": "OK",
+      "bot_id": "AF0PUCICLT",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "GetLetterID",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-CCU-SMS-Bot-ocfo-test",
+      "status": "OK",
+      "bot_id": "6L4EUWMVWM",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-CCU-MenuSelection-ocfo-test",
+      "status": "OK",
+      "bot_id": "AD2V7YRILQ",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AnythingElse",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "CarBootIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DMVIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FAQ",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "HarisAndHarisIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OtherIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "RepeatMenu",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "AnythingElse",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "CarBootIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DMVIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FAQ",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "HarisAndHarisIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OtherIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "RepeatMenu",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-UProperty-LettersSubMenu-ocfo-test",
+      "status": "OK",
+      "bot_id": "57O5DM85PR",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AuditLetter",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ClaimProperty",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "GetCustomerLetterID",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "HolderReport",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OtherLetter",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "OutreachLetter",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "RepeatSubMenu",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-UProperty-MainMenu-ocfo-test",
+      "status": "OK",
+      "bot_id": "J3X3EWBBFD",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ClaimProperty",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "HolderReport",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "LetterReceived",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "RepeatMenu",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SearchProperty",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "OFT-UProperty-SMS-ConnectAgent-ocfo-test",
+      "status": "OK",
+      "bot_id": "NKYJBAVCRS",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ConnectAgent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SendmeSMS",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "Thankyou",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "PostCall-SurveyBot-DIFS-ocfo-test",
+      "status": "OK",
+      "bot_id": "LATEULOQQB",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentNo",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentYes",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "PostCall-SurveyBot-CCU-ocfo-test",
+      "status": "OK",
+      "bot_id": "ADH4WVEO02",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentNo",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentYes",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentNo",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentYes",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "PostCall-SurveyBot-UProperty-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "F6FK4K3G5H",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "SurveyConsentNo",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "SurveyConsentYes",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'Professionalism' not found"
+            ],
+            "missing_slots": [
+              "Professionalism"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "SendSMS-Bot-DIFS-ocfo-test",
+      "status": "OK",
+      "bot_id": "1ZB2B0H7AI",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": []
+      }
+    },
+    {
+      "name": "SendSMS-Bot-UProperty-ocfo-test",
+      "status": "CONFIG_DIFF",
+      "bot_id": "42LE9IIGRN",
+      "alias": "dev",
+      "differences": [],
+      "bedrock_kb_issues": [],
+      "intents": {
+        "ok": [
+          {
+            "name": "ConfirmNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "DenialIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "FallbackIntent",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          },
+          {
+            "name": "ReEnterNumber",
+            "status": "OK",
+            "differences": [],
+            "missing_slots": [],
+            "missing_utterances": []
+          }
+        ],
+        "missing": [],
+        "with_issues": [
+          {
+            "name": "AffirmativeIntent",
+            "status": "SLOT_MISSING",
+            "differences": [
+              "Slot 'ConfirmNewCallbackNumber' not found",
+              "Slot 'ConfirmOriginalNumber' not found",
+              "Slot 'RequestCallbackNumber' not found"
+            ],
+            "missing_slots": [
+              "ConfirmNewCallbackNumber",
+              "ConfirmOriginalNumber",
+              "RequestCallbackNumber"
+            ],
+            "missing_utterances": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "logicalName": "lambda_sc_ocfo_dev_vip_check_lambda_90041535_35b8_4e94_a2eb_ce1c_6594e7",
+  "roleName": "sc-ocfo-dev-vip-check-lambda-90041535-35b8-4e94-a2eb-ce1c-6594e7",
+  "inlinePolicies": [
+    {
+      "policyName": "LambdaExecutionPolicy",
+      "statements": [
+        {
+          "effect": "Allow",
+          "actions": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "resources": [
+            "arn:aws:logs:us-east-1:000000000000:*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "ssm:GetParameter",
+            "ssm:GetParameters"
+          ],
+          "resources": [
+            {
+              "Ref": "SsmParamArn",
+              "name": "*"
+            }
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "dynamodb:BatchGetItem",
+            "dynamodb:BatchWriteItem",
+            "dynamodb:DeleteItem",
+            "dynamodb:GetItem",
+            "dynamodb:PutItem",
+            "dynamodb:Query",
+            "dynamodb:Scan",
+            "dynamodb:UpdateItem"
+          ],
+          "resources": [
+            {
+              "Ref": "DynamoTableArn",
+              "name": "*"
+            }
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "sns:Publish"
+          ],
+          "resources": [
+            "*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "ec2:AssignPrivateIpAddresses",
+            "ec2:CreateNetworkInterface",
+            "ec2:DeleteNetworkInterface",
+            "ec2:DescribeNetworkInterfaces",
+            "ec2:UnassignPrivateIpAddresses"
+          ],
+          "resources": [
+            "*"
+          ]
+        },
+        {
+          "effect": "Allow",
+          "actions": [
+            "kms:Decrypt",
+            "kms:GenerateDataKey*"
+          ],
+          "resources": [
+            "arn:aws:kms:us-east-1:061051261798:key/9e6ce2d8-0460-407d-b076-cf9f40cba74a"
+          ]
+        }
+      ]
+    }
+  ]
+}

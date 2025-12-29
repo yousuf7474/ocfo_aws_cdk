@@ -1,0 +1,7 @@
+{
+  "botName": "DIFS-FAQ-Bot-ocfo-test",
+  "locale": "en_US",
+  "createAlias": true,
+  "aliasName": "dev",
+  "roleLogicalName": "lex_lexv2bedrockknowledgebaserole"
+}

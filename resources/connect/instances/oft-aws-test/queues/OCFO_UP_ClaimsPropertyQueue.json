@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_UP_ClaimsPropertyQueue",
+  "name": "OCFO_UP_ClaimsPropertyQueue",
+  "description": "Queue for Claims Property",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "OFT-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": ""
+  },
+  "tags": {}
+}

@@ -1,0 +1,8 @@
+{
+  "logicalName": "shortmusic60sec",
+  "name": "shortmusic60sec",
+  "description": "short music 1 min",
+  "contentType": "audio/wav",
+  "file": "connect_assets/prompts/shortmusic60sec.wav",
+  "tags": {}
+}

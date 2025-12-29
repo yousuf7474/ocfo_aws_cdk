@@ -1,0 +1,9 @@
+{
+  "functionName": "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-381e1e",
+  "runtime": "python3.11",
+  "handler": "lambda_function.lambda_handler",
+  "timeout": 30,
+  "memorySize": 256,
+  "vpcEnabled": false,
+  "roleLogicalName": "lambda_dc_ocfo_callrecording_controls_11251ce0_3064_45be_8c6a_0f_eb6b37"
+}

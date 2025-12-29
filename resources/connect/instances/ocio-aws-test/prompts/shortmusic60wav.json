@@ -1,0 +1,8 @@
+{
+  "logicalName": "shortmusic60wav",
+  "name": "shortmusic60.wav",
+  "description": "60 sec music - customer queue music",
+  "contentType": "audio/wav",
+  "file": "connect_assets/prompts/shortmusic60wav.wav",
+  "tags": {}
+}

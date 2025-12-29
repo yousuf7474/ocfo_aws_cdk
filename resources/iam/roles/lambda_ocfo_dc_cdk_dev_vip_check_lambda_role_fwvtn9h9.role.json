@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_ocfo_dc_cdk_dev_vip_check_lambda_role_fwvtn9h9",
+  "roleName": "ocfo-dc-cdk-dev-vip-check-lambda-role-fwvtn9h9",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-460d8ca2-18af-4cd2-97dc-2d8bf61147ab"
+  ]
+}

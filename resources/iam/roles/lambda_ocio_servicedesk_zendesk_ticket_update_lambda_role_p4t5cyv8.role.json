@@ -1,0 +1,13 @@
+{
+  "logicalName": "lambda_ocio_servicedesk_zendesk_ticket_update_lambda_role_p4t5cyv8",
+  "roleName": "ocio-servicedesk-zendesk-ticket-update-lambda-role-p4t5cyv8",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  },
+  "managedPolicies": [
+    "arn:aws:iam::647132523552:policy/service-role/AWSLambdaBasicExecutionRole-a999723f-f4e4-464d-afc6-a3e6551bdea3"
+  ]
+}

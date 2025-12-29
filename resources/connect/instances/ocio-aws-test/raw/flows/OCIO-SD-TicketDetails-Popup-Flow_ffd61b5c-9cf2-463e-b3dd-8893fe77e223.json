@@ -1,0 +1,14 @@
+{
+  "Arn": "arn:aws:connect:us-east-1:647132523552:instance/2e6cfb97-e641-4061-b9ac-7d658c76018e/contact-flow/ffd61b5c-9cf2-463e-b3dd-8893fe77e223",
+  "Id": "ffd61b5c-9cf2-463e-b3dd-8893fe77e223",
+  "Name": "OCIO-SD-TicketDetails-Popup-Flow",
+  "Type": "CONTACT_FLOW",
+  "State": "ACTIVE",
+  "Status": "PUBLISHED",
+  "Description": "",
+  "Content": "{\"Version\":\"2019-10-30\",\"StartAction\":\"f8884c81-dbcf-4531-be69-eb9cce78517c\",\"Metadata\":{\"entryPointPosition\":{\"x\":40,\"y\":40},\"ActionMetadata\":{\"7d0cd4e5-f481-4220-ae26-120dcf654c70\":{\"position\":{\"x\":776,\"y\":394.4}},\"f8884c81-dbcf-4531-be69-eb9cce78517c\":{\"position\":{\"x\":185.6,\"y\":128}},\"4c584121-9576-40bd-931b-a5c55fb52ae4\":{\"position\":{\"x\":465.6,\"y\":332},\"parameters\":{\"ViewResource\":{\"Id\":{\"displayName\":\"OCIO-SD-ZenDeskTicket-Display\"}},\"InvocationTimeLimitSeconds\":{\"unit\":1},\"ViewData\":{\"AttributeSection_1765305884218\":{\"useJson\":true},\"AttributeSection_1765305913162\":{\"useJson\":true}}}}},\"Annotations\":[]},\"Actions\":[{\"Parameters\":{},\"Identifier\":\"7d0cd4e5-f481-4220-ae26-120dcf654c70\",\"Type\":\"DisconnectParticipant\",\"Transitions\":{}},{\"Parameters\":{\"FlowLoggingBehavior\":\"Enabled\"},\"Identifier\":\"f8884c81-dbcf-4531-be69-eb9cce78517c\",\"Type\":\"UpdateFlowLoggingBehavior\",\"Transitions\":{\"NextAction\":\"4c584121-9576-40bd-931b-a5c55fb52ae4\"}},{\"Parameters\":{\"ViewResource\":{\"Id\":\"arn:aws:connect:us-east-1:647132523552:instance/2e6cfb97-e641-4061-b9ac-7d658c76018e/view/df60a258-be9a-4a9f-b0f1-815a7f9d82ca:$LATEST\"},\"InvocationTimeLimitSeconds\":\"500\",\"ViewData\":{\"AttributeSection_1765305884218\":{\"Items\":[{\"Value\":\"$.Attributes.QueueName\"}]},\"AttributeSection_1765305913162\":{\"Items\":[{\"Value\":\"$.Attributes.ticketId\"}]}}},\"Identifier\":\"4c584121-9576-40bd-931b-a5c55fb52ae4\",\"Type\":\"ShowView\",\"Transitions\":{\"NextAction\":\"7d0cd4e5-f481-4220-ae26-120dcf654c70\",\"Errors\":[{\"NextAction\":\"7d0cd4e5-f481-4220-ae26-120dcf654c70\",\"ErrorType\":\"NoMatchingCondition\"},{\"NextAction\":\"7d0cd4e5-f481-4220-ae26-120dcf654c70\",\"ErrorType\":\"NoMatchingError\"},{\"NextAction\":\"7d0cd4e5-f481-4220-ae26-120dcf654c70\",\"ErrorType\":\"TimeLimitExceeded\"}]}}]}",
+  "Tags": {},
+  "FlowContentSha256": "f18af5644d83b6fe3f08ebb4753e20536cb11c68e0a0a01654d290e26dcfc7b8",
+  "LastModifiedTime": "2025-12-09 12:48:34.635000-06:00",
+  "LastModifiedRegion": "us-east-1"
+}

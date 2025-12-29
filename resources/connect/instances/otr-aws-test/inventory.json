@@ -1,0 +1,52 @@
+{
+  "queues": [],
+  "prompts": [
+    {
+      "logicalName": "Beepwav",
+      "name": "Beep.wav"
+    },
+    {
+      "logicalName": "CustomerHoldwav",
+      "name": "CustomerHold.wav"
+    },
+    {
+      "logicalName": "CustomerQueuewav",
+      "name": "CustomerQueue.wav"
+    },
+    {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "name": "Music_Jazz_MyTimetoFly_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "name": "Music_Pop_ThisAndThatIsLife_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "name": "Music_Pop_ThrowYourselfInFrontOfIt_Inst.wav"
+    },
+    {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "name": "Music_Rock_EverywhereTheSunShines_Inst.wav"
+    }
+  ],
+  "hours": [],
+  "modules": [],
+  "flows": [
+    {
+      "logicalName": "OCFO-Agent-Whisper-Flow",
+      "name": "OCFO-Agent-Whisper-Flow"
+    },
+    {
+      "logicalName": "OCFO-InQueue-Flow",
+      "name": "OCFO-InQueue-Flow"
+    }
+  ],
+  "lex": {
+    "bots": [],
+    "referenceIndex": {
+      "bySourceAliasArn": {}
+    }
+  },
+  "lambdas": []
+}

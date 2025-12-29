@@ -7,6 +7,7 @@ from typing import Any
 
 from . import arn_replacer, attribute_rewriter, hours_rewriter, metadata_cleaner, prompt_rewriter
 from .action_normalizer import normalize_actions
+from .action_stripper import strip_unsupported_actions
 from .config import FlowBuildConfig, FlowContext
 
 
@@ -16,6 +17,9 @@ def build_flow_content(
     context: FlowContext,
     config: FlowBuildConfig,
 ) -> Any:
+    if template is None:
+        raise ValueError("Flow template is None - check that the flow file exists and was loaded properly")
+    
     data = copy.deepcopy(template)
 
     for transform in config.pre_transforms:
@@ -44,6 +48,10 @@ def build_flow_content(
             data,
             allow_input_timeout_error=config.pipeline_options.allow_input_timeout_error,
         )
+
+    # Strip unsupported action types that the CreateContactFlow API rejects
+    # These need to be added manually via the Connect Console after deployment
+    data = strip_unsupported_actions(data)
 
     data = metadata_cleaner.strip_editor_artifacts(data)
 

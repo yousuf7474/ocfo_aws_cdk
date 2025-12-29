@@ -1,0 +1,136 @@
+{
+  "sourceIdToLogicalName": {
+    "3dea6b7e-7509-4407-853c-5bea684bf74c": {
+      "logicalName": "OCIO-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "6d0498ff-d45f-4e5b-9a47-dc5fea92d091": {
+      "logicalName": "SD-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "d351ecad-a0b0-4dec-a468-b387de7e027a": {
+      "logicalName": "OCIO-Callback-Hours",
+      "resourceType": "hours_of_operation"
+    },
+    "304bac8c-be9f-49ba-8cbb-d0ffec5cbac7": {
+      "logicalName": "Beepwav",
+      "resourceType": "prompt"
+    },
+    "30d3e74c-d8f4-4387-b652-afff696a2a60": {
+      "logicalName": "shortmusic60wav",
+      "resourceType": "prompt"
+    },
+    "6c93c6cf-3033-44cf-8563-e10b93c34075": {
+      "logicalName": "Music_Jazz_MyTimetoFly_Instwav",
+      "resourceType": "prompt"
+    },
+    "ad3283a3-81b7-4fce-991c-09fb268b9eb8": {
+      "logicalName": "Music_Pop_ThisAndThatIsLife_Instwav",
+      "resourceType": "prompt"
+    },
+    "e69b7ce8-0753-4bd8-8e3c-2d51bc8549e9": {
+      "logicalName": "CustomerHoldwav",
+      "resourceType": "prompt"
+    },
+    "ec12b41e-0ce1-4732-87ab-e3de3252d573": {
+      "logicalName": "Music_Rock_EverywhereTheSunShines_Instwav",
+      "resourceType": "prompt"
+    },
+    "eedfd905-b5d2-46bd-9f5c-e5ae9240da03": {
+      "logicalName": "CustomerQueuewav",
+      "resourceType": "prompt"
+    },
+    "f6b4fd13-4c1c-4707-97bb-4a7ddcecdd7e": {
+      "logicalName": "Music_Pop_ThrowYourselfInFrontOfIt_Instwav",
+      "resourceType": "prompt"
+    },
+    "075188f0-b1bf-4c5c-8a03-ff4892a07154": {
+      "logicalName": "OCIO-SD-ApplicationRequest",
+      "resourceType": "queue"
+    },
+    "2779981a-0c5f-41fc-8c19-3cda798564d4": {
+      "logicalName": "OCIO-SD-StatusCheck",
+      "resourceType": "queue"
+    },
+    "5d764d26-0aa4-44aa-8d6e-25f1c708d5b0": {
+      "logicalName": "OCIO-SD-OtherRequests",
+      "resourceType": "queue"
+    },
+    "69728d56-7ae1-459d-b4d1-679014fbe1fe": {
+      "logicalName": "OCIO-SD-CallbackQueue",
+      "resourceType": "queue"
+    },
+    "8577e704-91e1-44ab-892c-1000e01b1ac6": {
+      "logicalName": "OCIO-SD-VIPQueue",
+      "resourceType": "queue"
+    },
+    "9296e906-5899-4eed-9ee8-7a8622d97d1e": {
+      "logicalName": "OCIO-SD-PasswordResetAccountUnlock",
+      "resourceType": "queue"
+    },
+    "e832af19-e242-4bed-84c5-f941560e1c12": {
+      "logicalName": "OCIO-SD-EquipmentRequest",
+      "resourceType": "queue"
+    },
+    "f87a31b1-a187-4f87-8bfd-607e45682c91": {
+      "logicalName": "OCIO-SD-VPNQuery",
+      "resourceType": "queue"
+    },
+    "bb054ea6-87d9-4d03-a20a-91e78d5dad48": {
+      "logicalName": "OCIO-ServiceDesk",
+      "resourceType": "routing_profile"
+    },
+    "d7e714a8-d9ba-4b5b-bae8-3bb90542bcd0": {
+      "logicalName": "Basic_Routing_Profile",
+      "resourceType": "routing_profile"
+    },
+    "618ae4e8-bc32-4a9a-b536-9de8d7439b5f": {
+      "logicalName": "OCIO-SD-Broadcast-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "f94846f9-4459-4181-9eb1-fe0b4f3e21fb": {
+      "logicalName": "OCIO-SD-Emergency-Weather-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "c3193892-1b87-4998-8e99-2ddc579f2e2e": {
+      "logicalName": "OCIO-SD-SMS-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "abd8affe-7c91-445e-b8a9-be4e476b42b2": {
+      "logicalName": "OCIO-SD-Zendesk-Ticket-Creation-Module",
+      "resourceType": "contact_flow_module"
+    },
+    "2b315eaf-a6dd-4e48-b48e-7ace5764c810": {
+      "logicalName": "OCIO-SD-Agent-Whisper-Flow",
+      "resourceType": "contact_flow"
+    },
+    "ffd61b5c-9cf2-463e-b3dd-8893fe77e223": {
+      "logicalName": "OCIO-SD-TicketDetails-Popup-Flow",
+      "resourceType": "contact_flow"
+    },
+    "ccb38e28-77ab-43fb-b4f5-456335e4be2f": {
+      "logicalName": "OCIO-SD-Main-Flow",
+      "resourceType": "contact_flow"
+    },
+    "4881b8c9-2992-4a4f-a2aa-eaf2ad377928": {
+      "logicalName": "OCIO-SD-SelfService-StatusCheck-Flow",
+      "resourceType": "contact_flow"
+    },
+    "43190723-1bc1-4042-8769-0f205834ef1e": {
+      "logicalName": "OCIO-SD-Survey-Flow",
+      "resourceType": "contact_flow"
+    },
+    "78a37642-abdb-4bce-b991-5cdd76fb667d": {
+      "logicalName": "OCFO-InQueue-Flow",
+      "resourceType": "contact_flow"
+    },
+    "d47b561a-a4b7-4a39-ba93-6ef378419426": {
+      "logicalName": "OCIO-SD-Customer-Queue-Flow",
+      "resourceType": "contact_flow"
+    },
+    "308e96cc-19bb-4ea0-9fe5-6f90828b790a": {
+      "logicalName": "OCIO-SD-Outbound-Flow",
+      "resourceType": "contact_flow"
+    }
+  }
+}

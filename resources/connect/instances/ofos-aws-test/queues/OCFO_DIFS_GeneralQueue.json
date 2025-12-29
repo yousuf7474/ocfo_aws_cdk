@@ -1,0 +1,14 @@
+{
+  "logicalName": "OCFO_DIFS_GeneralQueue",
+  "name": "OCFO_DIFS_GeneralQueue",
+  "description": "DIFS General Queue",
+  "maxContacts": 0,
+  "hoursOfOperation": {
+    "Ref": "ConnectHoursId",
+    "name": "CCU-Hours"
+  },
+  "outboundCallerConfig": {
+    "outboundCallerIdName": "DIFS"
+  },
+  "tags": {}
+}

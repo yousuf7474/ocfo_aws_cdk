@@ -1,0 +1,15 @@
+{
+  "logicalName": "bedrock_kb_amazonbedrockexecutionroleforknowledgebase_ofos_aws_test_ofos",
+  "roleName": "AmazonBedrockExecutionRoleForKnowledgeBase_ofos_aws_test_ofos",
+  "description": "Execution role for Bedrock KB ofos-aws-test-ofos",
+  "assumeRole": {
+    "servicePrincipals": [
+      "bedrock.amazonaws.com"
+    ],
+    "conditions": {
+      "StringEquals": {
+        "aws:SourceAccount": "647132523552"
+      }
+    }
+  }
+}

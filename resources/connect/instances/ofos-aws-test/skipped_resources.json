@@ -1,0 +1,89 @@
+{
+  "instanceAlias": "ofos-aws-test",
+  "instanceId": "f71c2053-1ba4-4172-8d79-9bc2dab90a88",
+  "instanceArn": "arn:aws:connect:us-east-1:647132523552:instance/f71c2053-1ba4-4172-8d79-9bc2dab90a88",
+  "instanceAccount": "647132523552",
+  "region": "us-east-1",
+  "skippedAt": "2025-12-23T04:59:16.365146+00:00",
+  "totalSkipped": 10,
+  "reason": "cross_account_lex_references",
+  "skippedResources": [
+    {
+      "resourceType": "queue",
+      "name": "13e38519-b37c-48e9-b26c-4a9a0f8dbf68",
+      "id": "13e38519-b37c-48e9-b26c-4a9a0f8dbf68",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "19cc6554-ae71-484d-8e5e-8b339b23b74c",
+      "id": "19cc6554-ae71-484d-8e5e-8b339b23b74c",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "19edf2d9-1670-4a14-93f3-c33ac2594738",
+      "id": "19edf2d9-1670-4a14-93f3-c33ac2594738",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "2058e77f-97dc-438b-8e47-07806bbedf8f",
+      "id": "2058e77f-97dc-438b-8e47-07806bbedf8f",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "33d1cae1-698a-4fb1-b65e-e93c6a332dd9",
+      "id": "33d1cae1-698a-4fb1-b65e-e93c6a332dd9",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "4c9f606e-a6c8-40fa-9b99-b5eb7c238ede",
+      "id": "4c9f606e-a6c8-40fa-9b99-b5eb7c238ede",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "59409dbe-8410-492f-a402-0b07ae8b93ec",
+      "id": "59409dbe-8410-492f-a402-0b07ae8b93ec",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "ac4fdf8f-73ee-42cc-9425-45f25bf1c369",
+      "id": "ac4fdf8f-73ee-42cc-9425-45f25bf1c369",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "queue",
+      "name": "e28b4717-566d-4f25-952f-8b29514b602f",
+      "id": "e28b4717-566d-4f25-952f-8b29514b602f",
+      "reason": "Queue not found: ResourceNotFoundException"
+    },
+    {
+      "resourceType": "contact_flow",
+      "resourceId": "2e48f92b-069b-4173-8b35-41e144ae3984",
+      "logicalName": "OFOS-DIFS-Customer-Queue-Flow",
+      "name": "OFOS-DIFS-Customer-Queue-Flow",
+      "reason": "cross_account_lex_references",
+      "crossAccountLexReferences": [
+        {
+          "botId": "unknown",
+          "botAliasArn": "arn:aws:lex:us-west-2:648867426675:bot-alias/T2IBMPC1MG/B5BLWZELJS",
+          "lexAccount": "648867426675",
+          "connectAccount": "647132523552",
+          "path": "Actions[32].Parameters.Attributes.CallbackLexBot"
+        },
+        {
+          "botId": "unknown",
+          "botAliasArn": "arn:aws:lex:us-east-1:538393771272:bot-alias/4WWAWIX4MI/0GATF3CLIY",
+          "lexAccount": "538393771272",
+          "connectAccount": "647132523552",
+          "path": "Actions[61].Parameters.Attributes.CallbackLexBot-DIFS"
+        }
+      ]
+    }
+  ]
+}

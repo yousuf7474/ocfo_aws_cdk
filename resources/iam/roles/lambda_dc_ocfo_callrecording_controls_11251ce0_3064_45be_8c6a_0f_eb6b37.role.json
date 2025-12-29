@@ -1,0 +1,11 @@
+{
+  "logicalName": "lambda_dc_ocfo_callrecording_controls_11251ce0_3064_45be_8c6a_0f_eb6b37",
+  "roleName": "dc-ocfo-callrecording-controls-11251ce0-3064-45be-8c6a-0f-eb6b37",
+  "description": "Execution role for Lambda function",
+  "assumeRole": {
+    "servicePrincipals": [
+      "lambda.amazonaws.com"
+    ],
+    "conditions": {}
+  }
+}
